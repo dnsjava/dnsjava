@@ -70,11 +70,16 @@ final class SMessage {
   public SMessage(Message m) {
     this(m.getHeader());
     this.question = m.getQuestion();
-    this.oPTRecord = m.getOPT();
 
     for (int i = Section.ANSWER; i <= Section.ADDITIONAL; i++) {
       for (RRset rrset : m.getSectionRRsets(i)) {
-        this.addRRset(new SRRset(rrset), i);
+        SRRset srrset = new SRRset(rrset);
+        if (srrset.getType() == Type.OPT) {
+          this.oPTRecord = (OPTRecord) srrset.first();
+        }
+
+        List<SRRset> sectionList = this.getSectionRRsets(i);
+        sectionList.add(srrset);
       }
     }
   }
@@ -104,31 +109,17 @@ final class SMessage {
    * @return Signed RRsets for the queried section.
    */
   public List<SRRset> getSectionRRsets(int section) {
-    this.checkSectionValidity(section);
+    Section.check(section);
+
+    if (section == Section.QUESTION) {
+      return Collections.singletonList(new SRRset(question));
+    }
 
     if (this.sections[section - 1] == null) {
       this.sections[section - 1] = new LinkedList<>();
     }
 
     return this.sections[section - 1];
-  }
-
-  private void addRRset(SRRset srrset, int section) {
-    this.checkSectionValidity(section);
-
-    if (srrset.getType() == Type.OPT) {
-      this.oPTRecord = (OPTRecord) srrset.first();
-      return;
-    }
-
-    List<SRRset> sectionList = this.getSectionRRsets(section);
-    sectionList.add(srrset);
-  }
-
-  private void checkSectionValidity(int section) {
-    if (section <= Section.QUESTION || section > Section.ADDITIONAL) {
-      throw new IllegalArgumentException("Invalid section");
-    }
   }
 
   /**
@@ -280,15 +271,11 @@ final class SMessage {
       }
     }
 
-    if (this.oPTRecord != null) {
-      m.addRecord(this.oPTRecord, Section.ADDITIONAL);
-    }
-
     return m;
   }
 
   /**
-   * Gets the number of records.
+   * Gets the number of data records, excluding signatures.
    *
    * @param section The section for which the records are counted.
    * @return The number of records for the queried section.
@@ -321,7 +308,7 @@ final class SMessage {
    * @return The SRRset if found, {@code null} otherwise.
    */
   public SRRset findRRset(Name name, int type, int dclass, int section) {
-    this.checkSectionValidity(section);
+    Section.check(section);
 
     for (SRRset set : this.getSectionRRsets(section)) {
       if (set.getName().equals(name) && set.getType() == type && set.getDClass() == dclass) {

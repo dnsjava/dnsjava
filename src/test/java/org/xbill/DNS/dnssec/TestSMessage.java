@@ -15,21 +15,15 @@ import org.xbill.DNS.ARecord;
 import org.xbill.DNS.DClass;
 import org.xbill.DNS.Message;
 import org.xbill.DNS.Name;
+import org.xbill.DNS.OPTRecord;
 import org.xbill.DNS.Record;
 import org.xbill.DNS.Section;
 import org.xbill.DNS.TextParseException;
 import org.xbill.DNS.Type;
 
 class TestSMessage {
-  @Test
-  void testGetUndefinedSectionBelow() {
-    SMessage m = new SMessage(0, null);
-    assertThatExceptionOfType(IllegalArgumentException.class)
-        .isThrownBy(() -> m.getSectionRRsets(-1));
-  }
-
   @ParameterizedTest
-  @ValueSource(ints = {0, 4, 100})
+  @ValueSource(ints = {-1, 4, 100})
   void testGetUndefinedSection(int section) {
     SMessage m = new SMessage(0, null);
     assertThatExceptionOfType(IllegalArgumentException.class)
@@ -41,6 +35,26 @@ class TestSMessage {
     SMessage m = new SMessage(0, null);
     List<SRRset> sets = m.getSectionRRsets(Section.ANSWER);
     assertThat(sets).isEmpty();
+  }
+
+  @Test
+  void testGetQuestion() {
+    Record q = Record.newRecord(Name.root, Type.A, DClass.IN);
+    SMessage m = new SMessage(0, q);
+    List<SRRset> sets = m.getSectionRRsets(Section.QUESTION);
+    assertThat(sets).containsExactly(new SRRset(q));
+  }
+
+  @Test
+  void opt() {
+    Record q = Record.newRecord(Name.root, Type.A, DClass.IN);
+    Record opt = new OPTRecord(4096, 0, 0);
+    Message m = new Message();
+    m.addRecord(q, Section.QUESTION);
+    m.addRecord(opt, Section.ADDITIONAL);
+    assertThat(m.getOPT()).isEqualTo(opt);
+    SMessage sm = new SMessage(m);
+    assertThat(sm.getSectionRRsets(Section.ADDITIONAL, Type.OPT)).containsExactly(new SRRset(opt));
   }
 
   @Test
