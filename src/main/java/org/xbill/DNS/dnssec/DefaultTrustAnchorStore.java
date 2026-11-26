@@ -66,7 +66,7 @@ final class DefaultTrustAnchorStore implements TrustAnchorStore {
   public RRset find(Name name, int dclass) {
     while (name.labels() > 0) {
       String k = this.key(name, dclass);
-      RRset r = this.lookup(k);
+      RRset r = this.map.get(k);
       if (r != null) {
         return r;
       }
@@ -87,10 +87,6 @@ final class DefaultTrustAnchorStore implements TrustAnchorStore {
   @Override
   public Collection<RRset> items() {
     return Collections.unmodifiableCollection(this.map.values());
-  }
-
-  private RRset lookup(String key) {
-    return this.map.get(key);
   }
 
   private String key(Name n, int dclass) {

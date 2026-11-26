@@ -563,7 +563,7 @@ public class Name implements Comparable<Name>, Serializable {
     return labels;
   }
 
-  /** Returns {@code true} if this {@link Name} a subdomain of {@code domain}. */
+  /** Returns {@code true} if this {@link Name} a subdomain or equal to {@code domain}. */
   public boolean subdomain(Name domain) {
     int dlabels = domain.labels;
     if (dlabels > labels) {

@@ -147,7 +147,7 @@ final class ValUtils {
    * @return A subtype ranging from UNKNOWN to NAMEERROR.
    */
   public static ResponseClassification classifyResponse(Message request, SMessage m) {
-    // Normal Name Error's are easy to detect -- but don't mistake a CNAME
+    // Normal Name Errors are easy to detect -- but don't mistake a CNAME
     // chain ending in NXDOMAIN.
     if (m.getRcode() == Rcode.NXDOMAIN && m.getCount(Section.ANSWER) == 0) {
       return ResponseClassification.NAMEERROR;
