@@ -21,6 +21,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.MethodSource;
 import org.junit.jupiter.params.provider.NullAndEmptySource;
 import org.junit.jupiter.params.provider.ValueSource;
@@ -858,6 +859,24 @@ public class SVCBRecordTest {
     String str = "2 . alpn=h2 ipv6hint=2001:db8::1,2001:db8::2";
     assertThat(stringToWireToString(str))
         .isEqualTo("2 . alpn=h2 ipv6hint=2001:db8:0:0:0:0:0:1,2001:db8:0:0:0:0:0:2");
+  }
+
+  @ParameterizedTest
+  @CsvSource({
+    "dohpath, 7",
+    "ohttp, 8",
+    "tls-supported-groups, 9",
+    "docpath, 10",
+    "pvd, 11",
+    "oots, 12",
+  })
+  void serviceModeRegisteredKeyNames(String keyName, int key) throws IOException {
+    // https://www.iana.org/assignments/dns-svcb
+    String str = "1 . " + keyName;
+    byte[] bytes = stringToWire(str);
+    byte[] expected = {0, 1, 0, (byte) (key >>> 8), (byte) key, 0, 0};
+    assertThat(bytes).isEqualTo(expected);
+    assertThat(wireToString(bytes)).isEqualTo(str);
   }
 
   @Test
