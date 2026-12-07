@@ -133,7 +133,7 @@ public abstract class SVCBBase extends Record {
    *     href="https://datatracker.ietf.org/doc/html/draft-johani-dnsop-svcb-oots-00/#section-5">draft-johani-dnsop-svcb-oots-00,
    *     Section 5</a>
    */
-  public static final int OOTS = 11;
+  public static final int OOTS = 12;
 
   /**
    * Pre-RFC constant for the {@link #ECH} SVC parameter.
