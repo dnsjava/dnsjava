@@ -120,6 +120,25 @@ class HostsFileParserTest {
   }
 
   @Test
+  void testDefaultPathHonoursJdkNetHostsFile() throws IOException {
+    Path hostsFile = tempDir.resolve("jdk-net-hosts-file");
+    Files.write(
+        hostsFile, "192.0.2.1 jdk-net-hosts-file.example\n".getBytes(StandardCharsets.UTF_8));
+    try {
+      System.setProperty("jdk.net.hosts.file", hostsFile.toString());
+      HostsFileParser hostsFileParser = new HostsFileParser();
+      assertThat(
+              hostsFileParser.getAddressForHost(
+                  Name.fromConstantString("jdk-net-hosts-file.example."), Type.A))
+          .contains(
+              InetAddress.getByAddress(
+                  "jdk-net-hosts-file.example.", new byte[] {(byte) 192, 0, 2, 1}));
+    } finally {
+      System.clearProperty("jdk.net.hosts.file");
+    }
+  }
+
+  @Test
   void testMissingFileIsEmptyResult() throws IOException {
     HostsFileParser hostsFileParser = new HostsFileParser(tempDir.resolve("missing"));
     assertThat(hostsFileParser.getAddressForHost(kubernetesName, Type.A)).isEmpty();
