@@ -133,6 +133,41 @@ public class GeneratorTest {
     assertThat(r.getName()).hasToString("host\\$.example.com.");
   }
 
+  /** Escape sequences are passed on to the name parser unchanged, as BIND's $GENERATE does. */
+  @ParameterizedTest
+  @CsvSource(
+      value = {
+        "host\\.$|host\\.1.example.com.",
+        "host\\\\$|host\\\\1.example.com.",
+        "host\\065$|hostA1.example.com.",
+        "$\\.host|1\\.host.example.com.",
+        "${0,2}\\.host|01\\.host.example.com.",
+      },
+      delimiter = '|')
+  void testEscapedCharacters(String namePattern, String expected) throws IOException {
+    Generator g =
+        new Generator(1, 1, 1, namePattern, Type.PTR, DClass.IN, 3600, namePattern, origin);
+    Record r = g.nextRecord();
+    assertThat(r.getName()).hasToString(expected);
+    assertThat(r.getName().labels()).isEqualTo(origin.labels() + 1);
+    assertThat(((PTRRecord) r).getTarget()).isEqualTo(r.getName());
+  }
+
+  @Test
+  void testEscapedCharactersLength() throws IOException {
+    // Three labels of 63 octets each fit into a name, even when written with \DDD escapes
+    StringBuilder label = new StringBuilder();
+    for (int i = 0; i < 62; i++) {
+      label.append("\\065");
+    }
+    label.append('$');
+    String namePattern = label + "." + label + "." + label;
+    Generator g = new Generator(1, 1, 1, namePattern, Type.A, DClass.IN, 3600, "1.2.3.1", origin);
+    Record r = g.nextRecord();
+    assertThat(r.getName().labels()).isEqualTo(origin.labels() + 3);
+    assertThat(r.getName().length()).isEqualTo((short) (3 * 64 + origin.length()));
+  }
+
   @Test
   void testSubstitution_PlainDollar() throws IOException {
     Generator g = new Generator(1, 1, 1, "host$", Type.A, DClass.IN, 3600, "1.2.3.1", origin);
@@ -150,6 +185,7 @@ public class GeneratorTest {
         "host${1,1,z}|invalid spec, unexpected character z for base",
         "host${1,1,d,1}|invalid spec, too many parts",
         "host${1,1,x|unexpected end of pattern",
+        "host${1\\,1}|invalid spec, unexpected character \\ for offset",
         "host\\|invalid spec, unexpected end of pattern",
       },
       delimiter = '|')

@@ -116,15 +116,26 @@ public class Generator {
     boolean escaped = false;
     boolean dollar = false;
     boolean uppercase = false;
+    int escapeLength = 0;
 
     StringBuilder sb = new StringBuilder(spec.length());
     for (int i = 0; i < spec.length(); i++) {
       char c = spec.charAt(i);
-      if (c == '\\') {
+      if (escaped) {
+        // Keep escape sequences (\X or \DDD) as in BIND, they are decoded by the name parser
+        sb.append(c);
+        escaped = false;
+        escapeLength += c >= '0' && c <= '9' ? 3 : 1;
+      } else if (c == '\\' && specPos == 0) {
+        if (dollar) {
+          sb.append(n);
+          dollar = false;
+        }
+        sb.append(c);
         escaped = true;
-      } else if (!escaped && !dollar && c == '$') {
+      } else if (!dollar && c == '$') {
         dollar = true;
-      } else if (!escaped && c == '$') {
+      } else if (c == '$') {
         // '$$' == literal '$' for compatibility with old versions of BIND
         dollar = false;
         sb.append(c);
@@ -203,7 +214,6 @@ public class Generator {
           dollar = false;
         }
       } else {
-        escaped = false;
         sb.append(c);
       }
     }
@@ -217,7 +227,8 @@ public class Generator {
       sb.append(n);
     }
 
-    if (maxLength > -1 && sb.length() >= maxLength) {
+    // An escape sequence represents a single octet of the expanded name
+    if (maxLength > -1 && sb.length() - escapeLength >= maxLength) {
       throw new TextParseException("expansion exceeds max length");
     }
 
