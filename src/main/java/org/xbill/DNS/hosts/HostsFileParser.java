@@ -68,17 +68,24 @@ public final class HostsFileParser {
   }
 
   /**
-   * Creates a new instance based on the current OS's default. Unix and alike (or rather everything
-   * else than Windows) use {@code /etc/hosts}, while on Windows {@code
+   * Creates a new instance for the file named by the {@code jdk.net.hosts.file} system property, if
+   * set, otherwise the current OS's default. Unix and alike (or rather everything else than
+   * Windows) use {@code /etc/hosts}, while on Windows {@code
    * %SystemRoot%\System32\drivers\etc\hosts} is used. The cache is cleared when the file has
    * changed.
    */
   public HostsFileParser() {
-    this(
-        System.getProperty("os.name").contains("Windows")
-            ? Paths.get(System.getenv("SystemRoot"), "\\System32\\drivers\\etc\\hosts")
-            : Paths.get("/etc/hosts"),
-        true);
+    this(defaultPath(), true);
+  }
+
+  private static Path defaultPath() {
+    String jdkHostsFile = System.getProperty("jdk.net.hosts.file");
+    if (jdkHostsFile != null) {
+      return Paths.get(jdkHostsFile);
+    }
+    return System.getProperty("os.name").contains("Windows")
+        ? Paths.get(System.getenv("SystemRoot"), "\\System32\\drivers\\etc\\hosts")
+        : Paths.get("/etc/hosts");
   }
 
   /**
