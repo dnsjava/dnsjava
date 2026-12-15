@@ -688,6 +688,9 @@ public class WKSRecord extends Record {
   protected void rrToWire(DNSOutput out, Compression c, boolean canonical) {
     out.writeByteArray(address);
     out.writeU8(protocol);
+    if (services.length == 0) {
+      return;
+    }
     int highestPort = services[services.length - 1];
     byte[] array = new byte[highestPort / 8 + 1];
     for (int port : services) {

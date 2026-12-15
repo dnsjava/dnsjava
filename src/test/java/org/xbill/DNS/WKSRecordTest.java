@@ -35,4 +35,19 @@ class WKSRecordTest {
     assertThat(wks2.getProtocol()).isEqualTo(WKSRecord.Protocol.TCP);
     assertThat(wks2.getServices()).containsExactly(WKSRecord.Service.SMTP, 80);
   }
+
+  @Test
+  void noServicesToWire() throws IOException {
+    Tokenizer t = new Tokenizer("192.0.2.1 tcp");
+    WKSRecord wks = new WKSRecord();
+    wks.rdataFromString(t, null);
+    assertThat(wks.getServices()).isEmpty();
+
+    DNSOutput out = new DNSOutput();
+    wks.rrToWire(out, null, false);
+    assertThat(out.toByteArray()).containsExactly(192, 0, 2, 1, 6);
+    WKSRecord wks2 = new WKSRecord();
+    wks2.rrFromWire(new DNSInput(out.toByteArray()));
+    assertThat(wks2.getServices()).isEmpty();
+  }
 }
