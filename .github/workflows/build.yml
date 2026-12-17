@@ -224,7 +224,6 @@ jobs:
           key: ${{ runner.os }}-sonar
           restore-keys: ${{ runner.os }}-sonar
 
-      # Doesn't work with PRs from forks
       - name: Authenticate to Sonarqube
         if: github.event_name == 'push' || github.event.pull_request.head.repo.owner.login == 'dnsjava'
         #v1.2.0
