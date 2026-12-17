@@ -7,10 +7,12 @@ import static org.xbill.DNS.config.PropertyResolverConfigProvider.DNS_NDOTS_PROP
 import static org.xbill.DNS.config.PropertyResolverConfigProvider.DNS_SEARCH_PROP;
 import static org.xbill.DNS.config.PropertyResolverConfigProvider.DNS_SERVER_PROP;
 
+import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.lang.reflect.Field;
 import java.net.InetSocketAddress;
+import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
@@ -164,6 +166,27 @@ class ResolverConfigTest {
     assertThat(rc.searchPaths()).hasSize(2);
     assertThat(rc.searchPaths()).doesNotContain(Name.fromConstantString("domain.com."));
     assertThat(rc.ndots()).isEqualTo(5);
+  }
+
+  @Test
+  void resolvConfNameserverWithoutAddress() {
+    String conf = "nameserver\nnameserver 192.168.1.1\nsearch example.com\n";
+    ResolvConfResolverConfigProvider rc =
+        new ResolvConfResolverConfigProvider() {
+          @Override
+          public void initialize() {
+            try (InputStream in =
+                new ByteArrayInputStream(conf.getBytes(StandardCharsets.US_ASCII))) {
+              parseResolvConf(in);
+            } catch (IOException e) {
+              throw new RuntimeException(e);
+            }
+          }
+        };
+
+    rc.initialize();
+    assertThat(rc.servers()).containsExactly(new InetSocketAddress("192.168.1.1", 53));
+    assertThat(rc.searchPaths()).containsExactly(Name.fromConstantString("example.com."));
   }
 
   @Test
