@@ -47,11 +47,10 @@ public final class TTL {
     boolean hadAnyUnit = false;
     for (int i = 0; i < s.length(); i++) {
       c = s.charAt(i);
-      long oldValue = value;
       if (c >= '0' && c <= '9') {
         hasUnit = false;
         value = (value * 10) + Character.getNumericValue(c);
-        if (value < oldValue) {
+        if (value > 0xFFFFFFFFL) {
           throw new NumberFormatException();
         }
       } else {
