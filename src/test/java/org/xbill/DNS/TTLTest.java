@@ -84,6 +84,8 @@ class TTLTest {
         "10S4B",
         "1S4294967295S",
         "4294967296",
+        "15250284452472W",
+        "144115188075855873W",
       })
   void parseTTL_invalid(String ttl) {
     assertThatThrownBy(() -> TTL.parseTTL(ttl)).isInstanceOf(NumberFormatException.class);
