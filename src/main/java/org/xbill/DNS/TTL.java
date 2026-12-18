@@ -86,9 +86,7 @@ public final class TTL {
       ttl = value;
     }
 
-    if (ttl > 0xFFFFFFFFL) {
-      throw new NumberFormatException();
-    } else if (ttl > MAX_VALUE && clamp) {
+    if (ttl > MAX_VALUE && clamp) {
       ttl = MAX_VALUE;
     }
     return ttl;
