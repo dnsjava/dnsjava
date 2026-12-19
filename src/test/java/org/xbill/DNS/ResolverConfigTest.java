@@ -7,16 +7,20 @@ import static org.xbill.DNS.config.PropertyResolverConfigProvider.DNS_NDOTS_PROP
 import static org.xbill.DNS.config.PropertyResolverConfigProvider.DNS_SEARCH_PROP;
 import static org.xbill.DNS.config.PropertyResolverConfigProvider.DNS_SERVER_PROP;
 
+import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.lang.reflect.Field;
 import java.net.InetSocketAddress;
+import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.condition.DisabledOnOs;
 import org.junit.jupiter.api.condition.EnabledOnOs;
 import org.junit.jupiter.api.condition.OS;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.xbill.DNS.config.InitializationException;
 import org.xbill.DNS.config.JndiContextResolverConfigProvider;
 import org.xbill.DNS.config.PropertyResolverConfigProvider;
@@ -160,10 +164,32 @@ class ResolverConfigTest {
 
     rc.initialize();
     assertThat(rc.servers()).hasSize(1);
-    assertThat(rc.servers().get(0)).isEqualTo(new InetSocketAddress("192.168.1.1", 53));
+    assertThat(rc.servers()).containsExactly(new InetSocketAddress("192.168.1.1", 53));
     assertThat(rc.searchPaths()).hasSize(2);
     assertThat(rc.searchPaths()).doesNotContain(Name.fromConstantString("domain.com."));
     assertThat(rc.ndots()).isEqualTo(5);
+  }
+
+  @ParameterizedTest
+  @ValueSource(strings = {"", " ", "\t"})
+  void resolvConfNameserverWithoutAddress(String suffix) {
+    String conf = "nameserver" + suffix + "\nnameserver 192.168.1.1\nsearch example.com\n";
+    ResolvConfResolverConfigProvider rc =
+        new ResolvConfResolverConfigProvider() {
+          @Override
+          public void initialize() {
+            try (InputStream in =
+                new ByteArrayInputStream(conf.getBytes(StandardCharsets.US_ASCII))) {
+              parseResolvConf(in);
+            } catch (IOException e) {
+              throw new RuntimeException(e);
+            }
+          }
+        };
+
+    rc.initialize();
+    assertThat(rc.servers()).containsExactly(new InetSocketAddress("192.168.1.1", 53));
+    assertThat(rc.searchPaths()).containsExactly(Name.fromConstantString("example.com."));
   }
 
   @Test

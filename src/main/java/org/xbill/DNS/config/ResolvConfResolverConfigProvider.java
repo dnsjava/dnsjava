@@ -51,6 +51,10 @@ public class ResolvConfResolverConfigProvider extends BaseResolverConfigProvider
 
         switch (st.nextToken()) {
           case "nameserver":
+            if (!st.hasMoreTokens()) {
+              continue;
+            }
+
             addNameserver(new InetSocketAddress(st.nextToken(), SimpleResolver.DEFAULT_PORT));
             break;
 
