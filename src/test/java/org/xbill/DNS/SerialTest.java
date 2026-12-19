@@ -99,10 +99,26 @@ class SerialTest {
 
   @Test
   void compare_boundary() {
+    // From rfc1982, 5.1
+    // The simplest meaningful serial number space has SERIAL_BITS == 2.  In
+    // this space, the integers that make up the serial number space are 0,
+    // 1, 2, and 3.  That is, 3 == 2^SERIAL_BITS - 1.
+    //
+    // In this space, the largest integer that it is meaningful to add to a
+    // sequence number is 2^(SERIAL_BITS - 1) - 1, or 1.
+    //
+    // Then, as defined 0+1 == 1, 1+1 == 2, 2+1 == 3, and 3+1 == 0.
+    // Further, 1 > 0, 2 > 1, 3 > 2, and 0 > 3.  It is undefined whether
+    // 2 > 0 or 0 > 2, and whether 1 > 3 or 3 > 1.
+    //
+    // -> In this example: 0xFFFFFFFFL < 0
+
     long arg1 = 0xFFFFFFFFL;
     long arg2 = 0;
+
     int ret = Serial.compare(arg1, arg2);
     assertThat(ret).isEqualTo(-1);
+
     ret = Serial.compare(arg2, arg1);
     assertThat(ret).isOne();
   }
