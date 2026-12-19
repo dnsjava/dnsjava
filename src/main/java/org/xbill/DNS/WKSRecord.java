@@ -658,10 +658,11 @@ public class WKSRecord extends Record {
     StringBuilder sb = new StringBuilder();
     sb.append(Address.toDottedQuad(address));
     sb.append(" ");
-    sb.append(protocol);
+    sb.append(Protocol.string(protocol));
     for (int service : services) {
-      sb.append(" ").append(service);
+      sb.append(" ").append(Service.string(service));
     }
+
     return sb.toString();
   }
 
