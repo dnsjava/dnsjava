@@ -156,7 +156,7 @@ public class Tokenizer implements AutoCloseable {
    * @param is The InputStream to tokenize.
    */
   public Tokenizer(InputStream is) {
-    if (!(is instanceof BufferedInputStream)) {
+    if (!(is instanceof BufferedInputStream) && !(is instanceof ByteArrayInputStream)) {
       is = new BufferedInputStream(is);
     }
     this.is = new PushbackInputStream(is, 2);
