@@ -163,6 +163,17 @@ jobs:
           check_retries: true
           detailed_summary: true
 
+      - name: Save PR number to file
+        if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.owner.login != 'dnsjava'
+        run: echo ${{ github.event.number }} > pr_number.txt
+
+      - name: Archive PR number
+        if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.owner.login != 'dnsjava'
+        uses: actions/upload-artifact@v7
+        with:
+          name: pr_number
+          path: pr_number.txt
+
   analyze:
     name: Analyze Code
     runs-on: ubuntu-latest
@@ -204,7 +215,9 @@ jobs:
         #v7.1.1
         uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5
 
+      # Sonar analysis Doesn't work with PRs from forks
       - name: Cache SonarCloud packages
+        if: github.event_name == 'push' || github.event.pull_request.head.repo.owner.login == 'dnsjava'
         uses: actions/cache@v6
         with:
           path: ~/.sonar/cache
@@ -212,11 +225,13 @@ jobs:
           restore-keys: ${{ runner.os }}-sonar
 
       - name: Authenticate to Sonarqube
+        if: github.event_name == 'push' || github.event.pull_request.head.repo.owner.login == 'dnsjava'
         #v1.2.0
         uses: SonarSource/sonarqube-auth-action@b372e2c2930aadfcc4f4399446da1e12772709ad
         id: auth
 
       - name: Run SonarQube
+        if: github.event_name == 'push' || github.event.pull_request.head.repo.owner.login == 'dnsjava'
         run: mvn -B properties:read-project-properties org.sonarsource.scanner.maven:sonar-maven-plugin:sonar
 
   release:

@@ -1,0 +1,138 @@
+name: Analyze PR
+
+on:
+  workflow_run:
+    workflows:
+      - 'Build'
+    types:
+      - completed
+
+permissions:
+  pull-requests: read
+  contents: read
+  checks: write
+  id-token: write
+
+env:
+  BUILD_JAVA_VERSION: '25'
+
+jobs:
+  analyze:
+    name: Analyze Code
+    # Only run on forks, in-repo PRs are analyzed directly
+    if: github.event.workflow_run.head_repository.owner.login != 'dnsjava'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Set up JDK
+        uses: actions/setup-java@v6
+        with:
+          java-version: ${{ env.BUILD_JAVA_VERSION }}
+          distribution: temurin
+
+      - name: Checkout actions
+        uses: actions/checkout@v7
+        with:
+          repository: 'dnsjava/dnsjava'
+          ref: 'master'
+          persist-credentials: false
+          sparse-checkout: .github
+
+      - name: Download PR number artifact
+        id: get_pr_number
+        #v25
+        uses: dawidd6/action-download-artifact@634d83b91986fcec9be314054943fa5c976aeb0e
+        with:
+          workflow: ${{ github.event.workflow_run.name }}
+          run_id: ${{ github.event.workflow_run.id }}
+          name: pr_number
+          path: pr_number
+
+      - name: Read Pull Request Number
+        id: pr_number
+        run: |
+          set -exo pipefail
+          PR=$(cat pr_number/pr_number.txt)
+          echo "${PR}" | grep -E "^[0-9]+$"
+          echo "pr_number=${PR}" >> "$GITHUB_OUTPUT"
+
+      - name: Request PR data from GitHub API
+        id: get_pr_data
+        #v3.0.0
+        uses: octokit/request-action@b91aabaa861c777dcdb14e2387e30eddf04619ae
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          route: GET /repos/{full_name}/pulls/{number}
+          full_name: ${{ github.event.repository.full_name }}
+          number: ${{ steps.pr_number.outputs.pr_number }}
+
+      - name: Checkout PR Source
+        uses: actions/checkout@v7
+        with:
+          repository: ${{ github.event.workflow_run.head_repository.full_name }}
+          ref: ${{ github.event.workflow_run.head_sha }}
+          persist-credentials: false
+          path: pr-checkout
+          allow-unsafe-pr-checkout: true
+          # for Sonar
+          fetch-depth: 0
+          sparse-checkout: |
+            src
+
+      - name: Get coverage
+        uses: ./.github/actions/download-artifact
+        with:
+          path: pr-checkout
+          name: merged-coverage
+
+      - name: Get classes
+        uses: ./.github/actions/download-artifact
+        with:
+          path: pr-checkout
+          name: classes
+
+      - name: Checkout Maven/Sonar config
+        uses: actions/checkout@v7
+        with:
+          repository: 'dnsjava/dnsjava'
+          ref: 'master'
+          persist-credentials: false
+          # clean: false is broken, see https://github.com/actions/checkout/issues/2348
+          path: pr-config
+          sparse-checkout: |
+            pom.xml
+            sonar-project.properties
+
+      - name: Copy files
+        run: |
+          set -eo pipefail
+          mkdir -p pr/target/site/jacoco/
+          rsync -av --include='*.java' --include='*/' --exclude='*' --prune-empty-dirs pr-checkout/src pr/
+          rsync -av --include='*.class' --include='*/' --exclude='*' --prune-empty-dirs pr-checkout/target pr/
+          cp -f pr-checkout/target/site/jacoco/jacoco.xml pr/target/site/jacoco/jacoco.xml
+          cp -f pr-checkout/target/site/jacoco/jacoco.csv pr/target/site/jacoco/jacoco.csv
+          cp -f pr-checkout/target/jacoco.exec pr/target/jacoco.exec
+          cp -f pr-config/pom.xml pr/
+          cp -f pr-config/sonar-project.properties pr/
+
+      - name: Authenticate to Sonarqube
+        #v1.2.0
+        uses: SonarSource/sonarqube-auth-action@b372e2c2930aadfcc4f4399446da1e12772709ad
+        id: auth
+
+      - name: Run SonarQube
+        env:
+          WF_REVISION: ${{ github.event.workflow_run.head_sha }}
+          WF_PRKEY: ${{ fromJson(steps.get_pr_data.outputs.data).number }}
+          WF_BRANCH: ${{ fromJson(steps.get_pr_data.outputs.data).head.ref }}
+          WF_BASE: ${{ fromJson(steps.get_pr_data.outputs.data).base.ref }}
+        working-directory: pr
+        run: |
+          mvn -B \
+          -f pom.xml \
+          -Dsonar.scm.revision="${WF_REVISION}" \
+          -Dsonar.pullrequest.key="${WF_PRKEY}" \
+          -Dsonar.pullrequest.branch="${WF_BRANCH}" \
+          -Dsonar.pullrequest.base="${WF_BASE}" \
+          properties:read-project-properties \
+          org.sonarsource.scanner.maven:sonar-maven-plugin:sonar

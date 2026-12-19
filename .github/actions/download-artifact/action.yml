@@ -45,7 +45,7 @@ runs:
 
     - name: Remove archive
       run: |
-        rm -f ${{ inputs.name }}.tar
-        rm -f ${{ inputs.name }}.zip
+        rm -f "${{ inputs.name }}.tar"
+        rm -f "${{ inputs.name }}.zip"
       shell: bash
       working-directory: ${{ inputs.path }}
