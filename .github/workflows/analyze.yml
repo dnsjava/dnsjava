@@ -24,13 +24,13 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Set up JDK
-        uses: actions/setup-java@v6
+        uses: actions/setup-java@v6.3.0
         with:
           java-version: ${{ env.BUILD_JAVA_VERSION }}
           distribution: temurin
 
       - name: Checkout actions
-        uses: actions/checkout@v7
+        uses: actions/checkout@v7.0.1
         with:
           repository: 'dnsjava/dnsjava'
           ref: 'master'
@@ -57,8 +57,7 @@ jobs:
 
       - name: Request PR data from GitHub API
         id: get_pr_data
-        #v3.0.0
-        uses: octokit/request-action@b91aabaa861c777dcdb14e2387e30eddf04619ae
+        uses: octokit/request-action@v3.0.0
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
@@ -67,7 +66,7 @@ jobs:
           number: ${{ steps.pr_number.outputs.pr_number }}
 
       - name: Checkout PR Source
-        uses: actions/checkout@v7
+        uses: actions/checkout@v7.0.1
         with:
           repository: ${{ github.event.workflow_run.head_repository.full_name }}
           ref: ${{ github.event.workflow_run.head_sha }}
@@ -80,19 +79,19 @@ jobs:
             src
 
       - name: Get coverage
-        uses: ./.github/actions/download-artifact
+        uses: $/.github/actions/download-artifact
         with:
           path: pr-checkout
           name: merged-coverage
 
       - name: Get classes
-        uses: ./.github/actions/download-artifact
+        uses: $/.github/actions/download-artifact
         with:
           path: pr-checkout
           name: classes
 
       - name: Checkout Maven/Sonar config
-        uses: actions/checkout@v7
+        uses: actions/checkout@v7.0.1
         with:
           repository: 'dnsjava/dnsjava'
           ref: 'master'
@@ -116,8 +115,7 @@ jobs:
           cp -f pr-config/sonar-project.properties pr/
 
       - name: Authenticate to Sonarqube
-        #v1.2.0
-        uses: SonarSource/sonarqube-auth-action@b372e2c2930aadfcc4f4399446da1e12772709ad
+        uses: SonarSource/sonarqube-auth-action@v1.2.0
         id: auth
 
       - name: Run SonarQube

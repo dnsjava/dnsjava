@@ -32,12 +32,12 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v7
+        uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
 
       - name: Set up JDK ${{ matrix.java }}
-        uses: actions/setup-java@v6
+        uses: actions/setup-java@v6.3.0
         with:
           java-version: ${{ matrix.java }}
           architecture: ${{ matrix.arch }}
@@ -74,14 +74,14 @@ jobs:
           fi
 
       - name: Upload classes
-        uses: ./.github/actions/upload-artifact
+        uses: $/.github/actions/upload-artifact
         if: always() && matrix.java == env.BUILD_JAVA_VERSION && matrix.arch == 'x64' && matrix.os == 'ubuntu-latest'
         with:
           name: classes
           path: target/*classes
 
       - name: Upload JUnit Reports
-        uses: ./.github/actions/upload-artifact
+        uses: $/.github/actions/upload-artifact
         if: always() # always run even if the previous step fails
         with:
           name: reports-${{ matrix.java }}-${{ matrix.arch }}-${{ matrix.os }}
@@ -89,7 +89,7 @@ jobs:
           path: target/surefire-reports-*/TEST-*.xml
 
       - name: Upload Coverage Reports
-        uses: ./.github/actions/upload-artifact
+        uses: $/.github/actions/upload-artifact
         if: always() # always run even if the previous step fails
         with:
           name: coverage-${{ matrix.java }}-${{ matrix.arch }}-${{ matrix.os }}
@@ -102,24 +102,24 @@ jobs:
     needs: test
     steps:
       - name: Checkout
-        uses: actions/checkout@v7
+        uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
 
       - name: Set up JDK
-        uses: actions/setup-java@v6
+        uses: actions/setup-java@v6.3.0
         with:
           java-version: ${{ env.BUILD_JAVA_VERSION }}
           distribution: temurin
           cache: maven
 
       - name: Get coverage artifact
-        uses: ./.github/actions/download-artifact
+        uses: $/.github/actions/download-artifact
         with:
           name: coverage-*
 
       - name: Get classes
-        uses: ./.github/actions/download-artifact
+        uses: $/.github/actions/download-artifact
         with:
           name: classes
 
@@ -127,7 +127,7 @@ jobs:
         run: mvn -B jacoco:merge jacoco:report
 
       - name: Upload
-        uses: ./.github/actions/upload-artifact
+        uses: $/.github/actions/upload-artifact
         with:
           name: merged-coverage
           path: |
@@ -135,7 +135,7 @@ jobs:
             target/jacoco.exec
 
       - name: Get reports
-        uses: ./.github/actions/download-artifact
+        uses: $/.github/actions/download-artifact
         with:
           name: reports-*
 
@@ -154,8 +154,7 @@ jobs:
           echo "check_name<<EOF"$'\n'"${check_name}EOF" >> $GITHUB_OUTPUT
 
       - name: Publish Test Report
-        #v6.4.0
-        uses: mikepenz/action-junit-report@bccf2e31636835cf0874589931c4116687171386
+        uses: mikepenz/action-junit-report@v6.4.0
         with:
           report_paths: ${{ steps.junit_paths.outputs.report_paths }}
           check_name: ${{ steps.junit_paths.outputs.check_name }}
@@ -169,7 +168,7 @@ jobs:
 
       - name: Archive PR number
         if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.owner.login != 'dnsjava'
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@v7.0.2
         with:
           name: pr_number
           path: pr_number.txt
@@ -186,39 +185,38 @@ jobs:
       checks: write
     steps:
       - name: Checkout
-        uses: actions/checkout@v7
+        uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
           # for Sonar
           fetch-depth: 0
 
       - name: Get coverage
-        uses: ./.github/actions/download-artifact
+        uses: $/.github/actions/download-artifact
         with:
           path: ${{ inputs.path }}
           name: merged-coverage
 
       - name: Get classes
-        uses: ./.github/actions/download-artifact
+        uses: $/.github/actions/download-artifact
         with:
           path: ${{ inputs.path }}
           name: classes
 
       - name: Set up JDK
-        uses: actions/setup-java@v6
+        uses: actions/setup-java@v6.3.0
         with:
           java-version: ${{ env.BUILD_JAVA_VERSION }}
           distribution: temurin
           cache: ${{ inputs.cache }}
 
       - name: Run codecov
-        #v7.1.1
-        uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5
+        uses: codecov/codecov-action@v7.1.1
 
       # Sonar analysis Doesn't work with PRs from forks
       - name: Cache SonarCloud packages
         if: github.event_name == 'push' || github.event.pull_request.head.repo.owner.login == 'dnsjava'
-        uses: actions/cache@v6
+        uses: actions/cache@v6.1.0
         with:
           path: ~/.sonar/cache
           key: ${{ runner.os }}-sonar
@@ -226,8 +224,7 @@ jobs:
 
       - name: Authenticate to Sonarqube
         if: github.event_name == 'push' || github.event.pull_request.head.repo.owner.login == 'dnsjava'
-        #v1.2.0
-        uses: SonarSource/sonarqube-auth-action@b372e2c2930aadfcc4f4399446da1e12772709ad
+        uses: SonarSource/sonarqube-auth-action@v1.2.0
         id: auth
 
       - name: Run SonarQube
@@ -240,12 +237,12 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
-        uses: actions/checkout@v7
+        uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
 
       - name: Set up JDK ${{ env.BUILD_JAVA_VERSION }}
-        uses: actions/setup-java@v6
+        uses: actions/setup-java@v6.3.0
         with:
           java-version: ${{ env.BUILD_JAVA_VERSION }}
           architecture: 'x64'
