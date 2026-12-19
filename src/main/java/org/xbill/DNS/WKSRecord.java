@@ -658,10 +658,11 @@ public class WKSRecord extends Record {
     StringBuilder sb = new StringBuilder();
     sb.append(Address.toDottedQuad(address));
     sb.append(" ");
-    sb.append(protocol);
+    sb.append(Protocol.string(protocol));
     for (int service : services) {
-      sb.append(" ").append(service);
+      sb.append(" ").append(Service.string(service));
     }
+
     return sb.toString();
   }
 
@@ -688,6 +689,9 @@ public class WKSRecord extends Record {
   protected void rrToWire(DNSOutput out, Compression c, boolean canonical) {
     out.writeByteArray(address);
     out.writeU8(protocol);
+    if (services.length == 0) {
+      return;
+    }
     int highestPort = services[services.length - 1];
     byte[] array = new byte[highestPort / 8 + 1];
     for (int port : services) {
