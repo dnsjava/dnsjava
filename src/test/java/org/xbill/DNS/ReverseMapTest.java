@@ -41,6 +41,8 @@ import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 import java.net.InetAddress;
 import java.net.UnknownHostException;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 class ReverseMapTest {
   private final String ipv4Addr = "192.168.0.1";
@@ -114,6 +116,14 @@ class ReverseMapTest {
         .isEqualTo("2001:d00:0:0:0:0:0:0");
     assertThat(ReverseMap.fromName("B.D.0.1.0.0.2.ip6.arpa.").getHostAddress())
         .isEqualTo("2001:db0:0:0:0:0:0:0");
+    assertThat(ReverseMap.fromName("F.ip6.arpa.").getHostAddress()).isEqualTo("f000:0:0:0:0:0:0:0");
+  }
+
+  @ParameterizedTest
+  @ValueSource(strings = {"10.ip6.arpa.", "-1.ip6.arpa.", "7f.ip6.arpa.", "00.ip6.arpa."})
+  void fromNameRejectsMultiCharacterIpv6Labels(String name) {
+    assertThatExceptionOfType(UnknownHostException.class)
+        .isThrownBy(() -> ReverseMap.fromName(name));
   }
 
   @Test
@@ -125,6 +135,8 @@ class ReverseMapTest {
         .isThrownBy(() -> ReverseMap.fromName("ip6.arpa."));
     assertThatExceptionOfType(UnknownHostException.class)
         .isThrownBy(() -> ReverseMap.fromName("caffee.ip6.arpa."));
+    assertThatExceptionOfType(UnknownHostException.class)
+        .isThrownBy(() -> ReverseMap.fromName("g.ip6.arpa."));
     assertThatExceptionOfType(UnknownHostException.class)
         .isThrownBy(
             () ->
