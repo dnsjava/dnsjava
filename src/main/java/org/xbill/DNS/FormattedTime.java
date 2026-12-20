@@ -42,7 +42,11 @@ final class FormattedTime {
     if (s.length() == 14) {
       return DEFAULT_FORMAT.parse(s, Instant::from);
     } else if (s.length() <= 10) {
-      return Instant.ofEpochSecond(Long.parseLong(s));
+      try {
+        return Instant.ofEpochSecond(Long.parseLong(s));
+      } catch (NumberFormatException e) {
+        throw new DateTimeParseException("Invalid time encoding: ", s, 0, e);
+      }
     }
     throw new DateTimeParseException("Invalid time encoding: ", s, 0);
   }

@@ -84,10 +84,17 @@ class FormattedTimeTest {
     cal2.setTimeInMillis(out.toEpochMilli());
     cal2.set(Calendar.MILLISECOND, 0);
     assertThat(cal2).isEqualTo(cal);
+    assertThat(FormattedTime.parse("0")).isEqualTo(Instant.EPOCH);
   }
 
   @Test
   void parse_invalid() {
+    assertThatExceptionOfType(DateTimeParseException.class)
+        .isThrownBy(() -> FormattedTime.parse(""));
+    assertThatExceptionOfType(DateTimeParseException.class)
+        .isThrownBy(() -> FormattedTime.parse("x"));
+    assertThatExceptionOfType(DateTimeParseException.class)
+        .isThrownBy(() -> FormattedTime.parse("12345abcde"));
     assertThatExceptionOfType(DateTimeParseException.class)
         .isThrownBy(() -> FormattedTime.parse("2004010101010"));
     assertThatExceptionOfType(DateTimeParseException.class)
