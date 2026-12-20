@@ -181,10 +181,12 @@ public final class ReverseMap {
       ipBytes = new byte[16];
       try {
         for (int i = 0; i < ip.labels(); i++) {
+          String label = ip.getLabelString(i);
+          if (label.length() != 1) {
+            throw new UnknownHostException("Invalid IPv6 arpa address: " + name);
+          }
           ipBytes[(ip.labels() - i - 1) / 2] |=
-              (byte)
-                  (Byte.parseByte(ip.getLabelString(i), 16)
-                      << ((ip.labels() - i) % 2 == 0 ? 0 : 4));
+              (byte) (Byte.parseByte(label, 16) << ((ip.labels() - i) % 2 == 0 ? 0 : 4));
         }
       } catch (NumberFormatException e) {
         throw new UnknownHostException("Invalid IPv6 arpa address: " + name);
