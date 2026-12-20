@@ -71,7 +71,7 @@ jobs:
           repository: ${{ github.event.workflow_run.head_repository.full_name }}
           ref: ${{ github.event.workflow_run.head_sha }}
           persist-credentials: false
-          path: pr-checkout
+          path: pr
           allow-unsafe-pr-checkout: true
           # for Sonar
           fetch-depth: 0
@@ -81,13 +81,13 @@ jobs:
       - name: Get coverage
         uses: $/.github/actions/download-artifact
         with:
-          path: pr-checkout
+          path: pr-coverage
           name: merged-coverage
 
       - name: Get classes
         uses: $/.github/actions/download-artifact
         with:
-          path: pr-checkout
+          path: pr-classes
           name: classes
 
       - name: Checkout Maven/Sonar config
@@ -97,22 +97,20 @@ jobs:
           ref: 'master'
           persist-credentials: false
           # clean: false is broken, see https://github.com/actions/checkout/issues/2348
-          path: pr-config
+          path: master-config
           sparse-checkout: |
             pom.xml
             sonar-project.properties
 
       - name: Copy files
         run: |
-          set -eo pipefail
-          mkdir -p pr/target/site/jacoco/
-          rsync -av --include='*.java' --include='*/' --exclude='*' --prune-empty-dirs pr-checkout/src pr/
-          rsync -av --include='*.class' --include='*/' --exclude='*' --prune-empty-dirs pr-checkout/target pr/
-          cp -f pr-checkout/target/site/jacoco/jacoco.xml pr/target/site/jacoco/jacoco.xml
-          cp -f pr-checkout/target/site/jacoco/jacoco.csv pr/target/site/jacoco/jacoco.csv
-          cp -f pr-checkout/target/jacoco.exec pr/target/jacoco.exec
-          cp -f pr-config/pom.xml pr/
-          cp -f pr-config/sonar-project.properties pr/
+          set -exo pipefail
+          mkdir -p pr/target/site
+          rsync -av --include='*.class' --include='*/' --exclude='*' --prune-empty-dirs pr-classes/target pr/
+          cp -rf pr-coverage/target/site/jacoco pr/target/site/
+          cp -f pr-coverage/target/jacoco*.exec pr/target/
+          cp -f master-config/pom.xml pr/
+          cp -f master-config/sonar-project.properties pr/
 
       - name: Authenticate to Sonarqube
         uses: SonarSource/sonarqube-auth-action@v1.2.0
@@ -124,10 +122,9 @@ jobs:
           WF_PRKEY: ${{ fromJson(steps.get_pr_data.outputs.data).number }}
           WF_BRANCH: ${{ fromJson(steps.get_pr_data.outputs.data).head.ref }}
           WF_BASE: ${{ fromJson(steps.get_pr_data.outputs.data).base.ref }}
-        working-directory: pr
         run: |
           mvn -B \
-          -f pom.xml \
+          -f pr/pom.xml \
           -Dsonar.scm.revision="${WF_REVISION}" \
           -Dsonar.pullrequest.key="${WF_PRKEY}" \
           -Dsonar.pullrequest.branch="${WF_BRANCH}" \
