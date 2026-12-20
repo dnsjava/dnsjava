@@ -136,6 +136,8 @@ class ReverseMapTest {
     assertThatExceptionOfType(UnknownHostException.class)
         .isThrownBy(() -> ReverseMap.fromName("caffee.ip6.arpa."));
     assertThatExceptionOfType(UnknownHostException.class)
+        .isThrownBy(() -> ReverseMap.fromName("g.ip6.arpa."));
+    assertThatExceptionOfType(UnknownHostException.class)
         .isThrownBy(
             () ->
                 ReverseMap.fromName(
