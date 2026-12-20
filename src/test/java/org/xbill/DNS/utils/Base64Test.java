@@ -295,4 +295,15 @@ class Base64Test {
     byte[] out = base64.fromString("A.A.A.B.", useUrl);
     assertThat(out).containsExactly(exp);
   }
+
+  @ParameterizedTest
+  @ValueSource(strings = {"AA=A", "=AAA", "A=AA", "A===", "AA==AAAA", "AAA=AAAA"})
+  void fromString_misplacedPadding(String input) {
+    assertThat(base64.fromString(input)).isNull();
+  }
+
+  @Test
+  void fromString_paddingInLastBlock() {
+    assertThat(base64.fromString("AAAAAA==")).containsExactly(0, 0, 0, 0);
+  }
 }

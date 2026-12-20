@@ -137,6 +137,13 @@ public class base64 {
         s[j] = (short) base.indexOf(in[i * 4 + j]);
       }
 
+      if (s[0] == 64
+          || s[1] == 64
+          || (s[2] == 64 && s[3] != 64)
+          || (i < in.length / 4 - 1 && (s[2] == 64 || s[3] == 64))) {
+        return null;
+      }
+
       t[0] = (short) ((s[0] << 2) + (s[1] >> 4));
       if (s[2] == 64) {
         t[1] = t[2] = (short) -1;
