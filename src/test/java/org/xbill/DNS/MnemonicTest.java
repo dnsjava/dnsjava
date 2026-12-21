@@ -107,6 +107,24 @@ class MnemonicTest {
   }
 
   @Test
+  void lookup_lowercase_class_name() {
+    assertThat(DClass.value("in")).isEqualTo(DClass.IN);
+  }
+
+  @Test
+  void lookup_case_upper() {
+    m_mn.add(10, "MINFO");
+    assertThat(m_mn.getValue("minfo")).isEqualTo(10);
+  }
+
+  @Test
+  void lookup_case_lower() {
+    Mnemonic lower = new Mnemonic("lower", Mnemonic.CASE_LOWER);
+    lower.add(10, "in");
+    assertThat(lower.getValue("IN")).isEqualTo(10);
+  }
+
+  @Test
   void basic_operation() {
     // setUp creates Mnemonic with CASE_UPPER
     m_mn.add(10, "Ten");
