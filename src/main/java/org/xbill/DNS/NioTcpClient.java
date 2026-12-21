@@ -4,7 +4,9 @@ package org.xbill.DNS;
 import java.io.EOFException;
 import java.io.IOException;
 import java.net.InetSocketAddress;
+import java.net.SocketOption;
 import java.net.SocketTimeoutException;
+import java.net.StandardSocketOptions;
 import java.nio.ByteBuffer;
 import java.nio.channels.SelectionKey;
 import java.nio.channels.Selector;
@@ -23,6 +25,11 @@ import org.xbill.DNS.io.TcpIoClient;
 
 @Slf4j
 final class NioTcpClient extends NioClient implements TcpIoClient {
+  static final String KEEPALIVE_PROPERTY = "dnsjava.tcp.keepalive";
+  static final String KEEPIDLE_PROPERTY = "dnsjava.tcp.keepidle";
+  static final String KEEPINTERVAL_PROPERTY = "dnsjava.tcp.keepinterval";
+  static final String KEEPCOUNT_PROPERTY = "dnsjava.tcp.keepcount";
+
   private final Queue<ChannelState> registrationQueue = new ConcurrentLinkedQueue<>();
   private final Map<ChannelKey, ChannelState> channelMap = new ConcurrentHashMap<>();
 
@@ -314,6 +321,7 @@ final class NioTcpClient extends NioClient implements TcpIoClient {
                 SocketChannel c = null;
                 try {
                   c = SocketChannel.open();
+                  applyKeepAliveOptions(c);
                   c.configureBlocking(false);
                   if (local != null) {
                     c.bind(local);
@@ -357,5 +365,75 @@ final class NioTcpClient extends NioClient implements TcpIoClient {
     }
 
     return f;
+  }
+
+  /**
+   * Applies the TCP keepalive configuration to a newly created channel. Keepalive prevents a
+   * firewall or other network device from silently dropping an idle pooled connection, which would
+   * make later queries reusing it fail.
+   *
+   * <p>The following system properties are honored:
+   *
+   * <dl>
+   *   <dt>{@code dnsjava.tcp.keepalive}
+   *   <dd>Enable {@code SO_KEEPALIVE}. Default {@code true}.
+   *   <dt>{@code dnsjava.tcp.keepidle}
+   *   <dd>Idle time in seconds before the first keepalive probe ({@code TCP_KEEPIDLE}). Default
+   *       900.
+   *   <dt>{@code dnsjava.tcp.keepinterval}
+   *   <dd>Interval in seconds between keepalive probes ({@code TCP_KEEPINTERVAL}). Default 75.
+   *   <dt>{@code dnsjava.tcp.keepcount}
+   *   <dd>Number of unacknowledged probes before the connection is dropped ({@code TCP_KEEPCOUNT}).
+   *       Default 9.
+   * </dl>
+   *
+   * <p>The timing options are {@code jdk.net.ExtendedSocketOptions} (Java 11+) and are set
+   * reflectively so that this class keeps working on Java 8; on older runtimes or platforms without
+   * support for an option, that option is silently skipped. A failure to apply any of these options
+   * never fails the connection itself.
+   */
+  static void applyKeepAliveOptions(SocketChannel channel) {
+    boolean keepAlive =
+        Boolean.parseBoolean(System.getProperty(KEEPALIVE_PROPERTY, Boolean.TRUE.toString()));
+    try {
+      channel.setOption(StandardSocketOptions.SO_KEEPALIVE, keepAlive);
+    } catch (IOException | UnsupportedOperationException e) {
+      log.warn("Could not set SO_KEEPALIVE={} on TCP channel", keepAlive, e);
+      return;
+    }
+    if (!keepAlive) {
+      return;
+    }
+    setExtendedKeepAliveOption(channel, "TCP_KEEPIDLE", KEEPIDLE_PROPERTY, 900);
+    setExtendedKeepAliveOption(channel, "TCP_KEEPINTERVAL", KEEPINTERVAL_PROPERTY, 75);
+    setExtendedKeepAliveOption(channel, "TCP_KEEPCOUNT", KEEPCOUNT_PROPERTY, 9);
+  }
+
+  private static void setExtendedKeepAliveOption(
+      SocketChannel channel, String optionField, String property, int defaultValue) {
+    int value = defaultValue;
+    String configured = System.getProperty(property);
+    if (configured != null) {
+      try {
+        value = Integer.parseInt(configured);
+      } catch (NumberFormatException e) {
+        log.warn(
+            "Ignoring invalid value '{}' for {}, using default {}",
+            configured,
+            property,
+            defaultValue);
+      }
+    }
+    try {
+      @SuppressWarnings("unchecked")
+      SocketOption<Integer> option =
+          (SocketOption<Integer>)
+              Class.forName("jdk.net.ExtendedSocketOptions").getField(optionField).get(null);
+      channel.setOption(option, value);
+    } catch (UnsupportedOperationException e) {
+      log.debug("Socket option {} is not supported on this platform", optionField);
+    } catch (ReflectiveOperationException | IOException e) {
+      log.debug("Could not set socket option {} to {}", optionField, value, e);
+    }
   }
 }
