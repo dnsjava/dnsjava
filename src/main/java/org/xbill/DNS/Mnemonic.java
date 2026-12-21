@@ -4,6 +4,7 @@
 package org.xbill.DNS;
 
 import java.util.HashMap;
+import java.util.Locale;
 
 /**
  * A utility class for converting between numeric codes and mnemonics for those codes. Mnemonics are
@@ -70,9 +71,9 @@ class Mnemonic {
   /* Converts a String to the correct case. */
   private String sanitize(String str) {
     if (wordcase == CASE_UPPER) {
-      return str.toUpperCase();
+      return str.toUpperCase(Locale.ROOT);
     } else if (wordcase == CASE_LOWER) {
-      return str.toLowerCase();
+      return str.toLowerCase(Locale.ROOT);
     }
     return str;
   }
