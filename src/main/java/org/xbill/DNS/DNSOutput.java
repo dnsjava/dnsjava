@@ -63,6 +63,9 @@ public class DNSOutput {
    * @throws IllegalArgumentException The index is not within the output.
    */
   public void jump(int index) {
+    if (index < 0) {
+      throw new IllegalArgumentException("cannot jump before start of data");
+    }
     if (index > pos) {
       throw new IllegalArgumentException("cannot jump past end of data");
     }
