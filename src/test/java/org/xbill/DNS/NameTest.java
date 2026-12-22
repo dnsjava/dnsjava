@@ -419,7 +419,7 @@ class NameTest {
     @ValueSource(strings = {"host\\.", "host\\046"})
     void ctor_escaped_final_dot_with_origin(String input) throws TextParseException {
       Name n = new Name(input, Name.fromString("example."));
-      assertThat(n.toString()).isEqualTo("host\\..example.");
+      assertThat(n).hasToString("host\\..example.");
     }
 
     @Test

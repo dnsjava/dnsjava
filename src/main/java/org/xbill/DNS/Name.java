@@ -141,7 +141,8 @@ public class Name implements Comparable<Name>, Serializable {
   }
 
   private void initializeOffsets() {
-    for (int i = 0, pos = 0; i < labels && i < MAXOFFSETS; i++) {
+    int pos = 0;
+    for (int i = 0; i < labels && i < MAXOFFSETS; i++) {
       setOffset(i, pos);
       pos += name[pos] + 1;
     }
