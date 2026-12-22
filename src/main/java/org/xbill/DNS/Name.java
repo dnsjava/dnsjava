@@ -230,11 +230,14 @@ public class Name implements Comparable<Name>, Serializable {
     if (digits > 0 && digits < 3 || escaped) {
       throw new TextParseException(s, "bad escape");
     }
-    boolean prefixAbsolute = labelLength == 0;
-    boolean appendOrigin = !prefixAbsolute && origin != null;
+    boolean absolute = labelLength == 0;
+    boolean appendOrigin = !absolute && origin != null;
     int prefixLength = labelStart + 1 + labelLength;
-    int length = appendOrigin ? prefixLength + origin.name.length : prefixLength;
-    boolean absolute = prefixAbsolute || (appendOrigin && origin.isAbsolute());
+    int length = prefixLength;
+    if (appendOrigin) {
+      length += origin.name.length;
+      absolute = origin.isAbsolute();
+    }
     // A relative name that is MAXNAME octets long is a strange and wonderful thing.
     // Not technically in violation, but it can not be used for queries as it needs
     // to be made absolute by appending at the very least the empty label at the
