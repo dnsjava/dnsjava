@@ -172,11 +172,11 @@ public class Name implements Comparable<Name>, Serializable {
         return;
     }
     // Escapes can only shorten the wire representation
-    int capacity = s.length();
+    int capacity = s.length() + 1;
     if (origin != null && !s.endsWith(".")) {
       capacity += origin.name.length;
     }
-    name = new byte[Math.min(capacity, MAXNAME) + 1];
+    name = new byte[Math.min(capacity, MAXNAME)];
     labels = 1;
     int labelStart = 0;
     int labelLength = 0;
