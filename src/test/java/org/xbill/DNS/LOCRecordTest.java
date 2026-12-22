@@ -36,6 +36,16 @@ class LOCRecordTest {
     assertThat(loc.getVPrecision()).isEqualTo(6.5);
   }
 
+  @ParameterizedTest
+  @ValueSource(doubles = {0.29, 1.15, 31072.02})
+  void ctor_9argPreservesCentimeters(double meters) {
+    LOCRecord loc = new LOCRecord(n, DClass.IN, 0, 10, 20, meters, meters, meters, meters);
+    assertThat(loc.getAltitude()).isEqualTo(meters);
+    assertThat(loc.getSize()).isEqualTo(meters);
+    assertThat(loc.getHPrecision()).isEqualTo(meters);
+    assertThat(loc.getVPrecision()).isEqualTo(meters);
+  }
+
   @Test
   void ctor_9argAcceptsRfcBoundaries() {
     LOCRecord loc =
@@ -135,9 +145,35 @@ class LOCRecordTest {
         "0 0 0 N 0 0 0 E 0m 0m 0m 90000000.01m",
         "0 0 NaN N 0 0 0 E 0m",
         "0 0 0 N 0 0 0 E NaN",
+        "10 N 20 E 1e300m",
+        "10 N 20 E Infinity",
       })
   void rdataFromStringRejectsInvalidInput(String rdata) {
     assertThatThrownBy(() -> parse(rdata)).isInstanceOf(TextParseException.class);
+  }
+
+  @ParameterizedTest
+  @CsvSource({
+    "0.29, 0.29",
+    "-0.29, -0.29",
+    "1.15, 1.15",
+    "0.299, 0.29",
+  })
+  void rdataFromStringParsesAltitudeInCentimeters(String input, double expected)
+      throws IOException {
+    LOCRecord loc = parse("10 N 20 E " + input + "m");
+    assertThat(loc.getAltitude()).isEqualTo(expected);
+    assertThat(loc.rdataToString())
+        .isEqualTo("10 00 0 N 20 00 0 E " + expected + "m 1m 10000m 10m");
+  }
+
+  @Test
+  void rdataFromStringPreservesSizeAndPrecisionInCentimeters() throws IOException {
+    LOCRecord loc = parse("10 N 20 E 0m 0.29m 0.29m 0.29m");
+    assertThat(loc.getSize()).isEqualTo(0.29);
+    assertThat(loc.getHPrecision()).isEqualTo(0.29);
+    assertThat(loc.getVPrecision()).isEqualTo(0.29);
+    assertThat(loc.rdataToString()).isEqualTo("10 00 0 N 20 00 0 E 0m 0.29m 0.29m 0.29m");
   }
 
   @Test

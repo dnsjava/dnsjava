@@ -78,10 +78,14 @@ public class LOCRecord extends Record {
 
     this.latitude = (long) (latitude * 3600 * 1000 + (1L << 31));
     this.longitude = (long) (longitude * 3600 * 1000 + (1L << 31));
-    this.altitude = (long) ((altitude + 100000) * 100);
-    this.size = (long) (size * 100);
-    this.hPrecision = (long) (hPrecision * 100);
-    this.vPrecision = (long) (vPrecision * 100);
+    this.altitude = toCentimeters(altitude) + 10000000;
+    this.size = toCentimeters(size);
+    this.hPrecision = toCentimeters(hPrecision);
+    this.vPrecision = toCentimeters(vPrecision);
+  }
+
+  private static long toCentimeters(double meters) {
+    return Math.round(meters * 1000) / 10;
   }
 
   @Override
@@ -183,11 +187,14 @@ public class LOCRecord extends Record {
     if (s.length() > 1 && s.charAt(s.length() - 1) == 'm') {
       s = s.substring(0, s.length() - 1);
     }
+
     try {
-      if (s.equalsIgnoreCase("nan")) {
+      double input = Double.parseDouble(s);
+      if (Double.isNaN(input)) {
         throw st.exception("Invalid LOC " + type);
       }
-      long value = (long) (100 * Double.parseDouble(s));
+
+      long value = toCentimeters(input);
       if (value < min || value > max) {
         throw st.exception("Invalid LOC " + type);
       }
