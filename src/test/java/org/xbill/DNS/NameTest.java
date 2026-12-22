@@ -325,6 +325,14 @@ class NameTest {
     }
 
     @Test
+    void ctor_length_too_long_abs() {
+      String label63 = IntStream.range(0, 63).mapToObj(i -> "a").collect(Collectors.joining());
+      String label62 = IntStream.range(0, 62).mapToObj(i -> "a").collect(Collectors.joining());
+      assertThatExceptionOfType(TextParseException.class)
+          .isThrownBy(() -> new Name(format("%s.%s.%s.%s.", label63, label63, label63, label62)));
+    }
+
+    @Test
     void ctor_longest_allowed_rel() throws TextParseException {
       // relative name with three 63-char labels and a 61-char label
       Name n =
@@ -405,6 +413,13 @@ class NameTest {
       assertThat(n.labels()).isOne();
       assertThat(n.length()).isEqualTo((short) 6);
       assertThat(n.getLabel(0)).containsExactly(new byte[] {5, 'a', 'b', (byte) 123, 'c', 'd'});
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"host\\.", "host\\046"})
+    void ctor_escaped_final_dot_with_origin(String input) throws TextParseException {
+      Name n = new Name(input, Name.fromString("example."));
+      assertThat(n.toString()).isEqualTo("host\\..example.");
     }
 
     @Test
@@ -1503,6 +1518,17 @@ class NameTest {
       n.toWireCanonical(o);
 
       assertThat(o.toByteArray()).containsExactly(raw);
+    }
+
+    @Test
+    void escaped() throws TextParseException {
+      Name n = new Name("A\\000\\255\\..B.");
+
+      DNSOutput o = new DNSOutput();
+      n.toWireCanonical(o);
+
+      assertThat(o.toByteArray())
+          .containsExactly(new byte[] {4, 'a', 0, (byte) 255, '.', 1, 'b', 0});
     }
 
     @Test

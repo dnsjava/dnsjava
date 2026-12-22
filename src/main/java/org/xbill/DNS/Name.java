@@ -140,47 +140,10 @@ public class Name implements Comparable<Name>, Serializable {
     labels += numLabels;
   }
 
-  private void append(char[] label, int len) throws NameTooLongException {
-    int destPos = prepareAppend(len);
-    for (int i = 0; i < len; i++) {
-      name[destPos + i] = (byte) label[i];
-    }
-  }
-
-  private int prepareAppend(int len) throws NameTooLongException {
-    int length = name == null ? 0 : name.length;
-    // add one byte for the label length
-    int newlength = length + 1 + len;
-    if (newlength > MAXNAME) {
-      throw new NameTooLongException();
-    }
-    byte[] newname;
-    if (name != null) {
-      newname = Arrays.copyOf(name, newlength);
-    } else {
-      newname = new byte[newlength];
-    }
-    newname[length] = (byte) len;
-    name = newname;
-    setOffset(labels, length);
-    labels++;
-    return length + 1;
-  }
-
-  private void appendFromString(String fullName, char[] label, int length)
-      throws TextParseException {
-    try {
-      append(label, length);
-    } catch (NameTooLongException e) {
-      throw new TextParseException(fullName, "Name too long", e);
-    }
-  }
-
-  private void appendFromString(String fullName, byte[] label, int n) throws TextParseException {
-    try {
-      append(label, 0, n);
-    } catch (NameTooLongException e) {
-      throw new TextParseException(fullName, "Name too long");
+  private void initializeOffsets() {
+    for (int i = 0, pos = 0; i < labels && i < MAXOFFSETS; i++) {
+      setOffset(i, pos);
+      pos += name[pos] + 1;
     }
   }
 
@@ -207,13 +170,18 @@ public class Name implements Comparable<Name>, Serializable {
         copy(root, this);
         return;
     }
-    int labelstart = -1;
-    int pos = 0;
-    char[] label = new char[MAXLABEL];
+    // Escapes can only shorten the wire representation
+    int capacity = s.length();
+    if (origin != null && !s.endsWith(".")) {
+      capacity += origin.name.length;
+    }
+    name = new byte[Math.min(capacity, MAXNAME) + 1];
+    labels = 1;
+    int labelStart = 0;
+    int labelLength = 0;
     boolean escaped = false;
     int digits = 0;
     int intval = 0;
-    boolean absolute = false;
     for (int i = 0; i < s.length(); i++) {
       char c = s.charAt(i);
       if (c > 0xff) {
@@ -234,54 +202,56 @@ public class Name implements Comparable<Name>, Serializable {
         } else if (digits > 0 && digits < 3) {
           throw new TextParseException(s, "bad escape");
         }
-        if (pos >= MAXLABEL) {
-          throw new TextParseException(s, "label too long");
-        }
-        labelstart = pos;
-        label[pos++] = c;
         escaped = false;
       } else if (c == '\\') {
         escaped = true;
         digits = 0;
         intval = 0;
+        continue;
       } else if (c == '.') {
-        if (labelstart == -1) {
+        if (labelLength == 0) {
           throw new TextParseException(s, "invalid empty label");
         }
-        appendFromString(s, label, pos);
-        labelstart = -1;
-        pos = 0;
-      } else {
-        if (labelstart == -1) {
-          labelstart = i;
-        }
-        if (pos >= MAXLABEL) {
-          throw new TextParseException(s, "label too long");
-        }
-        label[pos++] = c;
+        name[labelStart] = (byte) labelLength;
+        labelStart += 1 + labelLength;
+        labelLength = 0;
+        labels++;
+        continue;
       }
+      labelLength++;
+      if (labelLength > MAXLABEL) {
+        throw new TextParseException(s, "label too long");
+      }
+      if (labelStart + labelLength >= MAXNAME) {
+        throw new TextParseException(s, "Name too long");
+      }
+      name[labelStart + labelLength] = (byte) c;
     }
     if (digits > 0 && digits < 3 || escaped) {
       throw new TextParseException(s, "bad escape");
     }
-    if (labelstart == -1) {
-      appendFromString(s, emptyLabel, 1);
-      absolute = true;
-    } else {
-      appendFromString(s, label, pos);
-    }
-    if (origin != null && !absolute) {
-      absolute = origin.isAbsolute();
-      appendFromString(s, origin.name, origin.labels);
-    }
+    boolean prefixAbsolute = labelLength == 0;
+    boolean appendOrigin = !prefixAbsolute && origin != null;
+    int prefixLength = labelStart + 1 + labelLength;
+    int length = appendOrigin ? prefixLength + origin.name.length : prefixLength;
+    boolean absolute = prefixAbsolute || (appendOrigin && origin.isAbsolute());
     // A relative name that is MAXNAME octets long is a strange and wonderful thing.
     // Not technically in violation, but it can not be used for queries as it needs
     // to be made absolute by appending at the very least the empty label at the
     // end, which there is no room for. To make life easier for everyone, let's only
     // allow Names that are MAXNAME long if they are absolute.
-    if (!absolute && length() == MAXNAME) {
+    if (length > MAXNAME || length == MAXNAME && !absolute) {
       throw new TextParseException(s, "Name too long");
     }
+    name[labelStart] = (byte) labelLength;
+    if (length != name.length) {
+      name = Arrays.copyOf(name, length);
+    }
+    if (appendOrigin) {
+      System.arraycopy(origin.name, 0, name, prefixLength, origin.name.length);
+      labels += origin.labels;
+    }
+    initializeOffsets();
   }
 
   /**
@@ -586,11 +556,10 @@ public class Name implements Comparable<Name>, Serializable {
     return domain.equals(name, offset(labels - dlabels));
   }
 
-  private String byteString(byte[] array, int pos) {
-    StringBuilder sb = new StringBuilder();
-    int len = array[pos++];
+  private void appendLabel(StringBuilder sb, int pos) {
+    int len = name[pos++];
     for (int i = pos; i < pos + len; i++) {
-      int b = array[i] & 0xFF;
+      int b = name[i] & 0xFF;
       if (b <= 0x20 || b >= 0x7f) {
         sb.append('\\');
         if (b < 10) {
@@ -607,7 +576,6 @@ public class Name implements Comparable<Name>, Serializable {
         sb.append((char) b);
       }
     }
-    return sb.toString();
   }
 
   /**
@@ -622,7 +590,7 @@ public class Name implements Comparable<Name>, Serializable {
     } else if (labels == 1 && name[0] == 0) {
       return ".";
     }
-    StringBuilder sb = new StringBuilder();
+    StringBuilder sb = new StringBuilder(name.length - 1);
     for (int label = 0, pos = 0; label < labels; label++) {
       int len = name[pos];
       if (len == 0) {
@@ -634,7 +602,7 @@ public class Name implements Comparable<Name>, Serializable {
       if (label > 0) {
         sb.append('.');
       }
-      sb.append(byteString(name, pos));
+      appendLabel(sb, pos);
       pos += 1 + len;
     }
     return sb.toString();
@@ -669,7 +637,9 @@ public class Name implements Comparable<Name>, Serializable {
    */
   public String getLabelString(int n) {
     int pos = offset(n);
-    return byteString(name, pos);
+    StringBuilder sb = new StringBuilder(name[pos]);
+    appendLabel(sb, pos);
+    return sb.toString();
   }
 
   /**
@@ -741,12 +711,8 @@ public class Name implements Comparable<Name>, Serializable {
       return new byte[0];
     }
     byte[] b = new byte[name.length];
-    for (int i = 0, spos = 0, dpos = 0; i < labels; i++) {
-      int len = name[spos];
-      b[dpos++] = name[spos++];
-      for (int j = 0; j < len; j++) {
-        b[dpos++] = lowercase[name[spos++] & 0xFF];
-      }
+    for (int i = 0; i < name.length; i++) {
+      b[i] = lowercase[name[i] & 0xFF];
     }
     return b;
   }
