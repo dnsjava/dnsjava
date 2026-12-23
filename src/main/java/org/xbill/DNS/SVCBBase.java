@@ -791,7 +791,11 @@ public abstract class SVCBBase extends Record {
       if (string == null || string.isEmpty()) {
         throw new TextParseException("Non-empty base64 value must be specified for ech");
       }
-      data = base64.fromString(string);
+      byte[] decoded = base64.fromString(string);
+      if (decoded == null || decoded.length == 0) {
+        throw new TextParseException("Invalid base64 value for ech: " + string);
+      }
+      data = decoded;
     }
 
     @Override
@@ -845,7 +849,11 @@ public abstract class SVCBBase extends Record {
       if (string == null || string.isEmpty()) {
         throw new TextParseException("Non-empty base64 value must be specified for echconfig");
       }
-      data = base64.fromString(string);
+      byte[] decoded = base64.fromString(string);
+      if (decoded == null || decoded.length == 0) {
+        throw new TextParseException("Invalid base64 value for echconfig: " + string);
+      }
+      data = decoded;
     }
 
     @Override
