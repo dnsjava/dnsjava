@@ -185,6 +185,16 @@ public class base32 {
         }
         padlen--;
       }
+      if (padlen > 0) {
+        if (i < in.length / 8 - 1) {
+          return null;
+        }
+        for (int j = 8 - padlen; j < 8; j++) {
+          if (in[i * 8 + j] != '=') {
+            return null;
+          }
+        }
+      }
       int blocklen = paddingToBlockLen(padlen);
       if (blocklen < 0) {
         return null;
