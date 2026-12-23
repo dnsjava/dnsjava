@@ -39,8 +39,11 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatCode;
 import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 
+import java.util.Locale;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 // Mnemonic has package-level access.
 
@@ -96,7 +99,7 @@ class MnemonicTest {
 
   @Test
   void setPrefix() {
-    final String prefix = "A mixed CASE Prefix".toUpperCase();
+    final String prefix = "A mixed CASE Prefix".toUpperCase(Locale.ROOT);
     m_mn.setPrefix(prefix);
 
     String out = m_mn.getText(10);
@@ -106,9 +109,16 @@ class MnemonicTest {
     assertThat(i).isEqualTo(10);
   }
 
-  @Test
-  void lookup_lowercase_class_name() {
-    assertThat(DClass.value("in")).isEqualTo(DClass.IN);
+  @ParameterizedTest
+  @ValueSource(strings = {"en-US", "tr-TR"})
+  void lookup_lowercase_class_name(String localeIdent) {
+    Locale original = Locale.getDefault();
+    try {
+      Locale.setDefault(Locale.forLanguageTag(localeIdent));
+      assertThat(DClass.value("in")).isEqualTo(DClass.IN);
+    } finally {
+      Locale.setDefault(original);
+    }
   }
 
   @Test
