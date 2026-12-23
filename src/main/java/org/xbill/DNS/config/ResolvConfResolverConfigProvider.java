@@ -9,6 +9,7 @@ import java.net.InetSocketAddress;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.util.Locale;
 import java.util.StringTokenizer;
 import org.xbill.DNS.SimpleResolver;
 
@@ -124,7 +125,9 @@ public class ResolvConfResolverConfigProvider extends BaseResolverConfigProvider
 
   @Override
   public boolean isEnabled() {
-    return !System.getProperty("os.name").contains("Windows")
-        && !System.getProperty("java.specification.vendor").toLowerCase().contains("android");
+    return !System.getProperty("os.name").toLowerCase(Locale.ROOT).contains("windows")
+        && !System.getProperty("java.specification.vendor")
+            .toLowerCase(Locale.ROOT)
+            .contains("android");
   }
 }

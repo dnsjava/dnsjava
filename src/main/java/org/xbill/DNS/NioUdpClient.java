@@ -14,6 +14,7 @@ import java.nio.channels.Selector;
 import java.security.SecureRandom;
 import java.time.Duration;
 import java.util.Iterator;
+import java.util.Locale;
 import java.util.Queue;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentLinkedQueue;
@@ -36,7 +37,7 @@ final class NioUdpClient extends NioClient implements UdpIoClient {
     int ephemeralEndDefault = 65535;
 
     // Linux usually uses 32768-60999
-    if (System.getProperty("os.name").toLowerCase().contains("linux")) {
+    if (System.getProperty("os.name").toLowerCase(Locale.ROOT).contains("linux")) {
       ephemeralStartDefault = 32768;
       ephemeralEndDefault = 60999;
     }

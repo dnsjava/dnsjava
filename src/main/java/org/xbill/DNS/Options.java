@@ -4,6 +4,7 @@
 package org.xbill.DNS;
 
 import java.util.HashMap;
+import java.util.Locale;
 import java.util.Map;
 import java.util.StringTokenizer;
 
@@ -69,7 +70,7 @@ public final class Options {
     if (table == null) {
       table = new HashMap<>();
     }
-    table.put(option.toLowerCase(), "true");
+    table.put(option.toLowerCase(Locale.ROOT), "true");
   }
 
   /** Sets an option to the supplied value */
@@ -77,7 +78,7 @@ public final class Options {
     if (table == null) {
       table = new HashMap<>();
     }
-    table.put(option.toLowerCase(), value.toLowerCase());
+    table.put(option.toLowerCase(Locale.ROOT), value.toLowerCase(Locale.ROOT));
   }
 
   /** Removes an option */
@@ -85,7 +86,7 @@ public final class Options {
     if (table == null) {
       return;
     }
-    table.remove(option.toLowerCase());
+    table.remove(option.toLowerCase(Locale.ROOT));
   }
 
   /** Checks if an option is defined */
@@ -93,7 +94,7 @@ public final class Options {
     if (table == null) {
       return false;
     }
-    return table.get(option.toLowerCase()) != null;
+    return table.get(option.toLowerCase(Locale.ROOT)) != null;
   }
 
   /** Returns the value of an option */
@@ -101,7 +102,7 @@ public final class Options {
     if (table == null) {
       return null;
     }
-    return table.get(option.toLowerCase());
+    return table.get(option.toLowerCase(Locale.ROOT));
   }
 
   /** Returns the value of an option as an integer, or -1 if not defined. */
