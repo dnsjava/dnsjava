@@ -78,15 +78,6 @@ public class Name implements Comparable<Name>, Serializable {
 
   private Name() {}
 
-  private void setOffset(int n, int offset) {
-    if (n == 0 || n >= MAXOFFSETS) {
-      return;
-    }
-    int shift = 8 * (n - 1);
-    offsets &= ~(0xFFL << shift);
-    offsets |= (long) offset << shift;
-  }
-
   private int offset(int n) {
     if (n == 0) {
       return 0;
@@ -133,18 +124,17 @@ public class Name implements Comparable<Name>, Serializable {
     }
     System.arraycopy(array, arrayOffset, newname, length, appendLength);
     name = newname;
-    for (int i = 0, pos = length; i < numLabels && i < MAXOFFSETS; i++) {
-      setOffset(labels + i, pos);
-      pos += newname[pos] + 1;
-    }
     labels += numLabels;
+    initializeOffsets();
   }
 
   private void initializeOffsets() {
-    int pos = 0;
-    for (int i = 0; i < labels && i < MAXOFFSETS; i++) {
-      setOffset(i, pos);
-      pos += name[pos] + 1;
+    int offset = 0;
+    for (int n = 0; n < labels && n < MAXOFFSETS; n++) {
+      int shift = 8 * (n - 1);
+      offsets &= ~(0xFFL << shift);
+      offsets |= (long) offset << shift;
+      offset += name[offset] + 1;
     }
   }
 
@@ -171,6 +161,7 @@ public class Name implements Comparable<Name>, Serializable {
         copy(root, this);
         return;
     }
+
     // Escapes can only shorten the wire representation
     int capacity = s.length() + 1;
     if (origin != null && !s.endsWith(".")) {
@@ -189,7 +180,7 @@ public class Name implements Comparable<Name>, Serializable {
         throw new TextParseException(s, "Illegal character in name");
       }
       if (escaped) {
-        if (c >= '0' && c <= '9' && digits < 3) {
+        if (c >= '0' && c <= '9') {
           digits++;
           intval *= 10;
           intval += c - '0';
@@ -200,7 +191,7 @@ public class Name implements Comparable<Name>, Serializable {
             continue;
           }
           c = (char) intval;
-        } else if (digits > 0 && digits < 3) {
+        } else if (digits > 0) {
           throw new TextParseException(s, "bad escape");
         }
         escaped = false;
@@ -391,10 +382,7 @@ public class Name implements Comparable<Name>, Serializable {
 
     labels = src.labels - n;
     name = Arrays.copyOfRange(src.name, src.offset(n), src.name.length);
-    int strippedBytes = src.offset(n);
-    for (int i = 1; i < MAXOFFSETS && i < labels; i++) {
-      setOffset(i, src.offset(i + n) - strippedBytes);
-    }
+    initializeOffsets();
   }
 
   /**
@@ -437,8 +425,9 @@ public class Name implements Comparable<Name>, Serializable {
   }
 
   /**
-   * Generates a new Name with the first n labels replaced by a wildcard
+   * Generates a new Name with the first {@code n} labels replaced by a wildcard
    *
+   * @param n The number of labels to replace by the wildcard.
    * @return The wildcard name
    */
   public Name wild(int n) {
@@ -451,6 +440,7 @@ public class Name implements Comparable<Name>, Serializable {
       newname.append(name, offset(n), labels - n);
       return newname;
     } catch (NameTooLongException e) {
+      // Impossible, the new name length is always at most equal
       throw new IllegalStateException("Name.wild: concatenate failed");
     }
   }
@@ -511,11 +501,7 @@ public class Name implements Comparable<Name>, Serializable {
     newname.labels = plabels + dlabels;
     newname.name = Arrays.copyOf(name, plength + dlength);
     System.arraycopy(dnametarget.name, 0, newname.name, plength, dlength);
-
-    for (int i = 0, pos = 0; i < MAXOFFSETS && i < plabels + dlabels; i++) {
-      newname.setOffset(i, pos);
-      pos += newname.name[pos] + 1;
-    }
+    newname.initializeOffsets();
     return newname;
   }
 
@@ -591,7 +577,7 @@ public class Name implements Comparable<Name>, Serializable {
   public String toString(boolean omitFinalDot) {
     if (labels == 0) {
       return "@";
-    } else if (labels == 1 && name[0] == 0) {
+    } else if (name[0] == 0) {
       return ".";
     }
     StringBuilder sb = new StringBuilder(name.length - 1);

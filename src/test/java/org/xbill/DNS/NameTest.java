@@ -41,6 +41,7 @@ import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 import static org.junit.jupiter.api.Assertions.assertNotSame;
 
 import java.io.IOException;
+import java.util.Arrays;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 import org.junit.jupiter.api.BeforeEach;
@@ -51,6 +52,20 @@ import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
 class NameTest {
+
+  private static final String LABEL_A_63 =
+      IntStream.range(0, 63).mapToObj(i -> "a").collect(Collectors.joining());
+  private static final String LABEL_B_63 =
+      IntStream.range(0, 63).mapToObj(i -> "b").collect(Collectors.joining());
+  private static final String LABEL_C_63 =
+      IntStream.range(0, 63).mapToObj(i -> "c").collect(Collectors.joining());
+  private static final String LABEL_D_61 =
+      IntStream.range(0, 61).mapToObj(i -> "d").collect(Collectors.joining());
+  private static final String LABEL_D_62 =
+      IntStream.range(0, 62).mapToObj(i -> "d").collect(Collectors.joining());
+  private static final String LABEL_D_63 =
+      IntStream.range(0, 63).mapToObj(i -> "d").collect(Collectors.joining());
+
   @Nested
   class Test_String_init {
     private final String m_abs = "WWW.DnsJava.org.";
@@ -318,26 +333,25 @@ class NameTest {
     void ctor_length_too_long_rel() {
       // We want to fail to crate this as there is no way to make a Name that long absolute,
       // which means that it can not be used for lookups or updates.
-      String label63 = IntStream.range(0, 63).mapToObj(i -> "a").collect(Collectors.joining());
-      String label62 = IntStream.range(0, 62).mapToObj(i -> "a").collect(Collectors.joining());
       assertThatExceptionOfType(TextParseException.class)
-          .isThrownBy(() -> new Name(format("%s.%s.%s.%s", label63, label63, label63, label62)));
+          .isThrownBy(
+              () ->
+                  new Name(format("%s.%s.%s.%s", LABEL_A_63, LABEL_B_63, LABEL_C_63, LABEL_D_62)));
     }
 
     @Test
     void ctor_length_too_long_abs() {
-      String label63 = IntStream.range(0, 63).mapToObj(i -> "a").collect(Collectors.joining());
-      String label62 = IntStream.range(0, 62).mapToObj(i -> "a").collect(Collectors.joining());
       assertThatExceptionOfType(TextParseException.class)
-          .isThrownBy(() -> new Name(format("%s.%s.%s.%s.", label63, label63, label63, label62)));
+          .isThrownBy(
+              () ->
+                  new Name(format("%s.%s.%s.%s.", LABEL_A_63, LABEL_B_63, LABEL_C_63, LABEL_D_63)));
     }
 
     @Test
     void ctor_longest_allowed_rel() throws TextParseException {
       // relative name with three 63-char labels and a 61-char label
       Name n =
-          new Name(
-              "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc.ddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd");
+          new Name(String.format("%s.%s.%s.%s", LABEL_A_63, LABEL_B_63, LABEL_C_63, LABEL_D_61));
       assertThat(n.isAbsolute()).isFalse();
       assertThat(n.isWild()).isFalse();
       assertThat(n.labels()).isEqualTo(4);
@@ -348,8 +362,7 @@ class NameTest {
     void ctor_max_length_abs() throws TextParseException {
       // absolute name with three 63-char labels and a 61-char label
       Name n =
-          new Name(
-              "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc.ddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd.");
+          new Name(String.format("%s.%s.%s.%s.", LABEL_A_63, LABEL_B_63, LABEL_C_63, LABEL_D_61));
       assertThat(n.isAbsolute()).isTrue();
       assertThat(n.isWild()).isFalse();
       assertThat(n.labels()).isEqualTo(5);
@@ -361,7 +374,7 @@ class NameTest {
       // relative name with three 63-char labels and a 61-char label with Name.root as origin
       Name n =
           new Name(
-              "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc.ddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+              String.format("%s.%s.%s.%s", LABEL_A_63, LABEL_B_63, LABEL_C_63, LABEL_D_61),
               Name.root);
       assertThat(n.isAbsolute()).isTrue();
       assertThat(n.isWild()).isFalse();
@@ -375,7 +388,9 @@ class NameTest {
       // origin
       Name n =
           new Name(
-              "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc.dddddddddddddddddddddddddddddddddddddddddddddddddddd",
+              String.format(
+                  "%s.%s.%s.dddddddddddddddddddddddddddddddddddddddddddddddddddd",
+                  LABEL_A_63, LABEL_B_63, LABEL_C_63),
               Name.fromString("absolute."));
       assertThat(n.isAbsolute()).isTrue();
       assertThat(n.isWild()).isFalse();
@@ -390,7 +405,9 @@ class NameTest {
           .isThrownBy(
               () ->
                   new Name(
-                      "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc.ddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+                      String.format(
+                          "%s.%s.%s.ddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+                          LABEL_A_63, LABEL_B_63, LABEL_C_63),
                       Name.fromConstantString("relative")));
     }
 
@@ -401,7 +418,9 @@ class NameTest {
           .isThrownBy(
               () ->
                   new Name(
-                      "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc.ddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+                      String.format(
+                          "%s.%s.%s.ddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+                          LABEL_A_63, LABEL_B_63, LABEL_C_63),
                       Name.fromConstantString("absolute.")));
     }
 
@@ -432,34 +451,19 @@ class NameTest {
       assertThat(n.getLabel(0)).containsExactly(new byte[] {5, 'a', 'b', 'c', 'd', (byte) 123});
     }
 
-    @Test
-    void ctor_short_escaped_one() {
-      assertThatExceptionOfType(TextParseException.class).isThrownBy(() -> new Name("ab\\1cd"));
-    }
-
-    @Test
-    void ctor_short_escaped_two() {
-      assertThatExceptionOfType(TextParseException.class).isThrownBy(() -> new Name("ab\\12cd"));
-    }
-
-    @Test
-    void ctor_short_escaped_end() {
-      assertThatExceptionOfType(TextParseException.class).isThrownBy(() -> new Name("ab\\12"));
-    }
-
-    @Test
-    void ctor_empty_escaped_end() {
-      assertThatExceptionOfType(TextParseException.class).isThrownBy(() -> new Name("ab\\"));
-    }
-
-    @Test
-    void ctor_toobig_escaped() {
-      assertThatExceptionOfType(TextParseException.class).isThrownBy(() -> new Name("ab\\256cd"));
-    }
-
-    @Test
-    void ctor_toobig_escaped_end() {
-      assertThatExceptionOfType(TextParseException.class).isThrownBy(() -> new Name("ab\\256"));
+    @ParameterizedTest
+    @ValueSource(
+        strings = {
+          "ab\\1cd",
+          "ab\\12cd",
+          "ab\\12",
+          "ab\\",
+          "ab\\256cd",
+          "ab\\256",
+          "ab\\356",
+        })
+    void ctor_escapes(String n) {
+      assertThatExceptionOfType(TextParseException.class).isThrownBy(() -> new Name(n));
     }
 
     @Test
@@ -476,74 +480,11 @@ class NameTest {
       assertThat(n.isWild()).isFalse();
       assertThat(n.labels()).isEqualTo(3);
       assertThat(n.length()).isEqualTo((short) 67);
-      assertThat(n.getLabel(0))
-          .containsExactly(
-              new byte[] {
-                63,
-                'a',
-                'a',
-                'a',
-                'a',
-                (byte) 100,
-                'a',
-                'a',
-                'a',
-                'a',
-                'a',
-                'a',
-                'a',
-                'a',
-                'a',
-                'a',
-                'a',
-                'a',
-                'a',
-                'a',
-                'a',
-                'a',
-                'a',
-                'a',
-                'a',
-                'a',
-                'a',
-                'a',
-                'a',
-                'a',
-                'a',
-                'a',
-                'a',
-                'a',
-                'a',
-                'a',
-                'a',
-                'a',
-                'a',
-                'a',
-                'a',
-                'a',
-                'a',
-                'a',
-                'a',
-                'a',
-                'a',
-                'a',
-                'a',
-                'a',
-                'a',
-                'a',
-                'a',
-                'a',
-                'a',
-                'a',
-                'a',
-                'a',
-                'a',
-                'a',
-                'a',
-                'a',
-                'a',
-                'a'
-              });
+      byte[] expected = new byte[64];
+      Arrays.fill(expected, (byte) 'a');
+      expected[0] = 63;
+      expected[5] = (byte) 100;
+      assertThat(n.getLabel(0)).containsExactly(expected);
       assertThat(n.getLabel(1)).containsExactly(new byte[] {1, 'b'});
       assertThat(n.getLabelString(1)).isEqualTo("b");
       assertThat(n.getLabel(2)).containsExactly(new byte[] {0});
@@ -688,8 +629,7 @@ class NameTest {
     void max_name() throws TextParseException, WireParseException {
       // absolute name with three 63-char labels and a 61-char label
       Name e =
-          new Name(
-              "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc.ddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd.");
+          new Name(String.format("%s.%s.%s.%s.", LABEL_A_63, LABEL_B_63, LABEL_C_63, LABEL_D_61));
       byte[] raw = {
         63, 'a', 'a', 'a', 'a', 'a', 'a', 'a', 'a', 'a', 'a', 'a', 'a', 'a', 'a', 'a', 'a', 'a',
         'a', 'a', 'a', 'a', 'a', 'a', 'a', 'a', 'a', 'a', 'a', 'a', 'a', 'a', 'a', 'a', 'a', 'a',
@@ -755,7 +695,7 @@ class NameTest {
       };
       Name e =
           Name.fromString(
-              "a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.a.");
+              IntStream.range(0, 127).mapToObj(i -> "a.").collect(Collectors.joining()));
       Name n = new Name(new DNSInput(raw));
       assertThat(n.labels()).isEqualTo(128);
       assertThat(n).isEqualTo(e);
@@ -820,271 +760,12 @@ class NameTest {
     @Test
     void long_jump_compression() throws TextParseException, WireParseException {
       // pointer to name beginning at index 256
-      byte[] raw = {
-        12,
-        12,
-        12,
-        12,
-        12,
-        12,
-        12,
-        12,
-        12,
-        12,
-        12,
-        12,
-        12,
-        12,
-        12,
-        12,
-        12,
-        12,
-        12,
-        12,
-        12,
-        12,
-        12,
-        12,
-        12,
-        12,
-        12,
-        12,
-        12,
-        12,
-        12,
-        12,
-        12,
-        12,
-        12,
-        12,
-        12,
-        12,
-        12,
-        12,
-        12,
-        12,
-        12,
-        12,
-        12,
-        12,
-        12,
-        12,
-        12,
-        12,
-        12,
-        12,
-        12,
-        12,
-        12,
-        12,
-        12,
-        12,
-        12,
-        12,
-        12,
-        12,
-        12,
-        12,
-        12,
-        12,
-        12,
-        12,
-        12,
-        12,
-        12,
-        12,
-        12,
-        12,
-        12,
-        12,
-        12,
-        12,
-        12,
-        12,
-        12,
-        12,
-        12,
-        12,
-        12,
-        12,
-        12,
-        12,
-        12,
-        12,
-        12,
-        12,
-        12,
-        12,
-        12,
-        12,
-        12,
-        12,
-        12,
-        12,
-        12,
-        12,
-        12,
-        12,
-        12,
-        12,
-        12,
-        12,
-        12,
-        12,
-        12,
-        12,
-        12,
-        12,
-        12,
-        12,
-        12,
-        12,
-        12,
-        12,
-        12,
-        12,
-        12,
-        12,
-        12,
-        12,
-        12,
-        12,
-        12,
-        12,
-        12,
-        12,
-        12,
-        12,
-        12,
-        12,
-        12,
-        12,
-        12,
-        12,
-        12,
-        12,
-        12,
-        12,
-        12,
-        12,
-        12,
-        12,
-        12,
-        12,
-        12,
-        12,
-        12,
-        12,
-        12,
-        12,
-        12,
-        12,
-        12,
-        12,
-        12,
-        12,
-        12,
-        12,
-        12,
-        12,
-        12,
-        12,
-        12,
-        12,
-        12,
-        12,
-        12,
-        12,
-        12,
-        12,
-        12,
-        12,
-        12,
-        12,
-        12,
-        12,
-        12,
-        12,
-        12,
-        12,
-        12,
-        12,
-        12,
-        12,
-        12,
-        12,
-        12,
-        12,
-        12,
-        12,
-        12,
-        12,
-        12,
-        12,
-        12,
-        12,
-        12,
-        12,
-        12,
-        12,
-        12,
-        12,
-        12,
-        12,
-        12,
-        12,
-        12,
-        12,
-        12,
-        12,
-        12,
-        12,
-        12,
-        12,
-        12,
-        12,
-        12,
-        12,
-        12,
-        12,
-        12,
-        12,
-        12,
-        12,
-        12,
-        12,
-        12,
-        12,
-        12,
-        12,
-        12,
-        12,
-        12,
-        12,
-        12,
-        12,
-        12,
-        12,
-        12,
-        12,
-        12,
-        12,
-        12,
-        12,
-        12,
-        12,
-        12,
-        12,
-        12,
-        12,
-        3,
-        'a',
-        'b',
-        'c',
-        0,
-        (byte) 0xC1,
-        0
+      byte[] raw = new byte[263];
+      Arrays.fill(raw, (byte) 12);
+      byte[] other = {
+        3, 'a', 'b', 'c', 0, (byte) 0xC1, 0,
       };
+      System.arraycopy(other, 0, raw, 256, other.length);
       Name e = Name.fromString("abc.");
 
       DNSInput in = new DNSInput(raw);
@@ -1203,6 +884,16 @@ class NameTest {
   }
 
   @Test
+  void concatenate_rel_to_abs() throws TextParseException, NameTooLongException {
+    Name aRootServerAbs = Name.fromString("a.root-servers.net.");
+    Name aRootServerRel = Name.fromString("a.root-servers.net");
+    assertThat(aRootServerAbs.isAbsolute()).isTrue();
+    assertThat(aRootServerRel.isAbsolute()).isFalse();
+    assertThat(Name.concatenate(aRootServerRel, Name.root).isAbsolute()).isTrue();
+    assertThat(Name.concatenate(aRootServerRel, Name.root)).isEqualTo(aRootServerAbs);
+  }
+
+  @Test
   void concatenate_abs_prefix() throws NameTooLongException, TextParseException {
     Name p = Name.fromString("A.B.");
     Name s = Name.fromString("c.d.");
@@ -1214,13 +905,8 @@ class NameTest {
 
   @Test
   void concatenate_too_long() throws TextParseException {
-    Name p =
-        Name.fromString(
-            "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb");
-    Name s =
-        Name.fromString(
-            "ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc.ddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd.");
-
+    Name p = new Name(String.format("%s.%s", LABEL_A_63, LABEL_B_63));
+    Name s = new Name(String.format("%s.%s.", LABEL_C_63, LABEL_D_63));
     assertThatExceptionOfType(NameTooLongException.class).isThrownBy(() -> Name.concatenate(p, s));
   }
 
@@ -1281,7 +967,7 @@ class NameTest {
   }
 
   @Test
-  void wild_toobig() throws TextParseException {
+  void wild_wrong_label() throws TextParseException {
     Name sub = Name.fromString("a.b.c.");
     assertThatExceptionOfType(IllegalArgumentException.class).isThrownBy(() -> sub.wild(4));
   }
@@ -1307,9 +993,7 @@ class NameTest {
   @Test
   void fromDNAME_toobig() throws TextParseException {
     Name own = new Name("the.owner.");
-    Name alias =
-        new Name(
-            "the.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc.");
+    Name alias = new Name(String.format("the.%s.%s.%s.", LABEL_A_63, LABEL_B_63, LABEL_C_63));
     DNAMERecord dnr = new DNAMERecord(own, DClass.IN, 0xABCD, alias);
     Name sub =
         new Name("ddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd.the.owner.");
@@ -1345,6 +1029,14 @@ class NameTest {
     Name dom = new Name("the.domain.");
     Name sub = new Name("sub.of.the.domain.");
     assertThat(sub.subdomain(dom)).isTrue();
+    assertThat(dom.subdomain(sub)).isFalse();
+  }
+
+  @Test
+  void subdomain_abs_different() throws TextParseException {
+    Name dom = new Name("example.com.");
+    Name sub = new Name("sub.of.the.domain.");
+    assertThat(sub.subdomain(dom)).isFalse();
     assertThat(dom.subdomain(sub)).isFalse();
   }
 
@@ -1643,7 +1335,6 @@ class NameTest {
     void same() throws TextParseException {
       Name n = new Name("A.Name.");
 
-      //noinspection EqualsWithItself
       assertThat(n).isEqualByComparingTo(n);
     }
 
