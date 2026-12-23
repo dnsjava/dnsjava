@@ -1037,6 +1037,36 @@ public class SVCBRecordTest {
   }
 
   @Test
+  void wireFormatMandatoryEmpty() {
+    byte[] wire = {0, 1, 0, 0, 0, 0, 0};
+    assertThatExceptionOfType(WireParseException.class)
+        .isThrownBy(() -> wireToString(wire))
+        .withMessage("Non-empty list must be specified for mandatory");
+  }
+
+  @Test
+  void wireFormatMandatoryListsItself() {
+    byte[] wire = {0, 1, 0, 0, 0, 0, 2, 0, 0};
+    assertThatExceptionOfType(WireParseException.class)
+        .isThrownBy(() -> wireToString(wire))
+        .withMessage("Key mandatory must not appear in its own list");
+  }
+
+  @Test
+  void wireFormatMandatoryDuplicateKey() {
+    byte[] wire = {0, 1, 0, 0, 0, 0, 4, 0, 1, 0, 1, 0, 1, 0, 3, 2, 'h', '2'};
+    assertThatExceptionOfType(WireParseException.class)
+        .isThrownBy(() -> wireToString(wire))
+        .withMessage("Illegal mandatory value, 1 is out of order");
+  }
+
+  @Test
+  void wireFormatMandatoryInOrder() throws IOException {
+    byte[] wire = {0, 1, 0, 0, 0, 0, 4, 0, 1, 0, 3, 0, 1, 0, 3, 2, 'h', '2', 0, 3, 0, 2, 1, -69};
+    assertThat(wireToString(wire)).isEqualTo("1 . mandatory=alpn,port alpn=h2 port=443");
+  }
+
+  @Test
   void wireFormatAlpnTooShort() {
     byte[] wire = {0, 1, 0, 0, 1, 0, 3, 10, 1, 55};
     assertThatExceptionOfType(WireParseException.class).isThrownBy(() -> wireToString(wire));

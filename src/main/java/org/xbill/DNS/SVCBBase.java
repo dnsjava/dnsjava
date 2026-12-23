@@ -282,10 +282,13 @@ public abstract class SVCBBase extends Record {
     public void fromWire(byte[] bytes) throws IOException {
       values.clear();
       DNSInput in = new DNSInput(bytes);
-      int maxKey = 0;
+      int maxKey = MANDATORY;
       while (in.remaining() >= 2) {
         int key = in.readU16();
-        if (key < maxKey) {
+        if (key == MANDATORY) {
+          throw new WireParseException("Key mandatory must not appear in its own list");
+        }
+        if (key <= maxKey) {
           // In wire format, the keys are represented by their numeric values in network byte order,
           // concatenated in strictly increasing numeric order.
           throw new WireParseException("Illegal mandatory value, " + key + " is out of order");
@@ -296,6 +299,9 @@ public abstract class SVCBBase extends Record {
 
       if (in.remaining() > 0) {
         throw new WireParseException("Unexpected number of bytes in mandatory parameter");
+      }
+      if (values.isEmpty()) {
+        throw new WireParseException("Non-empty list must be specified for mandatory");
       }
     }
 
