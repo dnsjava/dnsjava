@@ -15,6 +15,7 @@ import java.net.SocketException;
 import java.time.Instant;
 import java.util.LinkedList;
 import java.util.List;
+import java.util.Locale;
 import org.xbill.DNS.DClass;
 import org.xbill.DNS.Message;
 import org.xbill.DNS.Name;
@@ -555,7 +556,7 @@ public class update {
               + "zone     #\n");
       return;
     }
-    topic = topic.toLowerCase();
+    topic = topic.toLowerCase(Locale.ROOT);
 
     switch (topic) {
       case "add":

@@ -12,6 +12,7 @@ import java.security.Security;
 import java.security.spec.PKCS8EncodedKeySpec;
 import java.time.Instant;
 import java.util.Base64;
+import java.util.Locale;
 import lombok.extern.slf4j.Slf4j;
 import org.bouncycastle.asn1.DEROctetString;
 import org.bouncycastle.asn1.edec.EdECObjectIdentifiers;
@@ -54,7 +55,7 @@ class DnssecEdDsaTest {
     assertThat(dnskey.getAlgorithm()).isEqualTo(DNSSEC.Algorithm.ED25519);
     // As of Java 15, EdDSA is natively supported
     String expected =
-        dnskey.getPublicKey().getClass().getName().toLowerCase().contains("bouncycastle")
+        dnskey.getPublicKey().getClass().getName().toLowerCase(Locale.ROOT).contains("bouncycastle")
             ? "Ed25519"
             : "EdDSA";
     assertThat(dnskey.getPublicKey().getAlgorithm()).isEqualTo(expected);
@@ -87,7 +88,7 @@ class DnssecEdDsaTest {
     assertThat(dnskey.getAlgorithm()).isEqualTo(DNSSEC.Algorithm.ED448);
     // As of Java 15, EdDSA is natively supported
     String expected =
-        dnskey.getPublicKey().getClass().getName().toLowerCase().contains("bouncycastle")
+        dnskey.getPublicKey().getClass().getName().toLowerCase(Locale.ROOT).contains("bouncycastle")
             ? "Ed448"
             : "EdDSA";
     assertThat(dnskey.getPublicKey().getAlgorithm()).isEqualTo(expected);
