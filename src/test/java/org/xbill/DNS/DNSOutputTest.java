@@ -170,6 +170,23 @@ class DNSOutputTest {
   }
 
   @Test
+  void jump_negative_index() {
+    m_do.writeU8(42);
+    assertThatExceptionOfType(IllegalArgumentException.class).isThrownBy(() -> m_do.jump(-1));
+    assertThat(m_do.current()).isOne();
+    assertThat(m_do.toByteArray()).containsExactly(42);
+  }
+
+  @Test
+  void jump_boundaries() {
+    m_do.writeU8(42);
+    m_do.jump(1);
+    assertThat(m_do.current()).isOne();
+    m_do.jump(0);
+    assertThat(m_do.current()).isZero();
+  }
+
+  @Test
   void jump_basic() {
     m_do.writeU32(0x11223344L);
     assertThat(m_do.current()).isEqualTo(4);
