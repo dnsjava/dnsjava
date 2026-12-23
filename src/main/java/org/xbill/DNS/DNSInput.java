@@ -104,11 +104,11 @@ public class DNSInput {
    * @throws IllegalArgumentException The index is not within the input.
    */
   public void jump(int index) {
-    if (index + offset >= limit) {
+    if (index < 0 || index >= limit - offset) {
       throw new IllegalArgumentException("cannot jump past end of input");
     }
-    byteBuffer.position(offset + index);
     byteBuffer.limit(limit);
+    byteBuffer.position(offset + index);
   }
 
   /**
@@ -127,8 +127,8 @@ public class DNSInput {
     if (savedPos < 0) {
       throw new IllegalStateException("no previous state");
     }
-    byteBuffer.position(savedPos);
     byteBuffer.limit(savedEnd);
+    byteBuffer.position(savedPos);
     savedPos = -1;
     savedEnd = -1;
   }

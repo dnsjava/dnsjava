@@ -119,6 +119,31 @@ abstract class DNSInputTest {
   }
 
   @Test
+  void jump_past_active_region() {
+    m_di.setActive(2);
+    m_di.jump(4);
+    assertThat(m_di.current()).isEqualTo(4);
+    assertThat(m_di.remaining()).isEqualTo(m_raw.length - 4);
+  }
+
+  @Test
+  void jump_negative_index() {
+    m_di.setActive(2);
+    assertThatExceptionOfType(IllegalArgumentException.class).isThrownBy(() -> m_di.jump(-1));
+    assertThat(m_di.current()).isZero();
+    assertThat(m_di.remaining()).isEqualTo(2);
+  }
+
+  @Test
+  void jump_max_index_preserves_active_region() {
+    m_di.setActive(2);
+    assertThatExceptionOfType(IllegalArgumentException.class)
+        .isThrownBy(() -> m_di.jump(Integer.MAX_VALUE));
+    assertThat(m_di.current()).isZero();
+    assertThat(m_di.remaining()).isEqualTo(2);
+  }
+
+  @Test
   void jump_invalid() {
     assertThatExceptionOfType(IllegalArgumentException.class).isThrownBy(() -> m_di.jump(10));
   }
@@ -147,6 +172,18 @@ abstract class DNSInputTest {
     m_di.clearActive();
     assertThat(m_di.current()).isZero();
     assertThat(m_di.remaining()).isEqualTo(10);
+  }
+
+  @Test
+  void restore_past_active_region() {
+    m_di.jump(4);
+    m_di.setActive(3);
+    m_di.save();
+    m_di.jump(0);
+    m_di.setActive(2);
+    m_di.restore();
+    assertThat(m_di.current()).isEqualTo(4);
+    assertThat(m_di.remaining()).isEqualTo(3);
   }
 
   @Test
