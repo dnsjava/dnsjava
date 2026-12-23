@@ -144,6 +144,25 @@ public class SVCBRecordTest {
         .hasMessage("Non-empty base64 value must be specified for echconfig");
   }
 
+  @SuppressWarnings("deprecation")
+  @ParameterizedTest
+  @ValueSource(strings = {"abc", "a", "AA=A", "!!!!"})
+  void echFromStringInvalidBase64(String input) {
+    SVCBBase.ParameterEch ech = new SVCBBase.ParameterEch();
+    assertThatThrownBy(() -> ech.fromString(input))
+        .isInstanceOf(TextParseException.class)
+        .hasMessage("Invalid base64 value for ech: " + input);
+
+    SVCBBase.ParameterEchConfig echc = new SVCBBase.ParameterEchConfig();
+    assertThatThrownBy(() -> echc.fromString(input))
+        .isInstanceOf(TextParseException.class)
+        .hasMessage("Invalid base64 value for echconfig: " + input);
+
+    assertThatThrownBy(
+            () -> new SVCBRecord().rdataFromString(new Tokenizer("1 . ech=" + input), Name.root))
+        .isInstanceOf(TextParseException.class);
+  }
+
   @ParameterizedTest
   @ValueSource(ints = {-1, 65536})
   void svcbPortRange(int portNumber) {
