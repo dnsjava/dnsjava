@@ -372,57 +372,58 @@ final class NioTcpClient extends NioClient implements TcpIoClient {
    * firewall or other network device from silently dropping an idle pooled connection, which would
    * make later queries reusing it fail.
    *
-   * <p>The following system properties are honored:
+   * <p>The following system properties are honored. A property that is not set leaves the
+   * corresponding socket option at its system default; only explicitly configured values are
+   * applied:
    *
    * <dl>
    *   <dt>{@code dnsjava.tcp.keepalive}
-   *   <dd>Enable {@code SO_KEEPALIVE}. Default {@code true}.
+   *   <dd>Enable or disable {@code SO_KEEPALIVE}.
    *   <dt>{@code dnsjava.tcp.keepidle}
-   *   <dd>Idle time in seconds before the first keepalive probe ({@code TCP_KEEPIDLE}). Default
-   *       900.
+   *   <dd>Idle time in seconds before the first keepalive probe ({@code TCP_KEEPIDLE}).
    *   <dt>{@code dnsjava.tcp.keepinterval}
-   *   <dd>Interval in seconds between keepalive probes ({@code TCP_KEEPINTERVAL}). Default 75.
+   *   <dd>Interval in seconds between keepalive probes ({@code TCP_KEEPINTERVAL}).
    *   <dt>{@code dnsjava.tcp.keepcount}
    *   <dd>Number of unacknowledged probes before the connection is dropped ({@code TCP_KEEPCOUNT}).
-   *       Default 9.
    * </dl>
    *
-   * <p>The timing options are {@code jdk.net.ExtendedSocketOptions} (Java 11+) and are set
+   * <p>The timing options are not applied when {@code dnsjava.tcp.keepalive} is explicitly set to
+   * {@code false}. They are {@code jdk.net.ExtendedSocketOptions} (Java 11+) and are set
    * reflectively so that this class keeps working on Java 8; on older runtimes or platforms without
    * support for an option, that option is silently skipped. A failure to apply any of these options
    * never fails the connection itself.
    */
   static void applyKeepAliveOptions(SocketChannel channel) {
-    boolean keepAlive =
-        Boolean.parseBoolean(System.getProperty(KEEPALIVE_PROPERTY, Boolean.TRUE.toString()));
-    try {
-      channel.setOption(StandardSocketOptions.SO_KEEPALIVE, keepAlive);
-    } catch (IOException | UnsupportedOperationException e) {
-      log.warn("Could not set SO_KEEPALIVE={} on TCP channel", keepAlive, e);
-      return;
+    String keepAlive = System.getProperty(KEEPALIVE_PROPERTY);
+    if (keepAlive != null) {
+      boolean enabled = Boolean.parseBoolean(keepAlive);
+      try {
+        channel.setOption(StandardSocketOptions.SO_KEEPALIVE, enabled);
+      } catch (IOException | UnsupportedOperationException e) {
+        log.warn("Could not set SO_KEEPALIVE={} on TCP channel", enabled, e);
+        return;
+      }
+      if (!enabled) {
+        return;
+      }
     }
-    if (!keepAlive) {
-      return;
-    }
-    setExtendedKeepAliveOption(channel, "TCP_KEEPIDLE", KEEPIDLE_PROPERTY, 900);
-    setExtendedKeepAliveOption(channel, "TCP_KEEPINTERVAL", KEEPINTERVAL_PROPERTY, 75);
-    setExtendedKeepAliveOption(channel, "TCP_KEEPCOUNT", KEEPCOUNT_PROPERTY, 9);
+    setExtendedKeepAliveOption(channel, "TCP_KEEPIDLE", KEEPIDLE_PROPERTY);
+    setExtendedKeepAliveOption(channel, "TCP_KEEPINTERVAL", KEEPINTERVAL_PROPERTY);
+    setExtendedKeepAliveOption(channel, "TCP_KEEPCOUNT", KEEPCOUNT_PROPERTY);
   }
 
   private static void setExtendedKeepAliveOption(
-      SocketChannel channel, String optionField, String property, int defaultValue) {
-    int value = defaultValue;
+      SocketChannel channel, String optionField, String property) {
     String configured = System.getProperty(property);
-    if (configured != null) {
-      try {
-        value = Integer.parseInt(configured);
-      } catch (NumberFormatException e) {
-        log.warn(
-            "Ignoring invalid value '{}' for {}, using default {}",
-            configured,
-            property,
-            defaultValue);
-      }
+    if (configured == null) {
+      return;
+    }
+    int value;
+    try {
+      value = Integer.parseInt(configured);
+    } catch (NumberFormatException e) {
+      log.warn("Ignoring invalid value '{}' for {}", configured, property);
+      return;
     }
     try {
       @SuppressWarnings("unchecked")

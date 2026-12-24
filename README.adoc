@@ -129,6 +129,37 @@ If disabled, the nio selector thread will not automatically clean up on JVM term
 |True
 |False
 
+.2+|dnsjava.tcp.keepalive
+3+|Enable or disable TCP keepalive (`SO_KEEPALIVE`) for pooled NIO TCP connections.
+If unset, the system default is kept.
+|Boolean
+|-
+|true
+
+.2+|dnsjava.tcp.keepidle
+3+|Idle time in seconds before the first TCP keepalive probe (`TCP_KEEPIDLE`) on pooled NIO TCP connections.
+If unset, the system default is kept.
+Requires Java 11+ and platform support, otherwise it is skipped.
+|Integer
+|-
+|900
+
+.2+|dnsjava.tcp.keepinterval
+3+|Interval in seconds between TCP keepalive probes (`TCP_KEEPINTERVAL`) on pooled NIO TCP connections.
+If unset, the system default is kept.
+Requires Java 11+ and platform support, otherwise it is skipped.
+|Integer
+|-
+|75
+
+.2+|dnsjava.tcp.keepcount
+3+|Number of unacknowledged TCP keepalive probes (`TCP_KEEPCOUNT`) before a pooled NIO TCP connection is dropped.
+If unset, the system default is kept.
+Requires Java 11+ and platform support, otherwise it is skipped.
+|Integer
+|-
+|9
+
 .2+|dnsjava.harden_unknown_additional
 3+|Harden against unknown records in the authority section and additional section.
 If disabled, such records are copied from the upstream and presented to the client together with the answer.
