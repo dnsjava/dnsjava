@@ -16,12 +16,15 @@ import java.net.InetAddress;
 import java.net.InetSocketAddress;
 import java.net.ServerSocket;
 import java.net.Socket;
+import java.net.SocketOption;
 import java.net.SocketTimeoutException;
+import java.net.StandardSocketOptions;
 import java.nio.ByteBuffer;
 import java.nio.channels.ClosedChannelException;
 import java.nio.channels.Pipe;
 import java.nio.channels.SelectionKey;
 import java.nio.channels.Selector;
+import java.nio.channels.SocketChannel;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.ConcurrentModificationException;
@@ -535,6 +538,121 @@ class NioTcpClientTest {
       assertThat(exceptions).as("Test had exceptions in async code").isEmpty();
     } finally {
       NioClient.close();
+    }
+  }
+
+  private static void clearKeepAliveProperties() {
+    System.clearProperty(NioTcpClient.KEEPALIVE_PROPERTY);
+    System.clearProperty(NioTcpClient.KEEPIDLE_PROPERTY);
+    System.clearProperty(NioTcpClient.KEEPINTERVAL_PROPERTY);
+    System.clearProperty(NioTcpClient.KEEPCOUNT_PROPERTY);
+  }
+
+  @SuppressWarnings("unchecked")
+  private static Integer getExtendedKeepAliveOption(SocketChannel channel, String fieldName)
+      throws Exception {
+    SocketOption<Integer> option;
+    try {
+      option =
+          (SocketOption<Integer>)
+              Class.forName("jdk.net.ExtendedSocketOptions").getField(fieldName).get(null);
+    } catch (ReflectiveOperationException e) {
+      // ExtendedSocketOptions requires Java 11+, nothing to assert on older runtimes
+      return null;
+    }
+    try {
+      return channel.getOption(option);
+    } catch (UnsupportedOperationException e) {
+      // Option not supported on this platform, applyKeepAliveOptions degrades gracefully
+      return null;
+    }
+  }
+
+  private static void assertExtendedKeepAliveOption(
+      SocketChannel channel, String fieldName, Integer expected) throws Exception {
+    Integer actual = getExtendedKeepAliveOption(channel, fieldName);
+    if (actual != null) {
+      assertThat(actual).as(fieldName).isEqualTo(expected);
+    }
+  }
+
+  @Test
+  void testKeepAliveUnsetKeepsSystemDefaults() throws Exception {
+    clearKeepAliveProperties();
+    try (SocketChannel channel = SocketChannel.open()) {
+      Boolean keepAliveBefore = channel.getOption(StandardSocketOptions.SO_KEEPALIVE);
+      Integer keepIdleBefore = getExtendedKeepAliveOption(channel, "TCP_KEEPIDLE");
+      Integer keepIntervalBefore = getExtendedKeepAliveOption(channel, "TCP_KEEPINTERVAL");
+      Integer keepCountBefore = getExtendedKeepAliveOption(channel, "TCP_KEEPCOUNT");
+      NioTcpClient.applyKeepAliveOptions(channel);
+      assertThat(channel.getOption(StandardSocketOptions.SO_KEEPALIVE)).isEqualTo(keepAliveBefore);
+      assertExtendedKeepAliveOption(channel, "TCP_KEEPIDLE", keepIdleBefore);
+      assertExtendedKeepAliveOption(channel, "TCP_KEEPINTERVAL", keepIntervalBefore);
+      assertExtendedKeepAliveOption(channel, "TCP_KEEPCOUNT", keepCountBefore);
+    } finally {
+      clearKeepAliveProperties();
+    }
+  }
+
+  @Test
+  void testKeepAliveEnabledExplicitly() throws Exception {
+    clearKeepAliveProperties();
+    System.setProperty(NioTcpClient.KEEPALIVE_PROPERTY, "true");
+    try (SocketChannel channel = SocketChannel.open()) {
+      NioTcpClient.applyKeepAliveOptions(channel);
+      assertThat(channel.getOption(StandardSocketOptions.SO_KEEPALIVE)).isTrue();
+    } finally {
+      clearKeepAliveProperties();
+    }
+  }
+
+  @Test
+  void testKeepAliveDisabled() throws Exception {
+    clearKeepAliveProperties();
+    System.setProperty(NioTcpClient.KEEPALIVE_PROPERTY, "false");
+    System.setProperty(NioTcpClient.KEEPIDLE_PROPERTY, "60");
+    try (SocketChannel channel = SocketChannel.open()) {
+      Integer keepIdleBefore = getExtendedKeepAliveOption(channel, "TCP_KEEPIDLE");
+      NioTcpClient.applyKeepAliveOptions(channel);
+      assertThat(channel.getOption(StandardSocketOptions.SO_KEEPALIVE)).isFalse();
+      // Timing options are not applied when keepalive is explicitly disabled
+      assertExtendedKeepAliveOption(channel, "TCP_KEEPIDLE", keepIdleBefore);
+    } finally {
+      clearKeepAliveProperties();
+    }
+  }
+
+  @Test
+  void testKeepAliveCustomValues() throws Exception {
+    clearKeepAliveProperties();
+    System.setProperty(NioTcpClient.KEEPIDLE_PROPERTY, "60");
+    System.setProperty(NioTcpClient.KEEPINTERVAL_PROPERTY, "10");
+    System.setProperty(NioTcpClient.KEEPCOUNT_PROPERTY, "3");
+    try (SocketChannel channel = SocketChannel.open()) {
+      Boolean keepAliveBefore = channel.getOption(StandardSocketOptions.SO_KEEPALIVE);
+      NioTcpClient.applyKeepAliveOptions(channel);
+      // keepalive itself was not set, so SO_KEEPALIVE keeps its system default
+      assertThat(channel.getOption(StandardSocketOptions.SO_KEEPALIVE)).isEqualTo(keepAliveBefore);
+      assertExtendedKeepAliveOption(channel, "TCP_KEEPIDLE", 60);
+      assertExtendedKeepAliveOption(channel, "TCP_KEEPINTERVAL", 10);
+      assertExtendedKeepAliveOption(channel, "TCP_KEEPCOUNT", 3);
+    } finally {
+      clearKeepAliveProperties();
+    }
+  }
+
+  @Test
+  void testKeepAliveInvalidValueLeavesSystemDefault() throws Exception {
+    clearKeepAliveProperties();
+    System.setProperty(NioTcpClient.KEEPIDLE_PROPERTY, "not-a-number");
+    try (SocketChannel channel = SocketChannel.open()) {
+      Boolean keepAliveBefore = channel.getOption(StandardSocketOptions.SO_KEEPALIVE);
+      Integer keepIdleBefore = getExtendedKeepAliveOption(channel, "TCP_KEEPIDLE");
+      assertThatCode(() -> NioTcpClient.applyKeepAliveOptions(channel)).doesNotThrowAnyException();
+      assertThat(channel.getOption(StandardSocketOptions.SO_KEEPALIVE)).isEqualTo(keepAliveBefore);
+      assertExtendedKeepAliveOption(channel, "TCP_KEEPIDLE", keepIdleBefore);
+    } finally {
+      clearKeepAliveProperties();
     }
   }
 }
