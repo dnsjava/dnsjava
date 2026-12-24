@@ -142,6 +142,7 @@ public class GeneratorTest {
         "host\\065$|hostA1.example.com.",
         "$\\.host|1\\.host.example.com.",
         "${0,2}\\.host|01\\.host.example.com.",
+        "\\$\\.host|\\$\\.host.example.com.",
       },
       delimiter = '|')
   void testEscapedCharacters(String namePattern, String expected) throws IOException {
