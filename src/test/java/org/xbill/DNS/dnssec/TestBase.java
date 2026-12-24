@@ -29,11 +29,14 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionStage;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.Executor;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import lombok.extern.slf4j.Slf4j;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.TestInfo;
+import org.junit.jupiter.params.ParameterizedTest;
 import org.xbill.DNS.ARecord;
 import org.xbill.DNS.DClass;
 import org.xbill.DNS.DNSSEC.DNSSECException;
@@ -52,6 +55,7 @@ import org.xbill.DNS.Type;
 
 @Slf4j
 public abstract class TestBase {
+  private static final Pattern TEST_INDEX_MATCH = Pattern.compile("^\\[(?<index>\\d+)].+");
   private static final boolean offline = !Boolean.getBoolean("dnsjava.dnssec.online");
   private static final boolean partialOffline =
       "partial".equals(System.getProperty("dnsjava.dnssec.offline"));
@@ -77,9 +81,18 @@ public abstract class TestBase {
   private void starting(TestInfo description) {
     unboundTest = false;
     testName = description.getTestMethod().orElseThrow(RuntimeException::new).getName();
+    boolean parameterized =
+        description.getTestMethod().get().getAnnotation(ParameterizedTest.class) != null;
     if (description.getDisplayName().startsWith(testName + "_")) {
       testName = description.getDisplayName();
     }
+    if (parameterized) {
+      Matcher m = TEST_INDEX_MATCH.matcher(description.getDisplayName());
+      if (m.matches()) {
+        testName += "_" + m.group("index");
+      }
+    }
+
     resolverClock = mock(Clock.class);
 
     try {
