@@ -22,16 +22,19 @@ public class Update extends Message {
    * @param dclass The class of the zone being updated.
    */
   public Update(Name zone, int dclass) {
-    super();
+    super(getUpdateHeader(), Record.newRecord(zone, Type.SOA, DClass.checkAndReturn(dclass)));
     if (!zone.isAbsolute()) {
       throw new RelativeNameException(zone);
     }
-    DClass.check(dclass);
-    getHeader().setOpcode(Opcode.UPDATE);
-    Record soa = Record.newRecord(zone, Type.SOA, dclass);
-    addRecord(soa, Section.QUESTION);
+
     this.origin = zone;
     this.dclass = dclass;
+  }
+
+  private static Header getUpdateHeader() {
+    Header h = new Header();
+    h.setOpcode(Opcode.UPDATE);
+    return h;
   }
 
   /**

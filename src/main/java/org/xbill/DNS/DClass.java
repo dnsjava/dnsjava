@@ -70,6 +70,19 @@ public final class DClass {
   }
 
   /**
+   * Checks that a numeric DClass is valid.
+   *
+   * @throws InvalidDClassException The class is out of range.
+   */
+  static int checkAndReturn(int i) {
+    if (i < 0 || i > 0xFFFF) {
+      throw new InvalidDClassException(i);
+    }
+
+    return i;
+  }
+
+  /**
    * Converts a numeric DClass into a String
    *
    * @return The canonical string representation of the class

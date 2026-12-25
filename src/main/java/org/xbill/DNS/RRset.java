@@ -38,7 +38,7 @@ public class RRset implements Serializable, Iterable<Record> {
   /** Creates an RRset and sets its contents to the specified record */
   public RRset(Record r) {
     this();
-    addRR(r);
+    addRRPrivate(r);
   }
 
   /**
@@ -50,7 +50,7 @@ public class RRset implements Serializable, Iterable<Record> {
     this();
     Objects.requireNonNull(records);
     for (Record r : records) {
-      addRR(r);
+      addRRPrivate(r);
     }
   }
 
@@ -64,7 +64,7 @@ public class RRset implements Serializable, Iterable<Record> {
     this();
     Objects.requireNonNull(records);
     for (Record r : records) {
-      addRR(r);
+      addRRPrivate(r);
     }
   }
 
@@ -97,6 +97,10 @@ public class RRset implements Serializable, Iterable<Record> {
    *     does not match.
    */
   public void addRR(Record r) {
+    addRRPrivate(r);
+  }
+
+  private void addRRPrivate(Record r) {
     if (r instanceof RRSIGRecord) {
       addRR((RRSIGRecord) r, sigs);
       return;

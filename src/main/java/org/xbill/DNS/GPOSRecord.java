@@ -24,7 +24,7 @@ public class GPOSRecord extends Record {
 
   GPOSRecord() {}
 
-  private void validate(double longitude, double latitude) throws IllegalArgumentException {
+  private static void validate(double longitude, double latitude) throws IllegalArgumentException {
     if (longitude < -90.0 || longitude > 90.0) {
       throw new IllegalArgumentException("illegal longitude " + longitude);
     }
@@ -60,9 +60,9 @@ public class GPOSRecord extends Record {
       Name name, int dclass, long ttl, String longitude, String latitude, String altitude) {
     super(name, Type.GPOS, dclass, ttl);
     try {
+      validate(Double.parseDouble(longitude), Double.parseDouble(latitude));
       this.longitude = byteArrayFromString(longitude);
       this.latitude = byteArrayFromString(latitude);
-      validate(getLongitude(), getLatitude());
       this.altitude = byteArrayFromString(altitude);
     } catch (TextParseException e) {
       throw new IllegalArgumentException(e.getMessage());

@@ -345,7 +345,10 @@ public class Name implements Comparable<Name>, Serializable {
             savedState = true;
           }
           in.jump(pos);
-          log.trace("current name '{}', seeking to {}", this, pos);
+          if (log.isTraceEnabled()) {
+            log.trace("current name '{}', seeking to {}", new Name(this, 0), pos);
+          }
+
           break;
         default:
           throw new WireParseException("bad label type");

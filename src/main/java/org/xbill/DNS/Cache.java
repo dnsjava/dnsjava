@@ -57,10 +57,10 @@ public class Cache {
     boolean isAuthenticated;
 
     public CacheRRset(Record rec, int cred, long expire, boolean isAuthenticated) {
+      super(rec);
       this.credibility = cred;
       this.expire = expire;
       this.isAuthenticated = isAuthenticated;
-      addRR(rec);
     }
 
     public CacheRRset(RRset rrset, int cred, long expire, boolean isAuthenticated) {
@@ -225,7 +225,7 @@ public class Cache {
     try {
       Record r;
       while ((r = m.nextRecord()) != null) {
-        addRecord(r, Credibility.HINT);
+        addRecord(r, Credibility.HINT, false);
       }
     } finally {
       m.close();

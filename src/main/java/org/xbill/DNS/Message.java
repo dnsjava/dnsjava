@@ -65,6 +65,12 @@ public class Message implements Cloneable {
     this.header = header;
   }
 
+  Message(Header header, Record question) {
+    this(header);
+    sections[Section.QUESTION] = Collections.singletonList(question);
+    header.incCount(Section.QUESTION);
+  }
+
   /** Creates a new Message with the specified Message ID */
   public Message(int id) {
     this(new Header(id));
