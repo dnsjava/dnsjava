@@ -17,6 +17,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.xbill.DNS.DNSSEC.DNSSECException;
@@ -28,6 +29,7 @@ class MasterTest {
    * that we understand all record types.
    */
   @Test
+  @Tag("slow")
   void testRootZoneFile() throws IOException, DNSSECException {
     List<Record> records = new ArrayList<>(26000);
     Map<String, RRset> rrSets = new HashMap<>(13000);

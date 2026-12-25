@@ -9,10 +9,10 @@ import java.time.Duration;
 import java.util.concurrent.CompletionException;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
-import lombok.extern.slf4j.Slf4j;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
-@Slf4j
+@Tag("slow")
 class ResolverTest {
   @Test
   @SuppressWarnings("deprecation")

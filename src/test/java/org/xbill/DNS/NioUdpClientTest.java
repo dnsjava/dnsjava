@@ -25,6 +25,7 @@ import java.util.Set;
 import java.util.concurrent.CompletableFuture;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.condition.EnabledIf;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -36,6 +37,7 @@ import org.xbill.DNS.io.UdpIoClient;
 @ExtendWith(VertxExtension.class)
 @SuppressWarnings("unchecked")
 @EnabledIf("notWindowsOrJre17Plus")
+@Tag("slow")
 class NioUdpClientTest {
   private static SocketAddress localAddress;
 

@@ -38,12 +38,14 @@ import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
 import org.apache.commons.io.file.spi.FileSystemProviders;
 import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.xbill.DNS.Name;
 import org.xbill.DNS.ReverseMap;
 import org.xbill.DNS.Type;
 
+@Tag("slow")
 class HostsFileParserTest {
   private static final Name kubernetesName = Name.fromConstantString("kubernetes.docker.internal.");
   private static final byte[] localhostBytes = {127, 0, 0, 1};

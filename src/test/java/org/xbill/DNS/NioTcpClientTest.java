@@ -35,6 +35,7 @@ import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicReference;
 import lombok.extern.slf4j.Slf4j;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
@@ -42,6 +43,7 @@ import org.opentest4j.AssertionFailedError;
 import org.xbill.DNS.utils.base16;
 
 @Slf4j
+@Tag("slow")
 class NioTcpClientTest {
   @Test
   void testCloseWithoutStart() {

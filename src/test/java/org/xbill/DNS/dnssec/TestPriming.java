@@ -11,6 +11,7 @@ import java.lang.reflect.InvocationTargetException;
 import java.security.MessageDigestSpi;
 import java.security.Provider;
 import java.security.Security;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.xbill.DNS.DClass;
 import org.xbill.DNS.DNSKEYRecord;
@@ -24,6 +25,7 @@ import org.xbill.DNS.Record;
 import org.xbill.DNS.Section;
 import org.xbill.DNS.Type;
 
+@Tag("slow")
 class TestPriming extends TestBase {
   @Test
   void testDnskeyPrimeResponseWithEmptyAnswerIsBad() throws IOException {

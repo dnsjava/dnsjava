@@ -5,24 +5,11 @@ import java.security.KeyPair;
 import java.security.KeyPairGenerator;
 import java.security.PrivateKey;
 import java.security.PublicKey;
-import org.junit.jupiter.api.AfterEach;
-import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
-import org.xbill.DNS.DNSSEC.Algorithm;
 
+@Tag("slow")
 class DNSSECSIG0Test {
-
-  private static final String SIGNATURE_ALGORITHM = "SHA1withRSA";
-  private static final String KEY_ALGORITHM = "RSA";
-  int algorithm = Algorithm.RSASHA1;
-  byte[] toSign = "The quick brown fox jumped over the lazy dog.".getBytes();
-
-  @BeforeEach
-  void setUp() {}
-
-  @AfterEach
-  void tearDown() {}
-
   @Test
   void testSIG0() throws Exception {
     Name sig0zoneName = new Name("sig0.invalid.");

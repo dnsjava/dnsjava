@@ -32,6 +32,7 @@ import java.util.concurrent.atomic.AtomicLong;
 import java.util.function.Consumer;
 import lombok.extern.slf4j.Slf4j;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.condition.EnabledForJreRange;
 import org.junit.jupiter.api.condition.JRE;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -42,6 +43,7 @@ import org.mockito.stubbing.Answer;
 
 @ExtendWith(VertxExtension.class)
 @Slf4j
+@Tag("slow")
 class DohResolverTest {
   private final Name queryName = Name.fromConstantString("example.com.");
   private final Record qr = Record.newRecord(queryName, Type.A, DClass.IN);
