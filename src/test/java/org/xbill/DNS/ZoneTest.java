@@ -13,6 +13,7 @@ import java.io.InputStream;
 import java.io.ObjectInputStream;
 import java.io.ObjectOutputStream;
 import java.net.InetAddress;
+import java.nio.charset.StandardCharsets;
 import java.util.Collections;
 import java.util.Iterator;
 import java.util.List;
@@ -917,6 +918,117 @@ class ZoneTest {
     srTxt = zone.findRecords(txt.getName(), Type.TXT);
     assertThat(srTxt.isNXRRSET()).as(srTxt.toString()).isTrue();
     assertThat(srTxt.isSuccessful()).isFalse();
+  }
+
+  /** The example zone and the responses listed in RFC 4592, section 2.2.1. */
+  @Test
+  void wildcardRfc4592Example() throws Exception {
+    Zone zone =
+        zoneOf(
+            "@ 3600 IN SOA ns.example.com. hostmaster.example.com. 1 7200 3600 1209600 300",
+            "@ 3600 NS ns.example.com.",
+            "@ 3600 NS ns.example.net.",
+            "* 3600 TXT \"this is a wildcard\"",
+            "* 3600 MX 10 host1.example.",
+            "sub.* 3600 TXT \"this is not a wildcard\"",
+            "host1 3600 A 192.0.2.1",
+            "_ssh._tcp.host1 3600 SRV 0 0 22 host1.example.",
+            "_ssh._tcp.host2 3600 SRV 0 0 22 host1.example.",
+            "subdel 3600 NS ns.example.com.",
+            "subdel 3600 NS ns.example.net.");
+    Name wildcard = new Name("*", ZONE_NAME);
+
+    // Synthesized from the wildcard
+    Name host3 = new Name("host3", ZONE_NAME);
+    assertThat(zone.findRecords(host3, Type.MX).answers())
+        .containsExactly(new RRset(new MXRecord(host3, DClass.IN, 3600, 10, name("host1"))));
+    assertThat(zone.findRecords(host3, Type.A).isNXRRSET()).isTrue();
+    Name fooBar = new Name("foo.bar", ZONE_NAME);
+    assertThat(zone.findRecords(fooBar, Type.TXT).answers())
+        .containsExactly(new RRset(new TXTRecord(fooBar, DClass.IN, 3600, "this is a wildcard")));
+    assertThat(zone.findRecords(fooBar, Type.ANY).answers()).hasSize(2);
+
+    // Not synthesized from the wildcard
+    assertThat(zone.findRecords(name("host1"), Type.MX).isNXRRSET()).isTrue();
+    assertThat(zone.findRecords(new Name("sub", wildcard), Type.MX).isNXRRSET()).isTrue();
+    assertThat(zone.findRecords(name("_telnet._tcp.host1"), Type.SRV).isNXDOMAIN()).isTrue();
+    assertThat(zone.findRecords(name("host.subdel"), Type.A).isDelegation()).isTrue();
+    assertThat(zone.findRecords(new Name("ghost", wildcard), Type.MX).isNXDOMAIN()).isTrue();
+  }
+
+  @Test
+  void wildcardCname() throws Exception {
+    Zone zone =
+        new Zone(ZONE_NAME, SOA1, NS1, new CNAMERecord(name("*"), DClass.IN, 60, NS1.getTarget()));
+    for (String owner : new String[] {"a", "a.b"}) {
+      SetResponse response = zone.findRecords(name(owner), Type.A);
+      assertThat(response.isCNAME()).as(owner + ": " + response).isTrue();
+      assertThat(response.getCNAME())
+          .isEqualTo(new CNAMERecord(name(owner), DClass.IN, 60, NS1.getTarget()));
+      assertThat(zone.findRecords(name(owner), Type.CNAME).isSuccessful()).isTrue();
+    }
+  }
+
+  @Test
+  void wildcardOwnerIsEmptyNonTerminal() throws Exception {
+    Zone zone = new Zone(ZONE_NAME, SOA1, NS1, A_UNIQUE.withName(name("sub.*")));
+    assertThat(zone.findRecords(name("a"), Type.A).isNXRRSET()).isTrue();
+    assertThat(zone.findRecords(name("a"), Type.ANY).isNXRRSET()).isTrue();
+  }
+
+  @Test
+  void emptyNonTerminalLookup() throws Exception {
+    Zone zone = new Zone(ZONE_NAME, SOA1, NS1, A_UNIQUE.withName(name("x.sub")));
+    assertThat(zone.findRecords(name("sub"), Type.ANY).isNXRRSET()).isTrue();
+    assertThat(zone.findExactMatch(name("sub"), Type.A)).isNull();
+  }
+
+  @Test
+  void addRRsetReplacesEmptyNonTerminal() throws Exception {
+    Zone zone = new Zone(ZONE_NAME, SOA1, NS1, A_UNIQUE.withName(name("x.sub")));
+    RRset set = new RRset(A_UNIQUE.withName(name("sub")));
+    zone.addRRset(set);
+    assertThat(zone.findExactMatch(name("sub"), Type.A)).isEqualTo(set);
+    assertThat(zone.findRecords(name("x.sub"), Type.A).isSuccessful()).isTrue();
+  }
+
+  @Test
+  void addAndRemoveRRsetMaintainEmptyNonTerminals() throws Exception {
+    Record wildcard = A_UNIQUE.withName(name("*"));
+    Zone zone = new Zone(ZONE_NAME, SOA1, NS1, wildcard);
+    zone.addRRset(new RRset(A_UNIQUE.withName(name("x.y.sub"))));
+    assertThat(zone.findRecords(name("y.sub"), Type.A).isNXRRSET()).isTrue();
+    assertThat(zone.findRecords(name("sub"), Type.A).isNXRRSET()).isTrue();
+    assertThat(zone.findRecords(name("other.sub"), Type.A).isNXDOMAIN()).isTrue();
+
+    zone.removeRRset(name("x.y.sub"), Type.A);
+    for (String owner : new String[] {"x.y.sub", "y.sub", "sub", "other.sub"}) {
+      assertThat(zone.findRecords(name(owner), Type.A).answers())
+          .containsExactly(new RRset(wildcard.withName(name(owner))));
+    }
+  }
+
+  @Test
+  void removeRRsetKeepsSharedEmptyNonTerminal() throws Exception {
+    Zone zone =
+        new Zone(
+            ZONE_NAME,
+            SOA1,
+            NS1,
+            A_UNIQUE.withName(name("x.y.sub")),
+            A_UNIQUE.withName(name("z.sub")));
+    zone.removeRRset(name("x.y.sub"), Type.A);
+    assertThat(zone.findRecords(name("y.sub"), Type.A).isNXDOMAIN()).isTrue();
+    assertThat(zone.findRecords(name("sub"), Type.A).isNXRRSET()).isTrue();
+  }
+
+  private Zone zoneOf(String... lines) throws IOException {
+    byte[] file = String.join("\n", lines).getBytes(StandardCharsets.US_ASCII);
+    return new Zone(ZONE_NAME, new ByteArrayInputStream(file));
+  }
+
+  private Name name(String relative) throws TextParseException {
+    return new Name(relative, ZONE_NAME);
   }
 
   private static List<RRset> listOf(RRset... rrsets) {

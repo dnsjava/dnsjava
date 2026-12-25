@@ -14,7 +14,6 @@ import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
 import java.util.NoSuchElementException;
-import java.util.concurrent.ConcurrentNavigableMap;
 import java.util.concurrent.ConcurrentSkipListMap;
 import java.util.concurrent.locks.ReentrantReadWriteLock;
 import java.util.function.Supplier;
@@ -290,15 +289,7 @@ public class Zone implements Serializable, Iterable<RRset> {
           if (rrset == null) {
             rrset = new RRset(r);
             addRRsetWithoutLock(name, rrset);
-            // RFC 4592 section 2.2.2 / RFC 8020 make `sub.example.` an existing name with no data
-            // Add empty RRsets so they can later be found
-            if (!name.equals(origin)) {
-              Name parent = name;
-              do {
-                parent = new Name(parent, 1);
-                addRRsetWithoutLock(parent, new RRset());
-              } while (!parent.equals(origin));
-            }
+            addEmptyNonTerminalsWithoutLock(name);
           } else {
             // Adding a SOA must replace any existing record. We validated before that the zone name
             // didn't change
@@ -388,6 +379,7 @@ public class Zone implements Serializable, Iterable<RRset> {
     withWriteLock(
         () -> {
           addRRsetWithoutLock(name, rrset);
+          addEmptyNonTerminalsWithoutLock(name);
           if (type == Type.SOA) {
             soaRecord = (SOARecord) rrset.first();
           }
@@ -434,7 +426,7 @@ public class Zone implements Serializable, Iterable<RRset> {
     return withReadLock(
         () -> {
           RRset set = findRRsetWithoutLock(name, type);
-          if (set == null) {
+          if (set == null || set.isEmpty()) {
             return null;
           }
 
@@ -567,8 +559,8 @@ public class Zone implements Serializable, Iterable<RRset> {
     } else if (types instanceof RRset) {
       // One type for this name
       RRset set = (RRset) types;
-      if (set.getType() == rrset.getType()) {
-        // There's already a set of the specified type, replace it
+      if (set.isEmpty() || set.getType() == rrset.getType()) {
+        // There's already a set of the specified type or an empty non-terminal, replace it
         data.put(name, rrset);
       } else {
         // Different type, replace the RRset in the map with a list
@@ -581,6 +573,18 @@ public class Zone implements Serializable, Iterable<RRset> {
       // RFC 4592 section 2.2.2 / RFC 8020 make `sub.example.` an existing name with no data
       // Add an empty RRset so it can later be found
       data.put(name, new RRset());
+    }
+  }
+
+  private void addEmptyNonTerminalsWithoutLock(Name name) {
+    // RFC 4592 section 2.2.2 / RFC 8020 make `sub.example.` an existing name with no data
+    // Add empty RRsets so they can later be found
+    if (!name.equals(origin)) {
+      Name parent = name;
+      do {
+        parent = new Name(parent, 1);
+        addRRsetWithoutLock(parent, new RRset());
+      } while (!parent.equals(origin));
     }
   }
 
@@ -634,16 +638,31 @@ public class Zone implements Serializable, Iterable<RRset> {
 
     // RFC 4592 section 2.2.2 / RFC 8020: if the removed name was an empty non-terminal,
     // add an empty RRset back so it can later be found
-    ConcurrentNavigableMap<Name, Object> following = data.tailMap(name, false);
-    Name next = following.ceilingKey(name);
-    if (next != null && next.subdomain(name)) {
+    if (hasSubdomainsWithoutLock(name)) {
       data.put(name, new RRset());
+      return;
     }
+
+    // Empty non-terminals above the removed name cease to exist with their last subdomain
+    Name parent = new Name(name, 1);
+    while (!parent.equals(origin)
+        && allRRsetsWithoutLock(data.get(parent)).isEmpty()
+        && !hasSubdomainsWithoutLock(parent)) {
+      data.remove(parent);
+      parent = new Name(parent, 1);
+    }
+  }
+
+  private boolean hasSubdomainsWithoutLock(Name name) {
+    // Names are in canonical order, i.e. the subdomains immediately follow their parent
+    Name next = data.higherKey(name);
+    return next != null && next.subdomain(name);
   }
 
   private SetResponse findRecordsWithoutLock(Name name, int type) {
     int labels = name.labels();
     int olabels = origin.labels();
+    int encloserLabels = olabels;
 
     for (int tlabels = olabels; tlabels <= labels; tlabels++) {
       boolean isOrigin = tlabels == olabels;
@@ -663,6 +682,8 @@ public class Zone implements Serializable, Iterable<RRset> {
         continue;
       }
 
+      encloserLabels = tlabels;
+
       // If this is a delegation, return that.
       if (!isOrigin) {
         RRset ns = oneRRsetWithoutLock(types, Type.NS);
@@ -673,8 +694,13 @@ public class Zone implements Serializable, Iterable<RRset> {
 
       // If this is an ANY lookup, return everything.
       if (isExact && type == Type.ANY) {
+        List<RRset> sets = allRRsetsWithoutLock(types);
+        if (sets.isEmpty()) {
+          return SetResponse.ofType(SetResponseType.NXRRSET);
+        }
+
         SetResponse sr = SetResponse.ofType(SetResponseType.SUCCESSFUL);
-        for (RRset set : allRRsetsWithoutLock(types)) {
+        for (RRset set : sets) {
           sr.addRRset(set);
         }
         return sr;
@@ -709,15 +735,22 @@ public class Zone implements Serializable, Iterable<RRset> {
     }
 
     if (hasWild) {
-      Name tname = name.wild(1);
+      // RFC 4592 section 3.3.1: the only source of synthesis is the wildcard immediately below the
+      // closest encloser, i.e. the longest existing ancestor of the name
+      Name tname = name.wild(labels - encloserLabels);
       Object types = exactName(tname);
       if (types == null) {
         return SetResponse.ofType(SetResponseType.NXDOMAIN);
       }
 
       if (type == Type.ANY) {
+        List<RRset> sets = allRRsetsWithoutLock(types);
+        if (sets.isEmpty()) {
+          return SetResponse.ofType(SetResponseType.NXRRSET);
+        }
+
         SetResponse sr = SetResponse.ofType(SetResponseType.SUCCESSFUL);
-        for (RRset set : allRRsetsWithoutLock(types)) {
+        for (RRset set : sets) {
           sr.addRRset(expandSet(set, name));
         }
         return sr;
@@ -729,9 +762,14 @@ public class Zone implements Serializable, Iterable<RRset> {
           }
 
           return SetResponse.ofType(SetResponseType.SUCCESSFUL, expandSet(rrset, name));
-        } else {
-          return SetResponse.ofType(SetResponseType.NXRRSET);
         }
+
+        rrset = oneRRsetWithoutLock(types, Type.CNAME);
+        if (rrset != null) {
+          return SetResponse.ofType(SetResponseType.CNAME, expandSet(rrset, name));
+        }
+
+        return SetResponse.ofType(SetResponseType.NXRRSET);
       }
     }
 
