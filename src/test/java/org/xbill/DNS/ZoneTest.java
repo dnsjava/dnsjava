@@ -970,6 +970,80 @@ class ZoneTest {
   }
 
   @Test
+  void wildcardNsecIsNotSynthesized() throws Exception {
+    Name wildcard = name("*");
+    NSECRecord nsec =
+        new NSECRecord(wildcard, DClass.IN, 3600, name("next.example"), new int[] {Type.NSEC});
+    Zone zone = new Zone(ZONE_NAME, SOA1, NS1, nsec);
+    Name query = name("host");
+
+    assertThat(zone.findRecords(query, Type.NSEC).isNXRRSET()).isTrue();
+    SetResponse any = zone.findRecords(query, Type.ANY);
+    assertThat(any.isSuccessful()).isFalse();
+
+    assertThat(zone.findRecords(wildcard, Type.NSEC).isSuccessful()).isTrue();
+  }
+
+  @Test
+  void cnameLoadingAndDynamicAddsRejectOtherData() throws Exception {
+    CNAMERecord cname = new CNAMERecord(name("alias"), DClass.IN, 60, name("target"));
+    assertThatExceptionOfType(ZoneConsistencyException.class)
+        .isThrownBy(() -> new Zone(ZONE_NAME, SOA1, NS1, cname, A_UNIQUE.withName(name("alias"))));
+
+    Zone zone = new Zone(ZONE_NAME, SOA1, NS1);
+    zone.addRecord(A_UNIQUE.withName(name("alias")));
+    assertThatThrownBy(() -> zone.addRecord(cname)).isInstanceOf(IllegalArgumentException.class);
+  }
+
+  @Test
+  void dynamicCnameAndARejectCoexistence() throws IOException {
+    Zone zone = new Zone(ZONE_NAME, SOA1, NS1);
+    zone.addRecord(A_UNIQUE.withName(name("alias")));
+    assertThatThrownBy(
+            () -> zone.addRecord(new CNAMERecord(name("alias"), DClass.IN, 60, name("target"))))
+        .isInstanceOf(IllegalArgumentException.class);
+
+    zone.removeRRset(name("alias"), Type.A);
+    CNAMERecord cname = new CNAMERecord(name("alias"), DClass.IN, 60, name("target"));
+    zone.addRecord(cname);
+    assertThatThrownBy(() -> zone.addRecord(A_UNIQUE.withName(name("alias"))))
+        .isInstanceOf(IllegalArgumentException.class);
+
+    SetResponse exactCname = zone.findRecords(name("alias"), Type.A);
+    assertThat(exactCname.isCNAME()).isTrue();
+  }
+
+  @Test
+  void dnameRejectsDescendantsAndWildcardLoad() throws Exception {
+    DNAMERecord dname = new DNAMERecord(name("delegation"), DClass.IN, 3600, name("target"));
+    assertThatExceptionOfType(ZoneConsistencyException.class)
+        .isThrownBy(
+            () ->
+                new Zone(ZONE_NAME, SOA1, NS1, dname, A_UNIQUE.withName(name("host.delegation"))));
+
+    DNAMERecord wildcard = new DNAMERecord(name("*"), DClass.IN, 3600, name("target"));
+    assertThatExceptionOfType(ZoneConsistencyException.class)
+        .isThrownBy(() -> new Zone(ZONE_NAME, SOA1, NS1, wildcard));
+  }
+
+  @Test
+  void dnameMutationAndWildcardLookup() throws Exception {
+    Zone zone = new Zone(ZONE_NAME, SOA1, NS1);
+    zone.addRecord(A_UNIQUE.withName(name("host.delegation")));
+
+    DNAMERecord dname = new DNAMERecord(name("delegation"), DClass.IN, 3600, name("target"));
+    assertThatThrownBy(() -> zone.addRecord(dname)).isInstanceOf(IllegalArgumentException.class);
+
+    zone.removeRRset(name("host.delegation"), Type.A);
+    zone.addRecord(dname);
+    assertThat(zone.findRecords(name("host.delegation"), Type.A).isDNAME()).isTrue();
+    assertThat(zone.findRecords(name("delegation"), Type.DNAME).isSuccessful()).isTrue();
+
+    assertThatThrownBy(() -> zone.addRecord(A_UNIQUE.withName(name("child.host.delegation"))))
+        .isInstanceOf(IllegalArgumentException.class);
+  }
+
+  @Test
   void wildcardOwnerIsEmptyNonTerminal() throws Exception {
     Zone zone = new Zone(ZONE_NAME, SOA1, NS1, A_UNIQUE.withName(name("sub.*")));
     assertThat(zone.findRecords(name("a"), Type.A).isNXRRSET()).isTrue();

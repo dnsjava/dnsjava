@@ -211,29 +211,38 @@ public class Zone implements Serializable, Iterable<RRset> {
     Name name = r.getName();
 
     if (rtype == Type.SOA && !name.equals(origin)) {
-      throw new IOException("SOA owner " + name + " does not match zone origin " + origin);
+      throw new ZoneConsistencyException(
+          "SOA owner " + name + " does not match zone origin " + origin);
     }
 
     if (name.subdomain(origin)) {
-      addRecord(r);
+      try {
+        withWriteLock(
+            () -> {
+              validateRRsetMutationWithoutLock(name, new RRset(r));
+              addRecordWithoutLock(r);
+            });
+      } catch (IllegalArgumentException e) {
+        throw new ZoneConsistencyException(e.getMessage(), e);
+      }
     }
   }
 
   private void validate() throws IOException {
     originNode = exactName(origin);
     if (originNode == null) {
-      throw new IOException(origin + ": no data specified");
+      throw new ZoneConsistencyException(origin + ": no data specified");
     }
 
     RRset rrset = oneRRsetWithoutLock(originNode, Type.SOA);
     if (rrset == null || rrset.size() != 1) {
-      throw new IOException(origin + ": exactly 1 SOA must be specified");
+      throw new ZoneConsistencyException(origin + ": exactly 1 SOA must be specified");
     }
     soaRecord = (SOARecord) rrset.first();
 
     nsRRset = oneRRsetWithoutLock(originNode, Type.NS);
     if (nsRRset == null) {
-      throw new IOException(origin + ": no NS set specified");
+      throw new ZoneConsistencyException(origin + ": no NS set specified");
     }
   }
 
@@ -271,7 +280,6 @@ public class Zone implements Serializable, Iterable<RRset> {
 
     Name name = r.getName();
     int rtype = r.getRRsetType();
-    int actualType = r.getType();
 
     if (rtype == Type.SOA && !name.equals(origin)) {
       throw new IllegalArgumentException(
@@ -285,21 +293,8 @@ public class Zone implements Serializable, Iterable<RRset> {
 
     withWriteLock(
         () -> {
-          RRset rrset = findRRsetWithoutLock(name, rtype);
-          if (rrset == null) {
-            rrset = new RRset(r);
-            addRRsetWithoutLock(name, rrset);
-            addEmptyNonTerminalsWithoutLock(name);
-          } else {
-            // Adding a SOA must replace any existing record. We validated before that the zone name
-            // didn't change
-            if (actualType == Type.SOA) {
-              rrset.deleteRR(soaRecord);
-              soaRecord = (SOARecord) r;
-            }
-
-            rrset.addRR(r);
-          }
+          validateRRsetMutationWithoutLock(name, new RRset(r));
+          addRecordWithoutLock(r);
         });
   }
 
@@ -378,6 +373,7 @@ public class Zone implements Serializable, Iterable<RRset> {
 
     withWriteLock(
         () -> {
+          validateRRsetMutationWithoutLock(name, rrset);
           addRRsetWithoutLock(name, rrset);
           addEmptyNonTerminalsWithoutLock(name);
           if (type == Type.SOA) {
@@ -521,6 +517,147 @@ public class Zone implements Serializable, Iterable<RRset> {
       return null;
     }
     return oneRRsetWithoutLock(types, type);
+  }
+
+  /**
+   * Adds a record to the zone while the write lock is held.
+   *
+   * @param r The record to add.
+   * @throws IllegalArgumentException if the record cannot be added to the existing RRset.
+   */
+  private void addRecordWithoutLock(Record r) {
+    Name name = r.getName();
+    int rtype = r.getRRsetType();
+    RRset rrset = findRRsetWithoutLock(name, rtype);
+
+    if (rrset == null) {
+      rrset = new RRset(r);
+      addRRsetWithoutLock(name, rrset);
+      addEmptyNonTerminalsWithoutLock(name);
+    } else {
+      if (r.getType() == Type.SOA) {
+        rrset.deleteRR(soaRecord);
+        soaRecord = (SOARecord) r;
+      }
+
+      rrset.addRR(r);
+    }
+  }
+
+  /**
+   * Validates CNAME and DNAME coexistence rules for an RRset mutation.
+   *
+   * @param name The owner name of the RRset.
+   * @param rrset The RRset to validate.
+   * @throws IllegalArgumentException if the RRset would violate zone coexistence rules.
+   */
+  private void validateRRsetMutationWithoutLock(Name name, RRset rrset) {
+    validateCnameMutationWithoutLock(name, rrset);
+    validateDnameMutationWithoutLock(name, rrset);
+  }
+
+  /**
+   * Validates CNAME coexistence rules for an RRset mutation.
+   *
+   * <p>RFC 2181 section 10.1 and RFC 2136 section 3.4.2.2 prohibit CNAME coexistence with other
+   * data. DNSSEC records such as NSEC and RRSIG are exceptions (RFC 4035 section 2.5).
+   *
+   * @param name The owner name of the RRset.
+   * @param rrset The RRset to validate.
+   * @throws IllegalArgumentException if the RRset would violate CNAME coexistence rules.
+   * @see <a href="https://datatracker.ietf.org/doc/html/rfc2181#section-10.1">RFC 2181, section
+   *     10.1</a>
+   * @see <a href="https://datatracker.ietf.org/doc/html/rfc2136#section-3.4.2.2">RFC 2136, section
+   *     3.4.2.2</a>
+   * @see <a href="https://datatracker.ietf.org/doc/html/rfc4035#section-2.5">RFC 4035, section
+   *     2.5</a>
+   */
+  private void validateCnameMutationWithoutLock(Name name, RRset rrset) {
+    int type = rrset.getType();
+    Object types = exactName(name);
+
+    if (type == Type.CNAME) {
+      if (types != null) {
+        for (RRset set : allRRsetsWithoutLock(types)) {
+          if (!set.isEmpty()
+              && set.getType() != Type.CNAME
+              && set.getType() != Type.RRSIG
+              && set.getType() != Type.NSEC) {
+            throw new IllegalArgumentException(
+                "CNAME at " + name + " cannot coexist with " + Type.string(set.getType()));
+          }
+        }
+      }
+    } else if (!rrset.isEmpty() && type != Type.RRSIG && type != Type.NSEC) {
+      RRset cname = types == null ? null : oneRRsetWithoutLock(types, Type.CNAME);
+      if (cname != null && !cname.isEmpty()) {
+        throw new IllegalArgumentException(
+            name + ": non-CNAME data cannot coexist with CNAME data");
+      }
+    }
+  }
+
+  /**
+   * Validates DNAME coexistence rules for an RRset mutation.
+   *
+   * <p>RFC 2672 section 3 prohibits data below a DNAME. Wildcard DNAMEs are rejected as a zone
+   * policy rather than synthesized; see RFC 4592 section 4.4.
+   *
+   * @param name The owner name of the RRset.
+   * @param rrset The RRset to validate.
+   * @throws IllegalArgumentException if the RRset would violate DNAME coexistence rules.
+   * @see <a href="https://datatracker.ietf.org/doc/html/rfc2672#section-3">RFC 2672, section 3</a>
+   * @see <a href="https://datatracker.ietf.org/doc/html/rfc4592#section-4.4">RFC 4592, section
+   *     4.4</a>
+   */
+  private void validateDnameMutationWithoutLock(Name name, RRset rrset) {
+    int type = rrset.getType();
+    if (type == Type.DNAME) {
+      if (name.isWild()) {
+        throw new IllegalArgumentException("DNAME data is not allowed at wildcard name " + name);
+      }
+
+      if (hasDescendantDataWithoutLock(name)) {
+        throw new IllegalArgumentException(
+            "DNAME at " + name + " cannot coexist with descendant data");
+      }
+    } else if (!rrset.isEmpty()) {
+      Name ancestor = name;
+
+      while (!ancestor.equals(origin)) {
+        ancestor = new Name(ancestor, 1);
+        Object ancestorTypes = exactName(ancestor);
+
+        if (ancestorTypes != null) {
+          RRset dname = oneRRsetWithoutLock(ancestorTypes, Type.DNAME);
+
+          if (dname != null && !dname.isEmpty()) {
+            throw new IllegalArgumentException(
+                "Data below DNAME at " + ancestor + " is not allowed");
+          }
+        }
+      }
+    }
+  }
+
+  /**
+   * Returns whether the name has any descendant data.
+   *
+   * @param name The name whose descendants are checked.
+   * @return {@code true} if at least one descendant name contains data.
+   */
+  private boolean hasDescendantDataWithoutLock(Name name) {
+    for (Map.Entry<Name, Object> entry : data.entrySet()) {
+      if (!entry.getKey().equals(name) && entry.getKey().subdomain(name)) {
+        for (RRset set : allRRsetsWithoutLock(entry.getValue())) {
+          if (!set.isEmpty()) {
+            return true;
+          }
+        }
+      }
+    }
+
+    return false;
   }
 
   private void addRRsetWithoutLock(Name name, RRset rrset) {
@@ -751,17 +888,33 @@ public class Zone implements Serializable, Iterable<RRset> {
 
         SetResponse sr = SetResponse.ofType(SetResponseType.SUCCESSFUL);
         for (RRset set : sets) {
-          sr.addRRset(expandSet(set, name));
+          if (canSynthesizeSet(set)) {
+            sr.addRRset(expandSet(set, name));
+          }
         }
+
+        if (sr.answers() == null) {
+          return SetResponse.ofType(SetResponseType.NXRRSET);
+        }
+
         return sr;
       } else {
+        // Apply the same exclusions as canSynthesizeSet before selecting a wildcard RRset.
+        if (type == Type.NSEC || type == Type.DNAME) {
+          return SetResponse.ofType(SetResponseType.NXRRSET);
+        }
+
         RRset rrset = oneRRsetWithoutLock(types, type);
         if (rrset != null) {
           if (rrset.isEmpty()) {
             return SetResponse.ofType(SetResponseType.NXRRSET);
           }
 
-          return SetResponse.ofType(SetResponseType.SUCCESSFUL, expandSet(rrset, name));
+          if (canSynthesizeSet(rrset)) {
+            return SetResponse.ofType(SetResponseType.SUCCESSFUL, expandSet(rrset, name));
+          }
+
+          return SetResponse.ofType(SetResponseType.NXRRSET);
         }
 
         rrset = oneRRsetWithoutLock(types, Type.CNAME);
@@ -781,10 +934,48 @@ public class Zone implements Serializable, Iterable<RRset> {
     for (Record r : set.rrs(false)) {
       expandedSet.addRR(r.withName(tname));
     }
+
+    // Do not synthesize signatures for types excluded by canSynthesizeSet.
     for (RRSIGRecord r : set.sigs()) {
-      expandedSet.addRR(r.withName(tname));
+      if (r.getTypeCovered() != Type.NSEC && r.getTypeCovered() != Type.DNAME) {
+        expandedSet.addRR(r.withName(tname));
+      }
     }
+
     return expandedSet;
+  }
+
+  /**
+   * Returns whether an RRset may be synthesized from a wildcard.
+   *
+   * <p>RFC 4592 section 4.7 and erratum 5119 exclude NSEC from synthesis. DNAME is excluded by zone
+   * policy (RFC 4592 section 4.4); signatures covering excluded types are also omitted.
+   *
+   * @param set The RRset to check.
+   * @return {@code true} if the RRset is eligible for wildcard synthesis.
+   * @see <a href="https://datatracker.ietf.org/doc/html/rfc4592#section-4.7">RFC 4592, section
+   *     4.7</a>
+   * @see <a href="https://www.rfc-editor.org/errata/eid5119">RFC 4592, erratum 5119</a>
+   * @see <a href="https://datatracker.ietf.org/doc/html/rfc4592#section-4.4">RFC 4592, section
+   *     4.4</a>
+   */
+  private boolean canSynthesizeSet(RRset set) {
+    int type = set.getType();
+    if (type == Type.NSEC || type == Type.DNAME) {
+      return false;
+    }
+
+    if (type == Type.RRSIG) {
+      for (RRSIGRecord sig : set.sigs()) {
+        if (sig.getTypeCovered() != Type.NSEC && sig.getTypeCovered() != Type.DNAME) {
+          return true;
+        }
+      }
+
+      return false;
+    }
+
+    return true;
   }
 
   private void nodeToString(StringBuilder sb, Object node) {
