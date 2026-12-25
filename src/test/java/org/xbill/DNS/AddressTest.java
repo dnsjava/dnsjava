@@ -125,6 +125,8 @@ class AddressTest {
     exp = new byte[] {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0};
     ret = Address.toByteArray("0:0:0:0:0:0:0:0", Address.IPv6);
     assertThat(ret).containsExactly(exp);
+    ret = Address.toByteArray("::", Address.IPv6);
+    assertThat(ret).containsExactly(exp);
 
     exp =
         new byte[] {
@@ -239,9 +241,41 @@ class AddressTest {
     assertThat(ret).containsExactly(exp);
   }
 
+  @Test
+  void toByteArray_IPv6_mapped_IPv4() {
+    byte[] expected = {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, -1, -1, (byte) 192, 0, 2, 1};
+    assertThat(Address.toByteArray("::ffff:192.0.2.1", Address.IPv6)).containsExactly(expected);
+  }
+
+  @Test
+  void toByteArray_IPv6_leading_compression_with_IPv4() {
+    byte[] expected = {0, 0, 0, 1, 0, 2, 0, 3, 0, 4, 0, 5, (byte) 192, 0, 2, 1};
+    assertThat(Address.toByteArray("::1:2:3:4:5:192.0.2.1", Address.IPv6))
+        .containsExactly(expected);
+  }
+
   @ParameterizedTest
   @ValueSource(
       strings = {
+        "",
+        ":",
+        ":1:2:3:4:5:6:7:8",
+        "::1:2:3:4:5:6:7:8",
+        "1:2:3:4:5:6:7:8::",
+        "1:2:3:4:5:6:7:00008",
+        "1:2:3:4:5:6:7:8:",
+        "1::2::3",
+        ":::1",
+        "1:2:3:4:5:6:7::8",
+        "1:2:3:4:5:6::192.0.2.1",
+        "1:2:3:4:5:6:7:192.0.2.1",
+        "::ffff:192.0.02.1",
+        "::ffff:256.0.2.1",
+        "[::1]",
+        "fe80::1%1",
+        // Non-ASCII digits and letters accepted by Character.digit
+        "2001:db8::\u0661",
+        "2001:db8::1\uFF21",
         // not enough groups
         "2001:0db8:85a3:08d3:1319:8a2e:0370",
         // too many groups

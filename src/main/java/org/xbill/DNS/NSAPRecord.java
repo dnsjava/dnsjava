@@ -34,7 +34,7 @@ public class NSAPRecord extends Record {
       if (c == '.') {
         continue;
       }
-      int value = Character.digit(c, 16);
+      int value = Utils.hexDigit(c);
       if (value == -1) {
         return null;
       }

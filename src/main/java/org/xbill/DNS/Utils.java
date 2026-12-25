@@ -3,6 +3,7 @@ package org.xbill.DNS;
 
 import java.security.NoSuchAlgorithmException;
 import java.security.SecureRandom;
+import java.util.Arrays;
 import lombok.experimental.UtilityClass;
 import lombok.extern.slf4j.Slf4j;
 
@@ -10,6 +11,19 @@ import lombok.extern.slf4j.Slf4j;
 @UtilityClass
 class Utils {
   static final String SECURE_RANDOM_ALGORITHM_PROPERTY = "dnsjava.secure_random_algorithm";
+
+  private static final byte[] HEX_DIGITS = new byte[128];
+
+  static {
+    Arrays.fill(HEX_DIGITS, (byte) -1);
+    for (byte i = 0; i < 10; i++) {
+      HEX_DIGITS[i + '0'] = i;
+    }
+    for (byte i = 10; i < 16; i++) {
+      HEX_DIGITS[i - 10 + 'a'] = i;
+      HEX_DIGITS[i - 10 + 'A'] = i;
+    }
+  }
 
   /**
    * Creates a {@link SecureRandom} using the algorithm named by the {@code
@@ -49,5 +63,10 @@ class Utils {
 
   static boolean isUInt32(long value) {
     return value >= 0 && value <= 0xffffffffL;
+  }
+
+  /** Returns the value of an ASCII hexadecimal digit, or -1 for any other character. */
+  static int hexDigit(char c) {
+    return c < HEX_DIGITS.length ? HEX_DIGITS[c] : -1;
   }
 }
