@@ -6,9 +6,12 @@ package org.xbill.DNS;
 /**
  * Mailbox Rename Record - specifies a rename of a mailbox.
  *
+ * <p>Status: Exotic (specialized or rarely deployed).
+ *
  * @author Brian Wellington
  * @see <a href="https://datatracker.ietf.org/doc/html/rfc883">RFC 883: Domain Names -
  *     Implementation and Specification</a>
+ * @since 1.6.0
  */
 public class MRRecord extends SingleNameBase {
   MRRecord() {}

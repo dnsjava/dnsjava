@@ -9,9 +9,12 @@ import org.xbill.DNS.utils.base16;
 /**
  * Transport Layer Security Authentication
  *
+ * <p>Status: Common (widely deployed).
+ *
  * @author Brian Wellington
  * @see <a href="https://datatracker.ietf.org/doc/html/rfc6698">RFC 6698: The DNS-Based
  *     Authentication of Named Entities (DANE) Transport Layer Security (TLS) Protocol: TLSA</a>
+ * @since 2.1.4
  */
 public class TLSARecord extends Record {
   public static class CertificateUsage {

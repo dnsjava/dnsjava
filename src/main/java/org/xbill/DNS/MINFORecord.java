@@ -9,9 +9,12 @@ import java.io.IOException;
  * Mailbox information Record - lists the address responsible for a mailing list/mailbox and the
  * address to receive error messages relating to the mailing list/mailbox.
  *
+ * <p>Status: Exotic (specialized or rarely deployed).
+ *
  * @author Brian Wellington
  * @see <a href="https://datatracker.ietf.org/doc/html/rfc883">RFC 883: Domain Names -
  *     Implementation and Specification</a>
+ * @since 1.6.0
  */
 public class MINFORecord extends Record {
   private Name responsibleAddress;

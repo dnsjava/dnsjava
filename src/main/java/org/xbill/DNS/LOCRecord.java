@@ -10,9 +10,12 @@ import java.text.NumberFormat;
 /**
  * Location - describes the physical location of hosts, networks, subnets.
  *
+ * <p>Status: Exotic (specialized or rarely deployed).
+ *
  * @author Brian Wellington
  * @see <a href="https://datatracker.ietf.org/doc/html/rfc1876">RFC 1876: A Means for Expressing
  *     Location Information in the Domain Name System</a>
+ * @since 1.0.0
  */
 public class LOCRecord extends Record {
   private static final NumberFormat w2;

@@ -11,6 +11,8 @@ import java.util.StringTokenizer;
  * Key - contains a cryptographic public key. The data can be converted to objects implementing
  * java.security.interfaces.PublicKey
  *
+ * <p>Status: Obsolete (obsolete, deprecated, superseded, or retained only for compatibility).
+ *
  * @see DNSSEC
  * @see DNSKEYRecord
  * @author Brian Wellington
@@ -18,6 +20,7 @@ import java.util.StringTokenizer;
  *     Security Extensions</a>
  * @see <a href="https://datatracker.ietf.org/doc/html/rfc3755">RFC 3755: Legacy Resolver
  *     Compatibility for Delegation Signer (DS)</a>
+ * @since 0.3.0
  */
 public class KEYRecord extends KEYBase {
   /** KEY protocol identifiers. */

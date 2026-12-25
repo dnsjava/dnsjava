@@ -10,12 +10,15 @@ import org.xbill.DNS.utils.base16;
  * DLV - contains a Delegation Lookaside Validation record, which acts as the equivalent of a DS
  * record in a lookaside zone.
  *
+ * <p>Status: Obsolete (obsolete, deprecated, superseded, or retained only for compatibility).
+ *
  * @see DNSSEC
  * @see DSRecord
  * @author David Blacka
  * @author Brian Wellington
  * @see <a href="https://datatracker.ietf.org/doc/html/rfc4431">RFC 4431: The DNSSEC Lookaside
  *     Validation (DLV) DNS Resource Record</a>
+ * @since 1.2.4
  */
 public class DLVRecord extends Record {
 

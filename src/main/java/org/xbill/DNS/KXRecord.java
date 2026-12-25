@@ -6,9 +6,12 @@ package org.xbill.DNS;
 /**
  * Key Exchange - delegation of authority
  *
+ * <p>Status: Exotic (specialized or rarely deployed).
+ *
  * @author Brian Wellington
  * @see <a href="https://datatracker.ietf.org/doc/html/rfc2230">RFC 2230: Key Exchange Delegation
  *     Record for the DNS</a>
+ * @since 1.0.0
  */
 public class KXRecord extends U16NameBase {
   KXRecord() {}

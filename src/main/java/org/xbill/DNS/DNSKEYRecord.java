@@ -10,10 +10,13 @@ import java.security.PublicKey;
  * Key - contains a cryptographic public key for use by DNS. The data can be converted to objects
  * implementing java.security.interfaces.PublicKey
  *
+ * <p>Status: Common (widely deployed).
+ *
  * @see DNSSEC
  * @author Brian Wellington
  * @see <a href="https://datatracker.ietf.org/doc/html/rfc4034">RFC 4034: Resource Records for the
  *     DNS Security Extensions</a>
+ * @since 1.5.2
  */
 public class DNSKEYRecord extends KEYBase {
 

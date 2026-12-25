@@ -6,8 +6,11 @@ package org.xbill.DNS;
 /**
  * AFS Data Base Record - maps a domain name to the name of an AFS cell database server.
  *
+ * <p>Status: Exotic (specialized or rarely deployed).
+ *
  * @author Brian Wellington
  * @see <a href="https://datatracker.ietf.org/doc/html/rfc1183">RFC 1183: New DNS RR Definitions</a>
+ * @since 1.6.0
  */
 public class AFSDBRecord extends U16NameBase {
   AFSDBRecord() {}

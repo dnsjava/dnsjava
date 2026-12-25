@@ -10,11 +10,14 @@ import org.xbill.DNS.utils.base16;
  * DS - contains a Delegation Signer record, which acts as a placeholder for KEY records in the
  * parent zone.
  *
+ * <p>Status: Common (widely deployed).
+ *
  * @see DNSSEC
  * @author David Blacka
  * @author Brian Wellington
  * @see <a href="https://datatracker.ietf.org/doc/html/rfc4034">RFC 4034: Resource Records for the
  *     DNS Security Extensions</a>
+ * @since 1.2.4
  */
 public class DSRecord extends Record {
 

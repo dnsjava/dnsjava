@@ -17,10 +17,13 @@ import org.xbill.DNS.utils.base32;
  *
  * <p>This replaces the NSEC and NXT records, when used.
  *
+ * <p>Status: Common (widely deployed).
+ *
  * @author Brian Wellington
  * @author David Blacka
  * @see <a href="https://datatracker.ietf.org/doc/html/rfc5155">RFC 5155: DNS Security (DNSSEC)
  *     Hashed Authenticated Denial of Existence</a>
+ * @since 2.0.7
  */
 public class NSEC3Record extends Record {
 

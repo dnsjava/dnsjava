@@ -7,10 +7,13 @@ import org.xbill.DNS.utils.base64;
 /**
  * OPENPGPKEY Record - Stores an OpenPGP certificate associated with a name.
  *
+ * <p>Status: Common (widely deployed).
+ *
  * @author Brian Wellington
  * @author Valentin Hauner
  * @see <a href="https://datatracker.ietf.org/doc/html/rfc7929">RFC 7929: DNS-Based Authentication
  *     of Named Entities (DANE) Bindings for OpenPGP</a>
+ * @since 2.1.8
  */
 public class OPENPGPKEYRecord extends Record {
   private byte[] cert;

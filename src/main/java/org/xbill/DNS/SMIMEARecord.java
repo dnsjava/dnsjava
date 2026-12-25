@@ -6,9 +6,12 @@ package org.xbill.DNS;
 /**
  * S/MIME cert association
  *
+ * <p>Status: Exotic (specialized or rarely deployed).
+ *
  * @see <a href="https://datatracker.ietf.org/doc/html/rfc8162">RFC 8162: Using Secure DNS to
  *     Associate Certificates with Domain Names for S/MIME</a>
  * @author Brian Wellington
+ * @since 2.1.4
  */
 public class SMIMEARecord extends TLSARecord {
   SMIMEARecord() {}

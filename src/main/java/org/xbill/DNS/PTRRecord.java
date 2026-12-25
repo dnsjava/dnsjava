@@ -6,9 +6,12 @@ package org.xbill.DNS;
 /**
  * Pointer Record - maps a domain name representing an Internet Address to a hostname.
  *
+ * <p>Status: Common (widely deployed).
+ *
  * @author Brian Wellington
  * @see <a href="https://datatracker.ietf.org/doc/html/rfc1035">RFC 1035: Domain Names -
  *     Implementation and Specification</a>
+ * @since 0.3.0
  */
 public class PTRRecord extends SingleCompressedNameBase {
   PTRRecord() {}

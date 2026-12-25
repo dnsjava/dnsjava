@@ -81,9 +81,51 @@ class TypeTest {
   }
 
   @Test
+  void registeredIanaTypes() {
+    String[] names = {
+      "DELEGPARAM",
+      "DSYNC",
+      "HHIT",
+      "BRID",
+      "UNECE",
+      "ISO",
+      "NXNAME",
+      "RESINFO",
+      "WALLET",
+      "CLA",
+      "IPN",
+      "AIDISCA",
+      "AIINDEX",
+      "DELEG"
+    };
+    int[] values = {
+      Type.DELEGPARAM,
+      Type.DSYNC,
+      Type.HHIT,
+      Type.BRID,
+      Type.UNECE,
+      Type.ISO,
+      Type.NXNAME,
+      Type.RESINFO,
+      Type.WALLET,
+      Type.CLA,
+      Type.IPN,
+      Type.AIDISCA,
+      Type.AIINDEX,
+      Type.DELEG
+    };
+
+    for (int i = 0; i < names.length; i++) {
+      assertThat(Type.string(values[i])).isEqualTo(names[i]);
+      assertThat(Type.value(names[i])).isEqualTo(values[i]);
+    }
+  }
+
+  @Test
   void isRR() {
     assertThat(Type.isRR(Type.CNAME)).isTrue();
     assertThat(Type.isRR(Type.IXFR)).isFalse();
+    assertThat(Type.isRR(Type.NXNAME)).isFalse();
   }
 
   private static final int MYTXT = 65534;

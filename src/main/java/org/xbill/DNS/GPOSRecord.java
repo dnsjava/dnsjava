@@ -13,9 +13,12 @@ import java.io.IOException;
  * href="https://errata.rfc-editor.org/eid541/">Errata-ID 541</a>. So Longitude comes first, and is
  * validated against -90 / +90, and the Latitude comes second, validated as -180 / +180 degrees.
  *
+ * <p>Status: Exotic (specialized or rarely deployed).
+ *
  * @author Brian Wellington
  * @see <a href="https://datatracker.ietf.org/doc/html/rfc1712">RFC 1712: DNS Encoding of
  *     Geographical Location</a>
+ * @since 1.6.0
  */
 public class GPOSRecord extends Record {
   private byte[] latitude;

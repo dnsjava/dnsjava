@@ -10,9 +10,12 @@ import org.xbill.DNS.utils.base16;
 /**
  * SSH Fingerprint - stores the fingerprint of an SSH host key.
  *
+ * <p>Status: Exotic (specialized or rarely deployed).
+ *
  * @author Brian Wellington
  * @see <a href="https://datatracker.ietf.org/doc/html/rfc4255">RFC 4255: Using DNS to Securely
  *     Publish Secure Shell (SSH) Key Fingerprints</a>
+ * @since 1.6.3
  */
 public class SSHFPRecord extends Record {
   public static class Algorithm {

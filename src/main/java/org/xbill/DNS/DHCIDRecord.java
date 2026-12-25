@@ -9,9 +9,12 @@ import org.xbill.DNS.utils.base64;
 /**
  * DHCID - Dynamic Host Configuration Protocol (DHCP) ID (RFC 4701)
  *
+ * <p>Status: Exotic (specialized or rarely deployed).
+ *
  * @author Brian Wellington
  * @see <a href="https://datatracker.ietf.org/doc/html/rfc4701">RFC 4701: A DNS Resource Record (RR)
  *     for Encoding Dynamic Host Configuration Protocol (DHCP) Information (DHCID RR)</a>
+ * @since 2.0.7
  */
 public class DHCIDRecord extends Record {
   private byte[] data;

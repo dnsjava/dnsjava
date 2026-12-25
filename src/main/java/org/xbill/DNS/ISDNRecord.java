@@ -9,8 +9,11 @@ import java.nio.charset.StandardCharsets;
 /**
  * ISDN - identifies the ISDN number and subaddress associated with a name.
  *
+ * <p>Status: Exotic (specialized or rarely deployed).
+ *
  * @author Brian Wellington
  * @see <a href="https://datatracker.ietf.org/doc/html/rfc1183">RFC 1183: New DNS RR Definitions</a>
+ * @since 1.6.0
  */
 public class ISDNRecord extends Record {
   private byte[] address;

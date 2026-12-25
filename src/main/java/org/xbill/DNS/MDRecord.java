@@ -6,9 +6,12 @@ package org.xbill.DNS;
 /**
  * Mail Destination Record - specifies a mail agent which delivers mail for a domain (obsolete)
  *
+ * <p>Status: Obsolete (obsolete, deprecated, superseded, or retained only for compatibility).
+ *
  * @author Brian Wellington
  * @see <a href="https://datatracker.ietf.org/doc/html/rfc973">RFC 973: Domain System Changes and
  *     Observations</a>
+ * @since 1.6.0
  */
 public class MDRecord extends SingleNameBase {
   MDRecord() {}

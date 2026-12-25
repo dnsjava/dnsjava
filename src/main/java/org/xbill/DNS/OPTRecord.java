@@ -16,11 +16,14 @@ import java.util.List;
  * <p>EDNS is a method to extend the DNS protocol while providing backwards compatibility and not
  * significantly changing the protocol. This implementation of EDNS is mostly complete at level 0.
  *
+ * <p>Status: Common (widely deployed).
+ *
  * @see Message
  * @see Resolver
  * @see <a href="https://datatracker.ietf.org/doc/html/rfc6891">RFC 6891: Extension Mechanisms for
  *     DNS</a>
  * @author Brian Wellington
+ * @since 0.3.0
  */
 public class OPTRecord extends Record {
   private List<EDNSOption> options;

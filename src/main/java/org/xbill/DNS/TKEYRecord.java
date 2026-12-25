@@ -11,10 +11,13 @@ import org.xbill.DNS.utils.base64;
 /**
  * Transaction Key - used to compute and/or securely transport a shared secret to be used with TSIG.
  *
+ * <p>Status: Common (widely deployed).
+ *
  * @see TSIG
  * @author Brian Wellington
  * @see <a href="https://datatracker.ietf.org/doc/html/rfc2930">RFC 2930: Secret Key Establishment
  *     for DNS (TKEY RR)</a>
+ * @since 1.1.1
  */
 public class TKEYRecord extends Record {
   private Name alg;

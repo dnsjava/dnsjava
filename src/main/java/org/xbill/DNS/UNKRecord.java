@@ -10,6 +10,7 @@ import java.io.IOException;
  * initialized using static Record initializers.
  *
  * @author Brian Wellington
+ * @since 0.3.0
  */
 public class UNKRecord extends Record {
   private byte[] data;

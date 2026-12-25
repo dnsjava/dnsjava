@@ -12,10 +12,13 @@ import java.io.IOException;
  *
  * <p>This replaces the NXT record.
  *
+ * <p>Status: Common (widely deployed).
+ *
  * @author Brian Wellington
  * @author David Blacka
  * @see <a href="https://datatracker.ietf.org/doc/html/rfc4034">RFC 4034: Resource Records for the
  *     DNS Security Extensions</a>
+ * @since 1.5.2
  */
 public class NSECRecord extends Record {
   private Name next;

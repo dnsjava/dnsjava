@@ -6,9 +6,12 @@ package org.xbill.DNS;
 /**
  * Route Through Record - lists a route preference and intermediate host.
  *
+ * <p>Status: Exotic (specialized or rarely deployed).
+ *
  * @author Brian Wellington
  * @see <a href="https://datatracker.ietf.org/doc/html/rfc1035">RFC 1035: Domain Names -
  *     Implementation and Specification</a>
+ * @since 1.6.0
  */
 public class RTRecord extends U16NameBase {
   RTRecord() {}

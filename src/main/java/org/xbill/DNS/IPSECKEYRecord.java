@@ -13,9 +13,12 @@ import org.xbill.DNS.utils.base64;
 /**
  * IPsec Keying Material (RFC 4025)
  *
+ * <p>Status: Exotic (specialized or rarely deployed).
+ *
  * @author Brian Wellington
  * @see <a href="https://datatracker.ietf.org/doc/html/rfc4025">RFC 4025: A Method for Storing IPsec
  *     Keying Material in DNS</a>
+ * @since 2.0.2
  */
 public class IPSECKEYRecord extends Record {
   /**

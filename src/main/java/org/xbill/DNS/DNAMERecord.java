@@ -6,9 +6,12 @@ package org.xbill.DNS;
 /**
  * DNAME Record - maps a nonterminal alias (subtree) to a different domain
  *
+ * <p>Status: Common (widely deployed).
+ *
  * @author Brian Wellington
  * @see <a href="https://datatracker.ietf.org/doc/html/rfc6672">RFC 6672: DNAME Redirection in the
  *     DNS</a>
+ * @since 1.1.0
  */
 public class DNAMERecord extends SingleNameBase {
   DNAMERecord() {}

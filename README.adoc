@@ -10,7 +10,7 @@ image:https://javadoc.io/badge/dnsjava/dnsjava.svg["Javadocs",link="https://java
 dnsjava is an implementation of DNS in Java.
 It
 
-* supports almost all defined record types (including the DNSSEC types), and unknown types.
+* supports almost all defined record types (including the DNSSEC types), and unknown types. See the link:RECORD_TYPES.md[record types table].
 * can be used for queries, zone transfers, and dynamic updates.
 * includes a cache which can be used by clients, and an authoritative only server.
 * supports TSIG authenticated messages, DNSSEC verification, and EDNS0.

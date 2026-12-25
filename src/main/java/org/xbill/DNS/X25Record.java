@@ -10,8 +10,11 @@ import java.nio.charset.StandardCharsets;
  * X25 - identifies the PSDN (Public Switched Data Network) address in the X.121 numbering plan
  * associated with a name.
  *
+ * <p>Status: Exotic (specialized or rarely deployed).
+ *
  * @author Brian Wellington
  * @see <a href="https://datatracker.ietf.org/doc/html/rfc1183">RFC 1183: New DNS RR Definitions</a>
+ * @since 1.6.0
  */
 public class X25Record extends Record {
   private byte[] address;

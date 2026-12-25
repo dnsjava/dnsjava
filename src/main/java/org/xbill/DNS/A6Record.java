@@ -13,9 +13,12 @@ import java.net.UnknownHostException;
 /**
  * A6 Record - maps a domain name to an IPv6 address (historic)
  *
+ * <p>Status: Obsolete (obsolete, deprecated, superseded, or retained only for compatibility).
+ *
  * @author Brian Wellington
  * @see <a href="https://datatracker.ietf.org/doc/html/rfc6563">RFC 6563: Moving A6 to Historic
  *     Status</a>
+ * @since 1.1.0
  */
 public class A6Record extends Record {
   private int prefixBits;

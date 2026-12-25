@@ -4,9 +4,12 @@ package org.xbill.DNS;
 /**
  * Child Delegation Signer record as specified in RFC 8078.
  *
+ * <p>Status: Common (widely deployed).
+ *
  * @see DNSSEC
  * @see <a href="https://datatracker.ietf.org/doc/html/rfc8078">RFC 8078: Managing DS Records from
  *     the Parent via CDS/CDNSKEY</a>
+ * @since 2.1.9
  */
 public class CDSRecord extends DSRecord {
   CDSRecord() {}

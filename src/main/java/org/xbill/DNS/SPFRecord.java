@@ -8,9 +8,12 @@ import java.util.List;
 /**
  * Sender Policy Framework (discontinued in RFC 7208)
  *
+ * <p>Status: Common (widely deployed).
+ *
  * @author Brian Wellington
  * @see <a href="https://datatracker.ietf.org/doc/html/rfc7208">RFC 7208: Sender Policy Framework
  *     (SPF) for Authorizing Use of Domains in Email, Version 1</a>
+ * @since 2.0.3
  */
 public class SPFRecord extends TXTBase {
   SPFRecord() {}

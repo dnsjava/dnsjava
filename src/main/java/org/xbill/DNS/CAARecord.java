@@ -10,9 +10,12 @@ import java.util.function.Function;
 /**
  * Certification Authority Authorization
  *
+ * <p>Status: Common (widely deployed).
+ *
  * @author Brian Wellington
  * @see <a href="https://datatracker.ietf.org/doc/html/rfc8659">RFC 8659: DNS Certification
  *     Authority Authorization (CAA) Resource Record</a>
+ * @since 2.1.8
  */
 public class CAARecord extends Record {
   public static class Flags {

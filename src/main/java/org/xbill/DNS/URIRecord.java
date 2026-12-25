@@ -12,9 +12,12 @@ import java.nio.charset.StandardCharsets;
 /**
  * Uniform Resource Identifier (URI) DNS Resource Record
  *
+ * <p>Status: Exotic (specialized or rarely deployed).
+ *
  * @author Anthony Kirby
  * @see <a href="https://datatracker.ietf.org/doc/html/rfc7553">RFC 7553: The Uniform Resource
  *     Identifier (URI) DNS Resource Record</a>
+ * @since 2.1.7
  */
 public class URIRecord extends Record {
   private int priority;

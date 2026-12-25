@@ -9,9 +9,12 @@ import java.io.IOException;
  * Responsible Person Record - lists the mail address of a responsible person and a domain where TXT
  * records are available.
  *
+ * <p>Status: Exotic (specialized or rarely deployed).
+ *
  * @author Tom Scola (tscola@research.att.com)
  * @author Brian Wellington
  * @see <a href="https://datatracker.ietf.org/doc/html/rfc1183">RFC 1183: New DNS RR Definitions</a>
+ * @since 1.1.0
  */
 public class RPRecord extends Record {
   private Name mailbox;

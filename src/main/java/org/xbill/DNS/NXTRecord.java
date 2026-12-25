@@ -11,9 +11,12 @@ import java.util.BitSet;
  * a set of types for which records exist for this name. The presence of this record in a response
  * signifies a failed query for data in a DNSSEC-signed zone.
  *
+ * <p>Status: Obsolete (obsolete, deprecated, superseded, or retained only for compatibility).
+ *
  * @author Brian Wellington
  * @see <a href="https://datatracker.ietf.org/doc/html/rfc2065">RFC 2065: Domain Name System
  *     Security Extensions</a>
+ * @since 0.3.0
  */
 public class NXTRecord extends Record {
   private Name next;

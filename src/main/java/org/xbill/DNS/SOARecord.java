@@ -8,9 +8,12 @@ import java.io.IOException;
 /**
  * Start of Authority - describes properties of a zone.
  *
+ * <p>Status: Common (widely deployed).
+ *
  * @author Brian Wellington
  * @see <a href="https://datatracker.ietf.org/doc/html/rfc1035">RFC 1035: Domain Names -
  *     Implementation and Specification</a>
+ * @since 0.3.0
  */
 public class SOARecord extends Record {
   private Name host;

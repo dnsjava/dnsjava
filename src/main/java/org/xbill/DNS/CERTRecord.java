@@ -10,10 +10,13 @@ import org.xbill.DNS.utils.base64;
  * Certificate Record - Stores a certificate associated with a name. The certificate might also be
  * associated with a KEYRecord.
  *
+ * <p>Status: Exotic (specialized or rarely deployed).
+ *
  * @see KEYRecord
  * @author Brian Wellington
  * @see <a href="https://datatracker.ietf.org/doc/html/rfc4398">RFC 4398: Storing Certificates in
  *     the Domain Name System (DNS)</a>
+ * @since 0.3.0
  */
 public class CERTRecord extends Record {
 

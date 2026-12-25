@@ -9,9 +9,12 @@ import java.nio.charset.StandardCharsets;
 /**
  * Host Information - describes the CPU and OS of a host
  *
+ * <p>Status: Exotic (specialized or rarely deployed).
+ *
  * @author Brian Wellington
  * @see <a href="https://datatracker.ietf.org/doc/html/rfc1035">RFC 1035: Domain Names -
  *     Implementation and Specification</a>
+ * @since 0.3.0
  */
 public class HINFORecord extends Record {
   private byte[] cpu;

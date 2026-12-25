@@ -17,9 +17,12 @@ import org.xbill.DNS.utils.base64;
 /**
  * Host Identity Protocol (HIP) Record as defined in RFC 8005.
  *
+ * <p>Status: Exotic (specialized or rarely deployed).
+ *
  * @see <a href="https://datatracker.ietf.org/doc/html/rfc8005">RFC 8005: Host Identity Protocol
  *     (HIP) Domain Name System (DNS) Extension</a>
  * @see IPSECKEYRecord.Algorithm for PK algorithm numbers
+ * @since 3.0.0
  */
 public class HIPRecord extends Record {
   private byte[] hit;

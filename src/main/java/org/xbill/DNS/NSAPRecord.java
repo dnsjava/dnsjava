@@ -10,9 +10,12 @@ import org.xbill.DNS.utils.base16;
 /**
  * NSAP Address Record.
  *
+ * <p>Status: Obsolete (obsolete, deprecated, superseded, or retained only for compatibility).
+ *
  * @author Brian Wellington
  * @see <a href="https://datatracker.ietf.org/doc/html/rfc1706">RFC 1706: DNS NSAP Resource
  *     Records</a>
+ * @since 1.6.0
  */
 public class NSAPRecord extends Record {
   private byte[] address;

@@ -10,9 +10,12 @@ import java.io.IOException;
  * be named _&lt;service&gt;._&lt;protocol&gt;.domain - examples would be _sips._tcp.example.org
  * (for the secure SIP protocol) and _http._tcp.example.com (if HTTP used SRV records)
  *
+ * <p>Status: Common (widely deployed).
+ *
  * @author Brian Wellington
  * @see <a href="https://datatracker.ietf.org/doc/html/rfc2782">RFC 2782: A DNS RR for specifying
  *     the location of services (DNS SRV)</a>
+ * @since 0.3.0
  */
 public class SRVRecord extends Record {
   private int priority;

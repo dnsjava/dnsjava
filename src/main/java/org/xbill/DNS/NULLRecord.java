@@ -8,9 +8,12 @@ import java.io.IOException;
 /**
  * The NULL Record. This has no defined purpose, but can be used to hold arbitrary data.
  *
+ * <p>Status: Exotic (specialized or rarely deployed).
+ *
  * @author Brian Wellington
  * @see <a href="https://datatracker.ietf.org/doc/html/rfc1035">RFC 1035: Domain Names -
  *     Implementation and Specification</a>
+ * @since 1.6.0
  */
 public class NULLRecord extends Record {
   private byte[] data;

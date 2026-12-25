@@ -13,9 +13,12 @@ import java.util.List;
 /**
  * Well Known Services - Lists services offered by this host.
  *
+ * <p>Status: Exotic (specialized or rarely deployed).
+ *
  * @author Brian Wellington
  * @see <a href="https://datatracker.ietf.org/doc/html/rfc1035">RFC 1035: Domain Names -
  *     Implementation and Specification</a>
+ * @since 1.6.0
  */
 public class WKSRecord extends Record {
   /**

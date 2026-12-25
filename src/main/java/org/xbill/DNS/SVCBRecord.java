@@ -6,7 +6,9 @@ import java.util.List;
 /**
  * Service Location and Parameter Binding Record
  *
- * @since 3.3
+ * <p>Status: Common (widely deployed).
+ *
+ * @since 3.3.0
  * @see <a href="https://datatracker.ietf.org/doc/html/rfc9460">RFC 9460</a>
  */
 public class SVCBRecord extends SVCBBase {

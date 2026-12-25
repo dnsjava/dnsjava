@@ -10,9 +10,12 @@ import java.nio.charset.StandardCharsets;
  * Name Authority Pointer Record - specifies rewrite rule, that when applied to an existing string
  * will produce a new domain.
  *
+ * <p>Status: Common (widely deployed).
+ *
  * @author Chuck Santos
  * @see <a href="https://datatracker.ietf.org/doc/html/rfc3403">RFC 3403: Dynamic Delegation
  *     Discovery System (DDDS) Part Three: The Domain Name System (DNS) Database</a>
+ * @since 1.1.6
  */
 public class NAPTRRecord extends Record {
   private int order;

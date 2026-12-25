@@ -14,9 +14,12 @@ import org.xbill.DNS.utils.base16;
 /**
  * APL - Address Prefix List.
  *
+ * <p>Status: Exotic (specialized or rarely deployed).
+ *
  * @author Brian Wellington
  * @see <a href="https://datatracker.ietf.org/doc/html/rfc3123">RFC 3123: A DNS RR Type for Lists of
  *     Address Prefixes (APL RR)</a>
+ * @since 1.6.4
  */
 public class APLRecord extends Record {
 

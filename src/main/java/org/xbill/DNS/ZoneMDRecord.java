@@ -11,7 +11,9 @@ import org.xbill.DNS.utils.base16;
 /**
  * ZONEMD Resource record.
  *
- * @since 3.6
+ * <p>Status: Common (widely deployed).
+ *
+ * @since 3.6.0
  * @see <a href="https://datatracker.ietf.org/doc/html/rfc8976">RFC 8976</a>
  */
 public class ZoneMDRecord extends Record {
