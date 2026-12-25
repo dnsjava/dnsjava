@@ -216,6 +216,7 @@ public class base32 {
           ds.writeByte((byte) (t[j] & 0xFF));
         }
       } catch (IOException e) {
+        // Ignore
       }
     }
 

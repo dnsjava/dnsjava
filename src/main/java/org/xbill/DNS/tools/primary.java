@@ -41,7 +41,7 @@ public class primary {
     }
 
     Name origin = Name.fromString(args[arg++], Name.root);
-    String file = args[arg++];
+    String file = args[arg];
 
     long start = System.currentTimeMillis();
     Zone zone = new Zone(origin, file);

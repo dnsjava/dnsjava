@@ -1070,7 +1070,7 @@ public abstract class SVCBBase extends Record {
     targetName = st.getName(origin);
     svcParams.clear();
     while (true) {
-      String keyStr = null;
+      String keyStr;
       String valueStr = null;
       Tokenizer.Token t = st.get();
       if (!t.isString()) {

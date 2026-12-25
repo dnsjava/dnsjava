@@ -320,7 +320,7 @@ public class Tokenizer implements AutoCloseable {
             if (wantComment) {
               ungetChar(c);
               return setCurrentToken(COMMENT, sb);
-            } else if (c == -1 && type != QUOTED_STRING) {
+            } else if (c == -1) {
               checkUnbalancedParens();
               return setCurrentToken(EOF, null);
             } else if (multiline > 0) {

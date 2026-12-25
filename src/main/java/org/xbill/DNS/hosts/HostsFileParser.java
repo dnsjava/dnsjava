@@ -229,6 +229,11 @@ public final class HostsFileParser {
       }
     }
 
+    maybeLogNotFoundWarning(name, addressFailures, nameFailures);
+  }
+
+  private void maybeLogNotFoundWarning(
+      Name name, AtomicInteger addressFailures, AtomicInteger nameFailures) {
     if (!hostsFileWarningLogged && (addressFailures.get() > 0 || nameFailures.get() > 0)) {
       log.warn(
           "Failed to find {} in hosts file {}, address failures={}, name failures={}",
@@ -255,15 +260,7 @@ public final class HostsFileParser {
       }
     }
 
-    if (!hostsFileWarningLogged && (addressFailures.get() > 0 || nameFailures.get() > 0)) {
-      log.warn(
-          "Failed to find {} in hosts file {}, address failures={}, name failures={}",
-          reverseName,
-          path,
-          addressFailures.get(),
-          nameFailures);
-      hostsFileWarningLogged = true;
-    }
+    maybeLogNotFoundWarning(reverseName, addressFailures, nameFailures);
   }
 
   @RequiredArgsConstructor

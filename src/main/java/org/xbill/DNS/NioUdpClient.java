@@ -181,6 +181,7 @@ final class NioUdpClient extends NioClient implements UdpIoClient {
     CompletableFuture<byte[]> f = new CompletableFuture<>();
     DatagramChannel channel = null;
     try {
+      //noinspection resource -- intentionally kept open
       final Selector selector = selector();
       channel = DatagramChannel.open();
       channel.configureBlocking(false);
