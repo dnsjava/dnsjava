@@ -1,3 +1,7 @@
 @defaultMessage isDigit can return true for Unicode characters
 java.lang.Character#isDigit(char)
 java.lang.Character#isDigit(int)
+
+@defaultMessage digit accepts non-ASCII digits
+java.lang.Character#digit(char,int)
+java.lang.Character#digit(int,int)

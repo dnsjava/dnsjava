@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: BSD-3-Clause
 package org.xbill.DNS;
 
+import java.util.Arrays;
 import lombok.experimental.UtilityClass;
 
 @UtilityClass
@@ -8,21 +9,23 @@ import lombok.experimental.UtilityClass;
 class IPAddressUtils {
   static final int IPv4 = 1;
   static final int IPv6 = 2;
+  static final int IPV4_BYTES = 4;
+  static final int IPV6_BYTES = 16;
   static final byte[] IPV4_MAPPED_IPV6_PREFIX = {
     0, 0, 0, 0, 0, 0, 0, 0, 0, 0, (byte) 0xff, (byte) 0xff
   };
 
   static byte[] parseV4(String s) {
-    int numDigits;
-    int currentOctet;
-    byte[] values = new byte[4];
-    int currentValue;
+    return parseV4(s, 0, new byte[IPV4_BYTES], 0);
+  }
+
+  private static byte[] parseV4(String s, int start, byte[] values, int offset) {
+    int numDigits = 0;
+    int currentOctet = 0;
+    int currentValue = 0;
     int length = s.length();
 
-    currentOctet = 0;
-    currentValue = 0;
-    numDigits = 0;
-    for (int i = 0; i < length; i++) {
+    for (int i = start; i < length; i++) {
       char c = s.charAt(i);
       if (c >= '0' && c <= '9') {
         /* Can't have more than 3 digits per octet. */
@@ -49,7 +52,7 @@ class IPAddressUtils {
         if (numDigits == 0) {
           return null;
         }
-        values[currentOctet++] = (byte) currentValue;
+        values[offset + currentOctet++] = (byte) currentValue;
         currentValue = 0;
         numDigits = 0;
       } else {
@@ -64,105 +67,89 @@ class IPAddressUtils {
     if (numDigits == 0) {
       return null;
     }
-    values[currentOctet] = (byte) currentValue;
+    values[offset + currentOctet] = (byte) currentValue;
     return values;
   }
 
   static byte[] parseV6(String s) {
-    int range = -1;
-    byte[] data = new byte[16];
+    byte[] data = new byte[IPV6_BYTES];
+    int dataPos = 0;
+    int gapPos = -1;
+    int i = 0;
+    if (s.startsWith("::")) {
+      gapPos = 0;
+      i = 2;
+    }
 
-    String[] tokens = s.split(":", -1);
-
-    int first = 0;
-    int last = tokens.length - 1;
-
-    if (tokens[0].isEmpty()) {
-      // If the first two tokens are empty, it means the string
-      // started with ::, which is fine.  If only the first is
-      // empty, the string started with :, which is bad.
-      if (last - first > 0 && tokens[1].isEmpty()) {
-        first++;
-      } else {
+    while (i < s.length()) {
+      if (dataPos == IPV6_BYTES) {
         return null;
       }
-    }
-
-    if (tokens[last].isEmpty()) {
-      // If the last two tokens are empty, it means the string
-      // ended with ::, which is fine.  If only the last is
-      // empty, the string ended with :, which is bad.
-      if (last - first > 0 && tokens[last - 1].isEmpty()) {
-        last--;
-      } else {
+      int start = i;
+      i = parseV6Section(s, start, data, dataPos);
+      if (i < 0) {
         return null;
       }
-    }
 
-    if (last - first + 1 > 8) {
-      return null;
-    }
-
-    int i;
-    int j;
-    for (i = first, j = 0; i <= last; i++) {
-      if (tokens[i].isEmpty()) {
-        if (range >= 0) {
+      // A dot means the last section was actually the first octet of an IPv4 address.
+      if (i < s.length() && s.charAt(i) == '.') {
+        if (dataPos + IPV4_BYTES > IPV6_BYTES || parseV4(s, start, data, dataPos) == null) {
           return null;
         }
-        range = j;
-        continue;
-      }
-
-      if (tokens[i].indexOf('.') >= 0) {
-        // An IPv4 address must be the last component
-        if (i < last) {
-          return null;
-        }
-        // There can't have been more than 6 components.
-        if (i > 6) {
-          return null;
-        }
-        byte[] v4addr = Address.toByteArray(tokens[i], Address.IPv4);
-        if (v4addr == null) {
-          return null;
-        }
-        for (int k = 0; k < 4; k++) {
-          data[j++] = v4addr[k];
-        }
+        dataPos += IPV4_BYTES;
         break;
       }
 
-      try {
-        for (int k = 0; k < tokens[i].length(); k++) {
-          char c = tokens[i].charAt(k);
-          if (Character.digit(c, 16) < 0) {
-            return null;
-          }
-        }
-        int x = Integer.parseInt(tokens[i], 16);
-        if (!Utils.isUInt16(x)) {
-          return null;
-        }
-        data[j++] = (byte) (x >>> 8);
-        data[j++] = (byte) (x & 0xFF);
-      } catch (NumberFormatException e) {
+      dataPos += 2;
+      if (i == s.length()) {
+        break;
+      }
+      if (i + 1 == s.length() || s.charAt(i) != ':') {
         return null;
       }
-    }
-
-    if (j < 16 && range < 0) {
-      return null;
-    }
-
-    if (range >= 0) {
-      int empty = 16 - j;
-      System.arraycopy(data, range, data, range + empty, j - range);
-      for (i = range; i < range + empty; i++) {
-        data[i] = 0;
+      i++;
+      if (s.charAt(i) == ':') {
+        if (gapPos >= 0) {
+          return null;
+        }
+        gapPos = dataPos;
+        i++;
       }
     }
 
+    return expandV6(data, dataPos, gapPos);
+  }
+
+  /** Returns the index of the first unconsumed character, or -1 on failure. */
+  private static int parseV6Section(String s, int start, byte[] data, int pos) {
+    int value = 0;
+    int i = start;
+    for (; i < s.length() && i < start + 4; i++) {
+      int digit = Utils.hexDigit(s.charAt(i));
+      if (digit < 0) {
+        break;
+      }
+      value = (value << 4) | digit;
+    }
+    if (i == start) {
+      return -1;
+    }
+    data[pos] = (byte) (value >>> 8);
+    data[pos + 1] = (byte) value;
+    return i;
+  }
+
+  private static byte[] expandV6(byte[] data, int dataPos, int gapPos) {
+    if (gapPos < 0) {
+      return dataPos == IPV6_BYTES ? data : null;
+    }
+    int missing = IPV6_BYTES - dataPos;
+    // The "::" must represent at least one group of zeros.
+    if (missing == 0) {
+      return null;
+    }
+    System.arraycopy(data, gapPos, data, gapPos + missing, dataPos - gapPos);
+    Arrays.fill(data, gapPos, gapPos + missing, (byte) 0);
     return data;
   }
 }

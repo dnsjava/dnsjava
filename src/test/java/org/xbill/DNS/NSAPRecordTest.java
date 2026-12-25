@@ -10,6 +10,13 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 
 class NSAPRecordTest {
+  @ParameterizedTest
+  @ValueSource(strings = {"0x0\u0661", "0x\uFF21F"})
+  void rejectsNonAsciiHexDigits(String address) {
+    assertThatThrownBy(() -> new NSAPRecord(Name.root, DClass.IN, 60, address))
+        .isInstanceOf(IllegalArgumentException.class);
+  }
+
   @SuppressWarnings("deprecation")
   @Test
   void rdataFromString() throws IOException {
