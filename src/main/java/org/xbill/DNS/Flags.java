@@ -12,25 +12,25 @@ public final class Flags {
 
   private static final Mnemonic HEADER_FLAGS = new Mnemonic("DNS Header Flag", Mnemonic.CASE_LOWER);
 
-  /** query/response */
+  /** query/response. */
   public static final byte QR = 0;
 
-  /** authoritative answer */
+  /** authoritative answer. */
   public static final byte AA = 5;
 
-  /** truncated */
+  /** truncated. */
   public static final byte TC = 6;
 
-  /** recursion desired */
+  /** recursion desired. */
   public static final byte RD = 7;
 
-  /** recursion available */
+  /** recursion available. */
   public static final byte RA = 8;
 
-  /** authenticated data */
+  /** authenticated data. */
   public static final byte AD = 10;
 
-  /** (security) checking disabled */
+  /** (security) checking disabled. */
   public static final byte CD = 11;
 
   /** DNSSEC answer OK (extended). */
@@ -60,12 +60,12 @@ public final class Flags {
 
   private Flags() {}
 
-  /** Converts a numeric Flag into a String */
+  /** Converts a numeric Flag into a String. */
   public static String string(int i) {
     return HEADER_FLAGS.getText(i);
   }
 
-  /** Converts a String representation of an Flag into its numeric value */
+  /** Converts a String representation of a Flag into its numeric value. */
   public static int value(String s) {
     return HEADER_FLAGS.getValue(s);
   }

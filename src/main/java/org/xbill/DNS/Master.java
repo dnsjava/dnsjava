@@ -411,7 +411,7 @@ public class Master implements AutoCloseable {
   /**
    * Disable processing of $INCLUDE directives. When disabled, $INCLUDE statements will not be
    * processed. Depending on the contents of the file that would have been included, this may cause
-   * the zone to be invalid. (e.g. if there is no SOA or NS at the apex)
+   * the zone to be invalid (e.g. if there is no SOA or NS at the apex).
    */
   public void disableIncludes() {
     disableIncludes(false);
@@ -420,9 +420,9 @@ public class Master implements AutoCloseable {
   /**
    * Disable processing of $INCLUDE directives. When disabled, $INCLUDE statements will not be
    * processed. Depending on the contents of the file that would have been included, this may cause
-   * the zone to be invalid. (e.g. if there's no SOA or NS at the apex)
+   * the zone to be invalid (e.g. if there's no SOA or NS at the apex).
    *
-   * @param strict If true, an exception will be thrown if $INCLUDE is encountered.
+   * @param strict If {@code true}, an exception will be thrown if $INCLUDE is encountered.
    */
   public void disableIncludes(boolean strict) {
     noExpandIncludes = true;

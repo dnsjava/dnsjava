@@ -4,7 +4,7 @@
 package org.xbill.DNS;
 
 /**
- * S/MIME cert association
+ * S/MIME cert association.
  *
  * <p>Status: Exotic (specialized or rarely deployed).
  *
@@ -17,7 +17,7 @@ public class SMIMEARecord extends TLSARecord {
   SMIMEARecord() {}
 
   /**
-   * Creates an SMIMEA Record from the given data
+   * Creates an SMIMEA Record from the given data.
    *
    * @param certificateUsage The provided association that will be used to match the certificate
    *     presented in the S/MIME handshake.

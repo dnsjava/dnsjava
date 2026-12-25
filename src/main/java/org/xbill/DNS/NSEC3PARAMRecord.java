@@ -32,13 +32,13 @@ public class NSEC3PARAMRecord extends Record {
   /**
    * Creates an NSEC3PARAM record from the given data.
    *
-   * @param name The ownername of the NSEC3PARAM record (generally the zone name).
+   * @param name The owner name of the NSEC3PARAM record (generally the zone name).
    * @param dclass The class.
    * @param ttl The TTL.
    * @param hashAlg The hash algorithm.
    * @param flags The value of the flags field.
    * @param iterations The number of hash iterations.
-   * @param salt The salt to use (may be null).
+   * @param salt The salt to use (may be {@code null}).
    */
   public NSEC3PARAMRecord(
       Name name, int dclass, long ttl, int hashAlg, int flags, int iterations, byte[] salt) {
@@ -104,7 +104,7 @@ public class NSEC3PARAMRecord extends Record {
     }
   }
 
-  /** Converts rdata to a String */
+  /** Converts rdata to a String. */
   @Override
   protected String rrToString() {
     StringBuilder sb = new StringBuilder();
@@ -123,22 +123,22 @@ public class NSEC3PARAMRecord extends Record {
     return sb.toString();
   }
 
-  /** Returns the hash algorithm */
+  /** Returns the hash algorithm. */
   public int getHashAlgorithm() {
     return hashAlg;
   }
 
-  /** Returns the flags */
+  /** Returns the flags. */
   public int getFlags() {
     return flags;
   }
 
-  /** Returns the number of iterations */
+  /** Returns the number of iterations. */
   public int getIterations() {
     return iterations;
   }
 
-  /** Returns the salt */
+  /** Returns the salt. */
   public byte[] getSalt() {
     return salt;
   }
@@ -146,8 +146,8 @@ public class NSEC3PARAMRecord extends Record {
   /**
    * Hashes a name with the parameters of this NSEC3PARAM record.
    *
-   * @param name The name to hash
-   * @return The hashed version of the name
+   * @param name The name to hash.
+   * @return The hashed version of the name.
    * @throws NoSuchAlgorithmException The hash algorithm is unknown.
    */
   public byte[] hashName(Name name) throws NoSuchAlgorithmException {

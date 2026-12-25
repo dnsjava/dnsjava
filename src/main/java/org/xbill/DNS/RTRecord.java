@@ -17,7 +17,7 @@ public class RTRecord extends U16NameBase {
   RTRecord() {}
 
   /**
-   * Creates an RT Record from the given data
+   * Creates an RT Record from the given data.
    *
    * @param preference The preference of the route. Smaller numbers indicate more preferred routes.
    * @param intermediateHost The domain name of the host to use as a router.

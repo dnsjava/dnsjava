@@ -174,9 +174,9 @@ public class Cache {
   private static final int DEFAULT_MAX_ENTRIES = 50000;
 
   /**
-   * Creates an empty Cache
+   * Creates an empty Cache.
    *
-   * @param dclass The DNS class of this cache
+   * @param dclass The DNS class of this cache.
    * @see DClass
    */
   public Cache(int dclass) {
@@ -360,10 +360,10 @@ public class Cache {
   /**
    * Adds a record to the Cache.
    *
-   * @param r The record to be added
-   * @param cred The credibility of the record
-   * @param o unused
-   * @deprecated use {@link #addRecord(Record, int)}
+   * @param r The record to be added.
+   * @param cred The credibility of the record.
+   * @param o unused.
+   * @deprecated use {@link #addRecord(Record, int)}.
    */
   @Deprecated
   public synchronized void addRecord(Record r, int cred, Object o) {
@@ -373,8 +373,8 @@ public class Cache {
   /**
    * Adds a record to the Cache.
    *
-   * @param r The record to be added
-   * @param cred The credibility of the record
+   * @param r The record to be added.
+   * @param cred The credibility of the record.
    * @see Record
    */
   public synchronized void addRecord(Record r, int cred) {
@@ -407,8 +407,8 @@ public class Cache {
   /**
    * Adds an RRset to the Cache.
    *
-   * @param rrset The RRset to be added
-   * @param cred The credibility of these records
+   * @param rrset The RRset to be added.
+   * @param cred The credibility of these records.
    * @see RRset
    */
   public synchronized <T extends Record> void addRRset(RRset rrset, int cred) {
@@ -445,11 +445,11 @@ public class Cache {
   /**
    * Adds a negative entry to the Cache.
    *
-   * @param name The name of the negative entry
-   * @param type The type of the negative entry
-   * @param soa The SOA record to add to the negative cache entry, or null. The negative cache ttl
-   *     is derived from the SOA.
-   * @param cred The credibility of the negative entry
+   * @param name The name of the negative entry.
+   * @param type The type of the negative entry.
+   * @param soa The SOA record to add to the negative cache entry, or {@code null}. The negative
+   *     cache ttl is derived from the SOA.
+   * @param cred The credibility of the negative entry.
    */
   public synchronized void addNegative(Name name, int type, SOARecord soa, int cred) {
     addNegative(name, type, soa, cred, false);
@@ -571,10 +571,10 @@ public class Cache {
   /**
    * Looks up Records in the Cache. This follows CNAMEs and handles negatively cached data.
    *
-   * @param name The name to look up
-   * @param type The type to look up
-   * @param minCred The minimum acceptable credibility
-   * @return A SetResponse object
+   * @param name The name to look up.
+   * @param type The type to look up.
+   * @param minCred The minimum acceptable credibility.
+   * @return A SetResponse object.
    * @see SetResponse
    * @see Credibility
    */
@@ -595,8 +595,8 @@ public class Cache {
    * Looks up credible Records in the Cache (a wrapper around lookupRecords). Unlike lookupRecords,
    * this given no indication of why failure occurred.
    *
-   * @param name The name to look up
-   * @param type The type to look up
+   * @param name The name to look up.
+   * @param type The type to look up.
    * @return A list of matching RRsets, or {@code null}.
    * @see Credibility
    */
@@ -608,8 +608,8 @@ public class Cache {
    * Looks up Records in the Cache (a wrapper around lookupRecords). Unlike lookupRecords, this
    * given no indication of why failure occurred.
    *
-   * @param name The name to look up
-   * @param type The type to look up
+   * @param name The name to look up.
+   * @param type The type to look up.
    * @return A list of matching RRsets, or {@code null}.
    * @see Credibility
    */
@@ -655,9 +655,9 @@ public class Cache {
    * Adds all data from a Message into the Cache. Each record is added with the appropriate
    * credibility, and negative answers are cached as such.
    *
-   * @param in The Message to be added
-   * @return A SetResponse that reflects what would be returned from a cache lookup, or null if
-   *     nothing useful could be cached from the message.
+   * @param in The Message to be added.
+   * @return A SetResponse that reflects what would be returned from a cache lookup, or {@code null}
+   *     if nothing useful could be cached from the message.
    * @see Message
    */
   public SetResponse addMessage(Message in) {
@@ -808,10 +808,10 @@ public class Cache {
   }
 
   /**
-   * Flushes an RRset from the cache
+   * Flushes an RRset from the cache.
    *
-   * @param name The name of the records to be flushed
-   * @param type The type of the records to be flushed
+   * @param name The name of the records to be flushed.
+   * @param type The type of the records to be flushed.
    * @see RRset
    */
   public void flushSet(Name name, int type) {
@@ -819,9 +819,9 @@ public class Cache {
   }
 
   /**
-   * Flushes all RRsets with a given name from the cache
+   * Flushes all RRsets with a given name from the cache.
    *
-   * @param name The name of the records to be flushed
+   * @param name The name of the records to be flushed.
    * @see RRset
    */
   public void flushName(Name name) {

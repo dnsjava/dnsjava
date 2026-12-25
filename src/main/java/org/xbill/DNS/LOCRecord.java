@@ -259,7 +259,7 @@ public class LOCRecord extends Record {
     sb.append(direction);
   }
 
-  /** Convert to a String */
+  /** Convert to a String. */
   @Override
   protected String rrToString() {
     StringBuilder sb = new StringBuilder();
@@ -291,17 +291,17 @@ public class LOCRecord extends Record {
     return sb.toString();
   }
 
-  /** Returns the latitude */
+  /** Returns the latitude. */
   public double getLatitude() {
     return (double) (latitude - (1L << 31)) / (3600 * 1000);
   }
 
-  /** Returns the longitude */
+  /** Returns the longitude. */
   public double getLongitude() {
     return (double) (longitude - (1L << 31)) / (3600 * 1000);
   }
 
-  /** Returns the altitude */
+  /** Returns the altitude. */
   public double getAltitude() {
     return (double) (altitude - 10000000) / 100;
   }

@@ -102,7 +102,7 @@ public final class HostsFileParser {
    * Creates an instance with a custom hosts database path.
    *
    * @param path The path to the hosts database.
-   * @param clearCacheOnChange set to true to clear the cache when the hosts file changes.
+   * @param clearCacheOnChange set to {@code true} to clear the cache when the hosts file changes.
    */
   public HostsFileParser(Path path, boolean clearCacheOnChange) {
     this.path = Objects.requireNonNull(path, "path is required");
@@ -119,8 +119,8 @@ public final class HostsFileParser {
    * @param type Record type to search for, see {@link org.xbill.DNS.Type}.
    * @return The first address found for the requested hostname.
    * @throws IOException When the parsing fails.
-   * @throws IllegalArgumentException when {@code type} is not {@link org.xbill.DNS.Type#A} or{@link
-   *     org.xbill.DNS.Type#AAAA}.
+   * @throws IllegalArgumentException when {@code type} is not {@link org.xbill.DNS.Type#A} or
+   *     {@link org.xbill.DNS.Type#AAAA}.
    */
   public Optional<InetAddress> getAddressForHost(Name name, int type) throws IOException {
     Objects.requireNonNull(name, "name is required");

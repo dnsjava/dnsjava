@@ -11,25 +11,25 @@ package org.xbill.DNS;
  */
 public final class DClass {
 
-  /** Internet */
+  /** Internet. */
   public static final int IN = 1;
 
-  /** Chaos network (MIT) */
+  /** Chaos network (MIT). */
   public static final int CH = 3;
 
-  /** Chaos network (MIT, alternate name) */
+  /** Chaos network (MIT, alternate name). */
   public static final int CHAOS = 3;
 
-  /** Hesiod name server (MIT) */
+  /** Hesiod name server (MIT). */
   public static final int HS = 4;
 
-  /** Hesiod name server (MIT, alternate name) */
+  /** Hesiod name server (MIT, alternate name). */
   public static final int HESIOD = 4;
 
-  /** Special value used in dynamic update messages */
+  /** Special value used in dynamic update messages. */
   public static final int NONE = 254;
 
-  /** Matches any class */
+  /** Matches any class. */
   public static final int ANY = 255;
 
   private static class DClassMnemonic extends Mnemonic {
@@ -83,9 +83,9 @@ public final class DClass {
   }
 
   /**
-   * Converts a numeric DClass into a String
+   * Converts a numeric DClass into a String.
    *
-   * @return The canonical string representation of the class
+   * @return The canonical string representation of the class.
    * @throws InvalidDClassException The class is out of range.
    */
   public static String string(int i) {
@@ -93,7 +93,7 @@ public final class DClass {
   }
 
   /**
-   * Converts a String representation of a DClass into its numeric value
+   * Converts a String representation of a DClass into its numeric value.
    *
    * @return The class code, or -1 on error.
    */

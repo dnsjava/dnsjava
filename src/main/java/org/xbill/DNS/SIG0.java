@@ -17,7 +17,7 @@ import org.xbill.DNS.DNSSEC.DNSSECException;
 public class SIG0 {
 
   /**
-   * The default validity period for outgoing SIG(0) signed messages. Can be overriden by the
+   * The default validity period for outgoing SIG(0) signed messages. Can be overridden by the
    * sig0validity option.
    */
   private static final Duration VALIDITY = Duration.ofSeconds(300);
@@ -28,10 +28,10 @@ public class SIG0 {
    * Sign a message with SIG(0). The DNS key and private key must refer to the same underlying
    * cryptographic key.
    *
-   * @param message The message to be signed
-   * @param key The DNSKEY record to use as part of signing
-   * @param privkey The PrivateKey to use when signing
-   * @param previous If this message is a response, the SIG(0) from the query
+   * @param message The message to be signed.
+   * @param key The DNSKEY record to use as part of signing.
+   * @param privkey The PrivateKey to use when signing.
+   * @param previous If this message is a response, the SIG(0) from the query.
    */
   public static void signMessage(
       Message message, KEYRecord key, PrivateKey privkey, SIGRecord previous)
@@ -43,10 +43,10 @@ public class SIG0 {
    * Sign a message with SIG(0). The DNS key and private key must refer to the same underlying
    * cryptographic key.
    *
-   * @param message The message to be signed
-   * @param key The DNSKEY record to use as part of signing
-   * @param privkey The PrivateKey to use when signing
-   * @param previous If this message is a response, the SIG(0) from the query
+   * @param message The message to be signed.
+   * @param key The DNSKEY record to use as part of signing.
+   * @param privkey The PrivateKey to use when signing.
+   * @param previous If this message is a response, the SIG(0) from the query.
    * @param timeSigned The time instant when the message has been signed.
    */
   public static void signMessage(
@@ -71,12 +71,12 @@ public class SIG0 {
   /**
    * Verify a message using SIG(0). Uses the current system clock for the date/time.
    *
-   * @param message The message to be signed
+   * @param message The message to be signed.
    * @param b An array containing the message in unparsed form. This is necessary since SIG(0) signs
    *     the message in wire format, and we can't recreate the exact wire format (with the same name
    *     compression).
    * @param key The KEY record to verify the signature with.
-   * @param previous If this message is a response, the SIG(0) from the query
+   * @param previous If this message is a response, the SIG(0) from the query.
    */
   public static void verifyMessage(Message message, byte[] b, KEYRecord key, SIGRecord previous)
       throws DNSSECException {
@@ -86,12 +86,12 @@ public class SIG0 {
   /**
    * Verify a message using SIG(0).
    *
-   * @param message The message to be signed
+   * @param message The message to be signed.
    * @param b An array containing the message in unparsed form. This is necessary since SIG(0) signs
    *     the message in wire format, and we can't recreate the exact wire format (with the same name
    *     compression).
    * @param key The KEY record to verify the signature with.
-   * @param previous If this message is a response, the SIG(0) from the query
+   * @param previous If this message is a response, the SIG(0) from the query.
    * @param now the time instant to verify the message.
    */
   public static void verifyMessage(

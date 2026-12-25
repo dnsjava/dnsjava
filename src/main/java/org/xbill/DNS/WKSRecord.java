@@ -30,130 +30,130 @@ public class WKSRecord extends Record {
 
     private Protocol() {}
 
-    /** Internet Control Message */
+    /** Internet Control Message. */
     public static final int ICMP = 1;
 
-    /** Internet Group Management */
+    /** Internet Group Management. */
     public static final int IGMP = 2;
 
-    /** Gateway-to-Gateway */
+    /** Gateway-to-Gateway. */
     public static final int GGP = 3;
 
-    /** Stream */
+    /** Stream. */
     public static final int ST = 5;
 
-    /** Transmission Control */
+    /** Transmission Control. */
     public static final int TCP = 6;
 
-    /** UCL */
+    /** UCL. */
     public static final int UCL = 7;
 
-    /** Exterior Gateway Protocol */
+    /** Exterior Gateway Protocol. */
     public static final int EGP = 8;
 
-    /** any private interior gateway */
+    /** any private interior gateway. */
     public static final int IGP = 9;
 
-    /** BBN RCC Monitoring */
+    /** BBN RCC Monitoring. */
     public static final int BBN_RCC_MON = 10;
 
-    /** Network Voice Protocol */
+    /** Network Voice Protocol. */
     public static final int NVP_II = 11;
 
-    /** PUP */
+    /** PUP. */
     public static final int PUP = 12;
 
-    /** ARGUS */
+    /** ARGUS. */
     public static final int ARGUS = 13;
 
-    /** EMCON */
+    /** EMCON. */
     public static final int EMCON = 14;
 
-    /** Cross Net Debugger */
+    /** Cross Net Debugger. */
     public static final int XNET = 15;
 
-    /** Chaos */
+    /** Chaos. */
     public static final int CHAOS = 16;
 
-    /** User Datagram */
+    /** User Datagram. */
     public static final int UDP = 17;
 
-    /** Multiplexing */
+    /** Multiplexing. */
     public static final int MUX = 18;
 
-    /** DCN Measurement Subsystems */
+    /** DCN Measurement Subsystems. */
     public static final int DCN_MEAS = 19;
 
-    /** Host Monitoring */
+    /** Host Monitoring. */
     public static final int HMP = 20;
 
-    /** Packet Radio Measurement */
+    /** Packet Radio Measurement. */
     public static final int PRM = 21;
 
-    /** XEROX NS IDP */
+    /** XEROX NS IDP. */
     public static final int XNS_IDP = 22;
 
-    /** Trunk-1 */
+    /** Trunk-1. */
     public static final int TRUNK_1 = 23;
 
-    /** Trunk-2 */
+    /** Trunk-2. */
     public static final int TRUNK_2 = 24;
 
-    /** Leaf-1 */
+    /** Leaf-1. */
     public static final int LEAF_1 = 25;
 
-    /** Leaf-2 */
+    /** Leaf-2. */
     public static final int LEAF_2 = 26;
 
-    /** Reliable Data Protocol */
+    /** Reliable Data Protocol. */
     public static final int RDP = 27;
 
-    /** Internet Reliable Transaction */
+    /** Internet Reliable Transaction. */
     public static final int IRTP = 28;
 
-    /** ISO Transport Protocol Class 4 */
+    /** ISO Transport Protocol Class 4. */
     public static final int ISO_TP4 = 29;
 
-    /** Bulk Data Transfer Protocol */
+    /** Bulk Data Transfer Protocol. */
     public static final int NETBLT = 30;
 
-    /** MFE Network Services Protocol */
+    /** MFE Network Services Protocol. */
     public static final int MFE_NSP = 31;
 
-    /** MERIT Internodal Protocol */
+    /** MERIT Internodal Protocol. */
     public static final int MERIT_INP = 32;
 
-    /** Sequential Exchange Protocol */
+    /** Sequential Exchange Protocol. */
     public static final int SEP = 33;
 
-    /** CFTP */
+    /** CFTP. */
     public static final int CFTP = 62;
 
-    /** SATNET and Backroom EXPAK */
+    /** SATNET and Backroom EXPAK. */
     public static final int SAT_EXPAK = 64;
 
-    /** MIT Subnet Support */
+    /** MIT Subnet Support. */
     public static final int MIT_SUBNET = 65;
 
-    /** MIT Remote Virtual Disk Protocol */
+    /** MIT Remote Virtual Disk Protocol. */
     public static final int RVD = 66;
 
-    /** Internet Pluribus Packet Core */
+    /** Internet Pluribus Packet Core. */
     public static final int IPPC = 67;
 
-    /** SATNET Monitoring */
+    /** SATNET Monitoring. */
     public static final int SAT_MON = 69;
 
-    /** Internet Packet Core Utility */
+    /** Internet Packet Core Utility. */
     public static final int IPCV = 71;
 
-    /** Backroom SATNET Monitoring */
+    /** Backroom SATNET Monitoring. */
     public static final int BR_SAT_MON = 76;
 
-    /** WIDEBAND Monitoring */
+    /** WIDEBAND Monitoring. */
     public static final int WB_MON = 78;
 
-    /** WIDEBAND EXPAK */
+    /** WIDEBAND EXPAK. */
     public static final int WB_EXPAK = 79;
 
     private static final Mnemonic protocols = new Mnemonic("IP protocol", Mnemonic.CASE_LOWER);
@@ -206,7 +206,7 @@ public class WKSRecord extends Record {
       protocols.add(WB_EXPAK, "wb-expak");
     }
 
-    /** Converts an IP protocol value into its textual representation */
+    /** Converts an IP protocol value into its textual representation. */
     public static String string(int type) {
       return protocols.getText(type);
     }
@@ -215,7 +215,7 @@ public class WKSRecord extends Record {
      * Converts a textual representation of an IP protocol into its numeric code. Integers in the
      * range 0..255 are also accepted.
      *
-     * @param s The textual representation of the protocol
+     * @param s The textual representation of the protocol.
      * @return The protocol code, or -1 on error.
      */
     public static int value(String s) {
@@ -230,241 +230,241 @@ public class WKSRecord extends Record {
      */
     private Service() {}
 
-    /** Remote Job Entry */
+    /** Remote Job Entry. */
     public static final int RJE = 5;
 
-    /** Echo */
+    /** Echo. */
     public static final int ECHO = 7;
 
-    /** Discard */
+    /** Discard. */
     public static final int DISCARD = 9;
 
-    /** Active Users */
+    /** Active Users. */
     public static final int USERS = 11;
 
-    /** Daytime */
+    /** Daytime. */
     public static final int DAYTIME = 13;
 
-    /** Quote of the Day */
+    /** Quote of the Day. */
     public static final int QUOTE = 17;
 
-    /** Character Generator */
+    /** Character Generator. */
     public static final int CHARGEN = 19;
 
-    /** File Transfer [Default Data] */
+    /** File Transfer [Default Data]. */
     public static final int FTP_DATA = 20;
 
-    /** File Transfer [Control] */
+    /** File Transfer [Control]. */
     public static final int FTP = 21;
 
-    /** Telnet */
+    /** Telnet. */
     public static final int TELNET = 23;
 
-    /** Simple Mail Transfer */
+    /** Simple Mail Transfer. */
     public static final int SMTP = 25;
 
-    /** NSW User System FE */
+    /** NSW User System FE. */
     public static final int NSW_FE = 27;
 
-    /** MSG ICP */
+    /** MSG ICP. */
     public static final int MSG_ICP = 29;
 
-    /** MSG Authentication */
+    /** MSG Authentication. */
     public static final int MSG_AUTH = 31;
 
-    /** Display Support Protocol */
+    /** Display Support Protocol. */
     public static final int DSP = 33;
 
-    /** Time */
+    /** Time. */
     public static final int TIME = 37;
 
-    /** Resource Location Protocol */
+    /** Resource Location Protocol. */
     public static final int RLP = 39;
 
-    /** Graphics */
+    /** Graphics. */
     public static final int GRAPHICS = 41;
 
-    /** Host Name Server */
+    /** Host Name Server. */
     public static final int NAMESERVER = 42;
 
-    /** Who Is */
+    /** Who Is. */
     public static final int NICNAME = 43;
 
-    /** MPM FLAGS Protocol */
+    /** MPM FLAGS Protocol. */
     public static final int MPM_FLAGS = 44;
 
-    /** Message Processing Module [recv] */
+    /** Message Processing Module [recv]. */
     public static final int MPM = 45;
 
-    /** MPM [default send] */
+    /** MPM [default send]. */
     public static final int MPM_SND = 46;
 
-    /** NI FTP */
+    /** NI FTP. */
     public static final int NI_FTP = 47;
 
-    /** Login Host Protocol */
+    /** Login Host Protocol. */
     public static final int LOGIN = 49;
 
-    /** IMP Logical Address Maintenance */
+    /** IMP Logical Address Maintenance. */
     public static final int LA_MAINT = 51;
 
-    /** Domain Name Server */
+    /** Domain Name Server. */
     public static final int DOMAIN = 53;
 
-    /** ISI Graphics Language */
+    /** ISI Graphics Language. */
     public static final int ISI_GL = 55;
 
-    /** NI MAIL */
+    /** NI MAIL. */
     public static final int NI_MAIL = 61;
 
-    /** VIA Systems - FTP */
+    /** VIA Systems - FTP. */
     public static final int VIA_FTP = 63;
 
-    /** TACACS-Database Service */
+    /** TACACS-Database Service. */
     public static final int TACACS_DS = 65;
 
-    /** Bootstrap Protocol Server */
+    /** Bootstrap Protocol Server. */
     public static final int BOOTPS = 67;
 
-    /** Bootstrap Protocol Client */
+    /** Bootstrap Protocol Client. */
     public static final int BOOTPC = 68;
 
-    /** Trivial File Transfer */
+    /** Trivial File Transfer. */
     public static final int TFTP = 69;
 
-    /** Remote Job Service */
+    /** Remote Job Service. */
     public static final int NETRJS_1 = 71;
 
-    /** Remote Job Service */
+    /** Remote Job Service. */
     public static final int NETRJS_2 = 72;
 
-    /** Remote Job Service */
+    /** Remote Job Service. */
     public static final int NETRJS_3 = 73;
 
-    /** Remote Job Service */
+    /** Remote Job Service. */
     public static final int NETRJS_4 = 74;
 
-    /** Finger */
+    /** Finger. */
     public static final int FINGER = 79;
 
-    /** HOSTS2 Name Server */
+    /** HOSTS2 Name Server. */
     public static final int HOSTS2_NS = 81;
 
-    /** SU/MIT Telnet Gateway */
+    /** SU/MIT Telnet Gateway. */
     public static final int SU_MIT_TG = 89;
 
-    /** MIT Dover Spooler */
+    /** MIT Dover Spooler. */
     public static final int MIT_DOV = 91;
 
-    /** Device Control Protocol */
+    /** Device Control Protocol. */
     public static final int DCP = 93;
 
-    /** SUPDUP */
+    /** SUPDUP. */
     public static final int SUPDUP = 95;
 
-    /** Swift Remote Virtual File Protocol */
+    /** Swift Remote Virtual File Protocol. */
     public static final int SWIFT_RVF = 97;
 
-    /** TAC News */
+    /** TAC News. */
     public static final int TACNEWS = 98;
 
-    /** Metagram Relay */
+    /** Metagram Relay. */
     public static final int METAGRAM = 99;
 
-    /** NIC Host Name Server */
+    /** NIC Host Name Server. */
     public static final int HOSTNAME = 101;
 
-    /** ISO-TSAP */
+    /** ISO-TSAP. */
     public static final int ISO_TSAP = 102;
 
-    /** X400 */
+    /** X400. */
     public static final int X400 = 103;
 
-    /** X400-SND */
+    /** X400-SND. */
     public static final int X400_SND = 104;
 
-    /** Mailbox Name Nameserver */
+    /** Mailbox Name Nameserver. */
     public static final int CSNET_NS = 105;
 
-    /** Remote Telnet Service */
+    /** Remote Telnet Service. */
     public static final int RTELNET = 107;
 
-    /** Post Office Protocol - Version 2 */
+    /** Post Office Protocol - Version 2. */
     public static final int POP_2 = 109;
 
-    /** SUN Remote Procedure Call */
+    /** SUN Remote Procedure Call. */
     public static final int SUNRPC = 111;
 
-    /** Authentication Service */
+    /** Authentication Service. */
     public static final int AUTH = 113;
 
-    /** Simple File Transfer Protocol */
+    /** Simple File Transfer Protocol. */
     public static final int SFTP = 115;
 
-    /** UUCP Path Service */
+    /** UUCP Path Service. */
     public static final int UUCP_PATH = 117;
 
-    /** Network News Transfer Protocol */
+    /** Network News Transfer Protocol. */
     public static final int NNTP = 119;
 
-    /** HYDRA Expedited Remote Procedure */
+    /** HYDRA Expedited Remote Procedure. */
     public static final int ERPC = 121;
 
-    /** Network Time Protocol */
+    /** Network Time Protocol. */
     public static final int NTP = 123;
 
-    /** Locus PC-Interface Net Map Server */
+    /** Locus PC-Interface Net Map Server. */
     public static final int LOCUS_MAP = 125;
 
-    /** Locus PC-Interface Conn Server */
+    /** Locus PC-Interface Conn Server. */
     public static final int LOCUS_CON = 127;
 
-    /** Password Generator Protocol */
+    /** Password Generator Protocol. */
     public static final int PWDGEN = 129;
 
-    /** CISCO FNATIVE */
+    /** CISCO FNATIVE. */
     public static final int CISCO_FNA = 130;
 
-    /** CISCO TNATIVE */
+    /** CISCO TNATIVE. */
     public static final int CISCO_TNA = 131;
 
-    /** CISCO SYSMAINT */
+    /** CISCO SYSMAINT. */
     public static final int CISCO_SYS = 132;
 
-    /** Statistics Service */
+    /** Statistics Service. */
     public static final int STATSRV = 133;
 
-    /** INGRES-NET Service */
+    /** INGRES-NET Service. */
     public static final int INGRES_NET = 134;
 
-    /** Location Service */
+    /** Location Service. */
     public static final int LOC_SRV = 135;
 
-    /** PROFILE Naming System */
+    /** PROFILE Naming System. */
     public static final int PROFILE = 136;
 
-    /** NETBIOS Name Service */
+    /** NETBIOS Name Service. */
     public static final int NETBIOS_NS = 137;
 
-    /** NETBIOS Datagram Service */
+    /** NETBIOS Datagram Service. */
     public static final int NETBIOS_DGM = 138;
 
-    /** NETBIOS Session Service */
+    /** NETBIOS Session Service. */
     public static final int NETBIOS_SSN = 139;
 
-    /** EMFIS Data Service */
+    /** EMFIS Data Service. */
     public static final int EMFIS_DATA = 140;
 
-    /** EMFIS Control Service */
+    /** EMFIS Control Service. */
     public static final int EMFIS_CNTL = 141;
 
-    /** Britton-Lee IDM */
+    /** Britton-Lee IDM. */
     public static final int BL_IDM = 142;
 
-    /** Survey Measurement */
+    /** Survey Measurement. */
     public static final int SUR_MEAS = 243;
 
-    /** LINK */
+    /** LINK. */
     public static final int LINK = 245;
 
     private static final Mnemonic services = new Mnemonic("TCP/UDP service", Mnemonic.CASE_LOWER);
@@ -578,10 +578,10 @@ public class WKSRecord extends Record {
   WKSRecord() {}
 
   /**
-   * Creates a WKS Record from the given data
+   * Creates a WKS Record from the given data.
    *
-   * @param address The IP address
-   * @param protocol The IP protocol number
+   * @param address The IP address.
+   * @param protocol The IP protocol number.
    * @param services An array of supported services, represented by port number.
    */
   public WKSRecord(
@@ -655,7 +655,7 @@ public class WKSRecord extends Record {
     Arrays.sort(services);
   }
 
-  /** Converts rdata to a String */
+  /** Converts rdata to a String. */
   @Override
   protected String rrToString() {
     StringBuilder sb = new StringBuilder();

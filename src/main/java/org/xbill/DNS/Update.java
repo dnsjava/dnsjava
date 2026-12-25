@@ -72,7 +72,7 @@ public class Update extends Message {
 
   /**
    * Parses a record from the string, and inserts a prerequisite that the record exists. Due to the
-   * way value-dependent prequisites work, the condition that must be met is that the set of all
+   * way value-dependent prerequisites work, the condition that must be met is that the set of all
    * records with the same and type in the update message must be identical to the set of all
    * records with that name and type on the server.
    *
@@ -84,8 +84,8 @@ public class Update extends Message {
 
   /**
    * Parses a record from the tokenizer, and inserts a prerequisite that the record exists. Due to
-   * the way value-dependent prequisites work, the condition that must be met is that the set of all
-   * records with the same and type in the update message must be identical to the set of all
+   * the way value-dependent prerequisites work, the condition that must be met is that the set of
+   * all records with the same and type in the update message must be identical to the set of all
    * records with that name and type on the server.
    *
    * @throws IOException The record could not be parsed.
@@ -96,7 +96,7 @@ public class Update extends Message {
 
   /**
    * Inserts a prerequisite that the specified record exists. Due to the way value-dependent
-   * prequisites work, the condition that must be met is that the set of all records with the same
+   * prerequisites work, the condition that must be met is that the set of all records with the same
    * and type in the update message must be identical to the set of all records with that name and
    * type on the server.
    */

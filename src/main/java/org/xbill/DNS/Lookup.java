@@ -257,7 +257,7 @@ public final class Lookup {
    * Sets a custom logger that will be used to log the sent and received packets. This is only
    * applicable to the default I/O implementations.
    *
-   * @param logger The logger
+   * @param logger The logger.
    */
   public static synchronized void setPacketLogger(PacketLogger logger) {
     NioClient.setPacketLogger(logger);
@@ -289,9 +289,9 @@ public final class Lookup {
    * will use the default cache, resolver, and search path, and look for records that are reasonably
    * credible.
    *
-   * @param name The name of the desired records
-   * @param type The type of the desired records
-   * @param dclass The class of the desired records
+   * @param name The name of the desired records.
+   * @param type The type of the desired records.
+   * @param dclass The class of the desired records.
    * @throws IllegalArgumentException The type is a meta type other than ANY.
    * @see Cache
    * @see Resolver
@@ -327,8 +327,8 @@ public final class Lookup {
   /**
    * Create a Lookup object that will find records of the given name and type in the IN class.
    *
-   * @param name The name of the desired records
-   * @param type The type of the desired records
+   * @param name The name of the desired records.
+   * @param type The type of the desired records.
    * @throws IllegalArgumentException The type is a meta type other than ANY.
    * @see #Lookup(Name,int,int)
    */
@@ -339,7 +339,7 @@ public final class Lookup {
   /**
    * Create a Lookup object that will find records of type A at the given name in the IN class.
    *
-   * @param name The name of the desired records
+   * @param name The name of the desired records.
    * @see #Lookup(Name,int,int)
    */
   public Lookup(Name name) {
@@ -349,10 +349,10 @@ public final class Lookup {
   /**
    * Create a Lookup object that will find records of the given name, type, and class.
    *
-   * @param name The name of the desired records
-   * @param type The type of the desired records
-   * @param dclass The class of the desired records
-   * @throws TextParseException The name is not a valid DNS name
+   * @param name The name of the desired records.
+   * @param type The type of the desired records.
+   * @param dclass The class of the desired records.
+   * @throws TextParseException The name is not a valid DNS name.
    * @throws IllegalArgumentException The type is a meta type other than ANY.
    * @see #Lookup(Name,int,int)
    */
@@ -363,9 +363,9 @@ public final class Lookup {
   /**
    * Create a Lookup object that will find records of the given name and type in the IN class.
    *
-   * @param name The name of the desired records
-   * @param type The type of the desired records
-   * @throws TextParseException The name is not a valid DNS name
+   * @param name The name of the desired records.
+   * @param type The type of the desired records.
+   * @throws TextParseException The name is not a valid DNS name.
    * @throws IllegalArgumentException The type is a meta type other than ANY.
    * @see #Lookup(Name,int,int)
    */
@@ -376,8 +376,8 @@ public final class Lookup {
   /**
    * Create a Lookup object that will find records of type A at the given name in the IN class.
    *
-   * @param name The name of the desired records
-   * @throws TextParseException The name is not a valid DNS name
+   * @param name The name of the desired records.
+   * @throws TextParseException The name is not a valid DNS name.
    * @see #Lookup(Name,int,int)
    */
   public Lookup(String name) throws TextParseException {
@@ -447,7 +447,7 @@ public final class Lookup {
 
   /**
    * Sets the cache to use when performing this lookup. This overrides the default value. If the
-   * results of this lookup should not be permanently cached, null can be provided here.
+   * results of this lookup should not be permanently cached, {@code null} can be provided here.
    *
    * @param cache The cache to use.
    * @throws IllegalArgumentException If the DClass of the cache doesn't match this Lookup's DClass.
@@ -509,7 +509,7 @@ public final class Lookup {
    * Controls the behavior if results being returned from the cache should be cycled in a
    * round-robin style (true) or if the raw lookup results should be returned (false).
    *
-   * @param cycleResults The desired behavior of the order of the results
+   * @param cycleResults The desired behavior of the order of the results.
    */
   public void setCycleResults(boolean cycleResults) {
     this.cycleResults = cycleResults;
@@ -689,7 +689,7 @@ public final class Lookup {
   /**
    * Performs the lookup, using the specified Cache, Resolver, and search path.
    *
-   * @return The answers, or null if none are found.
+   * @return The answers, or {@code null} if none are found.
    */
   public Record[] run() {
     if (done) {
@@ -765,7 +765,7 @@ public final class Lookup {
   /**
    * Returns the answers from the lookup.
    *
-   * @return The answers, or null if none are found.
+   * @return The answers, or {@code null} if none are found.
    * @throws IllegalStateException The lookup has not completed.
    */
   public Record[] getAnswers() {

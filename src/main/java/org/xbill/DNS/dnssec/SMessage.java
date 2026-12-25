@@ -317,8 +317,8 @@ final class SMessage {
    * @param name the name of the RRset.
    * @param type the type of the RRset.
    * @param dclass the class of the RRset.
-   * @param section the section to look in (ANSWER to ADDITIONAL)
-   * @return The SRRset if found, null otherwise.
+   * @param section the section to look in (ANSWER to ADDITIONAL).
+   * @return The SRRset if found, {@code null} otherwise.
    */
   public SRRset findRRset(Name name, int type, int dclass, int section) {
     this.checkSectionValidity(section);

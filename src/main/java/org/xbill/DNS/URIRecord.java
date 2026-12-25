@@ -10,7 +10,7 @@ import java.net.URISyntaxException;
 import java.nio.charset.StandardCharsets;
 
 /**
- * Uniform Resource Identifier (URI) DNS Resource Record
+ * Uniform Resource Identifier (URI) DNS Resource Record.
  *
  * <p>Status: Exotic (specialized or rarely deployed).
  *
@@ -29,11 +29,11 @@ public class URIRecord extends Record {
   }
 
   /**
-   * Creates a URI Record from the given data
+   * Creates a URI Record from the given data.
    *
    * @param priority The priority of this URI. Records with lower priority are preferred.
    * @param weight The weight, used to select between records at the same priority.
-   * @param target The host/port running the service
+   * @param target The host/port running the service.
    */
   public URIRecord(Name name, int dclass, long ttl, int priority, int weight, String target) {
     super(name, Type.URI, dclass, ttl);
@@ -68,7 +68,7 @@ public class URIRecord extends Record {
     }
   }
 
-  /** Converts rdata to a String */
+  /** Converts rdata to a String. */
   @Override
   protected String rrToString() {
     StringBuilder sb = new StringBuilder();
@@ -78,12 +78,12 @@ public class URIRecord extends Record {
     return sb.toString();
   }
 
-  /** Returns the priority */
+  /** Returns the priority. */
   public int getPriority() {
     return priority;
   }
 
-  /** Returns the weight */
+  /** Returns the weight. */
   public int getWeight() {
     return weight;
   }
@@ -91,9 +91,7 @@ public class URIRecord extends Record {
   /**
    * Returns the target URI as a string, escaped for RR textual representation.
    *
-   * <p>Obsolete, use {@link URIRecord#getTargetAsURI()} instead.
-   *
-   * @deprecated
+   * @deprecated use {@link URIRecord#getTargetAsURI()} instead.
    */
   @Deprecated
   public String getTarget() {
@@ -101,7 +99,7 @@ public class URIRecord extends Record {
   }
 
   /**
-   * Returns the target URI as a {@link URI}
+   * Returns the target URI as a {@link URI}.
    *
    * @since 3.6.5
    */

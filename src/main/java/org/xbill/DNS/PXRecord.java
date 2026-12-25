@@ -23,7 +23,7 @@ public class PXRecord extends Record {
   PXRecord() {}
 
   /**
-   * Creates an PX Record from the given data
+   * Creates an PX Record from the given data.
    *
    * @param preference The preference of this mail address.
    * @param map822 The RFC 822 component of the mail address.
@@ -51,7 +51,7 @@ public class PXRecord extends Record {
     mapX400 = st.getName(origin);
   }
 
-  /** Converts the PX Record to a String */
+  /** Converts the PX Record to a String. */
   @Override
   protected String rrToString() {
     StringBuilder sb = new StringBuilder();

@@ -15,7 +15,7 @@ public class EUI48Record extends EUIRecord {
   /**
    * Creates an EUI48 record.
    *
-   * @param address the six-byte EUI-48 address
+   * @param address the six-byte EUI-48 address.
    */
   public EUI48Record(Name name, int dclass, long ttl, byte[] address) {
     super(name, Type.EUI48, dclass, ttl, address, 6);

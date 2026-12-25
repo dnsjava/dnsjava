@@ -4,7 +4,7 @@
 package org.xbill.DNS;
 
 /**
- * Mail Destination Record - specifies a mail agent which delivers mail for a domain (obsolete)
+ * Mail Destination Record - specifies a mail agent which delivers mail for a domain (obsolete).
  *
  * <p>Status: Obsolete (obsolete, deprecated, superseded, or retained only for compatibility).
  *
@@ -17,7 +17,7 @@ public class MDRecord extends SingleNameBase {
   MDRecord() {}
 
   /**
-   * Creates a new MD Record with the given data
+   * Creates a new MD Record with the given data.
    *
    * @param mailAgent The mail agent that delivers mail for the domain.
    */
@@ -25,7 +25,7 @@ public class MDRecord extends SingleNameBase {
     super(name, Type.MD, dclass, ttl, mailAgent, "mail agent");
   }
 
-  /** Gets the mail agent for the domain */
+  /** Gets the mail agent for the domain. */
   public Name getMailAgent() {
     return getSingleName();
   }

@@ -21,9 +21,9 @@ public class CSYNCRecord extends Record {
   /**
    * Creates a CSYNC record.
    *
-   * @param serial the SOA serial number
-   * @param flags the CSYNC flags
-   * @param types the RR types to synchronize
+   * @param serial the SOA serial number.
+   * @param flags the CSYNC flags.
+   * @param types the RR types to synchronize.
    */
   public CSYNCRecord(Name name, int dclass, long ttl, long serial, int flags, int[] types) {
     super(name, Type.CSYNC, dclass, ttl);

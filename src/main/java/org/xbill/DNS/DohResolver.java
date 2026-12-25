@@ -40,7 +40,7 @@ import lombok.extern.slf4j.Slf4j;
  *
  * <ul>
  *   <li>https://cloudflare-dns.com/dns-query: max streams=250, idle timeout=400s
- *   <li>https://dns.google/dns-query: max streams=100, idle timeout=240s *
+ *   <li>https://dns.google/dns-query: max streams=100, idle timeout=240s
  * </ul>
  *
  * @since 3.0
@@ -52,7 +52,7 @@ public final class DohResolver extends DohResolverCommon {
   /**
    * Creates a new DoH resolver that performs lookups with HTTP GET and the default timeout (5s).
    *
-   * @param uriTemplate the URI to use for resolving, e.g. {@code https://dns.google/dns-query}
+   * @param uriTemplate the URI to use for resolving, e.g. {@code https://dns.google/dns-query}.
    */
   public DohResolver(String uriTemplate) {
     this(uriTemplate, 100, Duration.ZERO);
@@ -61,7 +61,7 @@ public final class DohResolver extends DohResolverCommon {
   /**
    * Creates a new DoH resolver that performs lookups with HTTP GET and the default timeout (5s).
    *
-   * @param uriTemplate the URI to use for resolving, e.g. {@code https://dns.google/dns-query}
+   * @param uriTemplate the URI to use for resolving, e.g. {@code https://dns.google/dns-query}.
    * @param maxConcurrentRequests Maximum concurrent HTTP/2 streams for Java 11+ or HTTP/1.1
    *     connections for Java 8. On Java 8 this cannot exceed the system property {@code
    *     http.maxConnections}.
@@ -85,9 +85,9 @@ public final class DohResolver extends DohResolverCommon {
    * Sets the EDNS information on outgoing messages.
    *
    * @param version The EDNS version to use. 0 indicates EDNS0 and -1 indicates no EDNS.
-   * @param payloadSize ignored
+   * @param payloadSize ignored.
    * @param flags EDNS extended flags to be set in the OPT record.
-   * @param options EDNS options to be set in the OPT record
+   * @param options EDNS options to be set in the OPT record.
    */
   @Override
   @SuppressWarnings("java:S1185") // required for source- and binary compatibility

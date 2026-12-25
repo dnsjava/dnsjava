@@ -114,7 +114,7 @@ public class OPTRecord extends Record {
     throw st.exception("no text format defined for OPT");
   }
 
-  /** Converts rdata to a String */
+  /** Converts rdata to a String. */
   @Override
   protected String rrToString() {
     StringBuilder sb = new StringBuilder();
@@ -133,7 +133,7 @@ public class OPTRecord extends Record {
     return sb.toString();
   }
 
-  /** Converts this record to a String representation */
+  /** Converts this record to a String representation. */
   @Override
   public String toString() {
     return Name.root + "\t\t\t\t" + Type.string(type) + "\t" + rrToString();
@@ -167,7 +167,7 @@ public class OPTRecord extends Record {
   }
 
   /**
-   * Returns the extended Rcode
+   * Returns the extended Rcode.
    *
    * @see Rcode
    */
@@ -175,12 +175,12 @@ public class OPTRecord extends Record {
     return (int) (ttl >>> 24);
   }
 
-  /** Returns the highest supported EDNS version */
+  /** Returns the highest supported EDNS version. */
   public int getVersion() {
     return (int) ((ttl >>> 16) & 0xFF);
   }
 
-  /** Returns the EDNS flags */
+  /** Returns the EDNS flags. */
   public int getFlags() {
     return (int) (ttl & 0xFFFF);
   }
@@ -222,8 +222,8 @@ public class OPTRecord extends Record {
    * (with names canonicalized). Additionally, because TTLs are relevant for OPT records, the TTLs
    * are compared.
    *
-   * @param arg The record to compare to
-   * @return true if the records are equal, false otherwise.
+   * @param arg The record to compare to.
+   * @return {@code true} if the records are equal, {@code false} otherwise.
    */
   @Override
   public boolean equals(final Object arg) {

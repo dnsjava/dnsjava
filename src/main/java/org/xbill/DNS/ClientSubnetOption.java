@@ -18,7 +18,7 @@ import java.net.UnknownHostException;
  *
  * <p>The wire format of the option contains a 2-byte length field (1 for IPv4, 2 for IPv6), a
  * 1-byte source netmask, a 1-byte scope netmask, and an address truncated to the source netmask
- * length (where the final octet is padded with bits set to 0)
+ * length (where the final octet is padded with bits set to 0).
  *
  * @see OPTRecord
  * @see <a href="https://datatracker.ietf.org/doc/html/rfc7871">RFC 7871</a>
@@ -47,7 +47,7 @@ public class ClientSubnetOption extends EDNSOption {
   /**
    * Construct a Client Subnet option. Note that the number of significant bits in the address must
    * not be greater than the supplied source netmask. There may also be issues related to Java's
-   * handling of mapped addresses
+   * handling of mapped addresses.
    *
    * @param sourcePrefixLength The length of the netmask pertaining to the query. In replies, it
    *     mirrors the same value as in the requests.

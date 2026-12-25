@@ -49,7 +49,7 @@ import org.xbill.DNS.hosts.HostsFileParser;
 
 /**
  * LookupSession provides facilities to make DNS Queries. A LookupSession is intended to be long
- * lived, and it's behaviour can be configured using the properties of the {@link
+ * lived, and it's behavior can be configured using the properties of the {@link
  * LookupSessionBuilder} instance returned by {@link #builder()}.
  *
  * @since 3.4
@@ -288,7 +288,7 @@ public class LookupSession {
     /**
      * Enable caching using the supplied cache for the given class.
      *
-     * @param dclass unused
+     * @param dclass unused.
      * @return {@code this}.
      * @see Cache
      * @deprecated use {@link #cache(Cache)}, the {@link Cache} already provides the class.
@@ -302,7 +302,7 @@ public class LookupSession {
     /**
      * Enable caching using the supplied caches.
      *
-     * @param caches unused
+     * @param caches unused.
      * @return {@code this}.
      * @see Cache
      * @deprecated use {@link #cache(Cache)} or {@link #caches(Collection)}, the {@link Cache}

@@ -20,8 +20,8 @@ public class L32Record extends ILNPRecord {
   /**
    * Creates an L32 record.
    *
-   * @param preference the relative preference
-   * @param locator the IPv4 locator
+   * @param preference the relative preference.
+   * @param locator the IPv4 locator.
    */
   public L32Record(Name name, int dclass, long ttl, int preference, InetAddress locator) {
     super(name, Type.L32, dclass, ttl, preference);

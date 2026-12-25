@@ -21,9 +21,9 @@ public class OPENPGPKEYRecord extends Record {
   OPENPGPKEYRecord() {}
 
   /**
-   * Creates an OPENPGPKEY Record from the given data
+   * Creates an OPENPGPKEY Record from the given data.
    *
-   * @param cert Binary data representing the certificate
+   * @param cert Binary data representing the certificate.
    */
   public OPENPGPKEYRecord(Name name, int dclass, long ttl, byte[] cert) {
     super(name, Type.OPENPGPKEY, dclass, ttl);
@@ -50,7 +50,7 @@ public class OPENPGPKEYRecord extends Record {
     }
   }
 
-  /** Converts rdata to a String */
+  /** Converts rdata to a String. */
   @Override
   protected String rrToString() {
     StringBuilder sb = new StringBuilder();
@@ -65,7 +65,7 @@ public class OPENPGPKEYRecord extends Record {
     return sb.toString();
   }
 
-  /** Returns the binary representation of the certificate */
+  /** Returns the binary representation of the certificate. */
   public byte[] getCert() {
     return cert;
   }

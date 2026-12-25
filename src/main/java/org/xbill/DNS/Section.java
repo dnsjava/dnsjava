@@ -4,32 +4,32 @@
 package org.xbill.DNS;
 
 /**
- * Constants and functions relating to DNS message sections
+ * Constants and functions relating to DNS message sections.
  *
  * @author Brian Wellington
  */
 public final class Section {
 
-  /** The question (first) section */
+  /** The question (first) section. */
   public static final int QUESTION = 0;
 
-  /** The answer (second) section */
+  /** The answer (second) section. */
   public static final int ANSWER = 1;
 
-  /** The authority (third) section */
+  /** The authority (third) section. */
   public static final int AUTHORITY = 2;
 
-  /** The additional (fourth) section */
+  /** The additional (fourth) section. */
   public static final int ADDITIONAL = 3;
 
   /* Aliases for dynamic update */
-  /** The zone (first) section of a dynamic update message */
+  /** The zone (first) section of a dynamic update message. */
   public static final int ZONE = 0;
 
-  /** The prerequisite (second) section of a dynamic update message */
+  /** The prerequisite (second) section of a dynamic update message. */
   public static final int PREREQ = 1;
 
-  /** The update (third) section of a dynamic update message */
+  /** The update (third) section of a dynamic update message. */
   public static final int UPDATE = 2;
 
   private static final Mnemonic sections = new Mnemonic("Message Section", Mnemonic.CASE_LOWER);
@@ -58,12 +58,12 @@ public final class Section {
 
   private Section() {}
 
-  /** Converts a numeric Section into an abbreviation String */
+  /** Converts a numeric Section into an abbreviation String. */
   public static String string(int i) {
     return sections.getText(i);
   }
 
-  /** Converts a numeric Section into a full description String */
+  /** Converts a numeric Section into a full description String. */
   public static String longString(int i) {
     sections.check(i);
     return longSections[i];
@@ -75,7 +75,7 @@ public final class Section {
     return updateSections[i];
   }
 
-  /** Converts a String representation of a Section into its numeric value */
+  /** Converts a String representation of a Section into its numeric value. */
   public static int value(String s) {
     return sections.getValue(s);
   }

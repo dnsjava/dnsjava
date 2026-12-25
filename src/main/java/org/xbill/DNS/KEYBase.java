@@ -8,7 +8,7 @@ import java.security.PublicKey;
 import org.xbill.DNS.utils.base64;
 
 /**
- * The base class for KEY/DNSKEY records, which have identical formats
+ * The base class for KEY/DNSKEY records, which have identical formats.
  *
  * @author Brian Wellington
  */
@@ -41,7 +41,7 @@ abstract class KEYBase extends Record {
     }
   }
 
-  /** Converts the DNSKEY/KEY Record to a String */
+  /** Converts the DNSKEY/KEY Record to a String. */
   @Override
   protected String rrToString() {
     StringBuilder sb = new StringBuilder();
@@ -64,27 +64,27 @@ abstract class KEYBase extends Record {
     return sb.toString();
   }
 
-  /** Returns the flags describing the key's properties */
+  /** Returns the flags describing the key's properties. */
   public int getFlags() {
     return flags;
   }
 
-  /** Returns the protocol that the key was created for */
+  /** Returns the protocol that the key was created for. */
   public int getProtocol() {
     return proto;
   }
 
-  /** Returns the key's algorithm */
+  /** Returns the key's algorithm. */
   public int getAlgorithm() {
     return alg;
   }
 
-  /** Returns the binary data representing the key */
+  /** Returns the binary data representing the key. */
   public byte[] getKey() {
     return key;
   }
 
-  /** Returns the key's footprint (after computing it) */
+  /** Returns the key's footprint (after computing it). */
   public int getFootprint() {
     if (footprint >= 0) {
       return footprint;

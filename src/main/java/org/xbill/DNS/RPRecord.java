@@ -23,10 +23,10 @@ public class RPRecord extends Record {
   RPRecord() {}
 
   /**
-   * Creates an RP Record from the given data
+   * Creates an RP Record from the given data.
    *
-   * @param mailbox The responsible person
-   * @param textDomain The address where TXT records can be found
+   * @param mailbox The responsible person.
+   * @param textDomain The address where TXT records can be found.
    */
   public RPRecord(Name name, int dclass, long ttl, Name mailbox, Name textDomain) {
     super(name, Type.RP, dclass, ttl);
@@ -47,7 +47,7 @@ public class RPRecord extends Record {
     textDomain = st.getName(origin);
   }
 
-  /** Converts the RP Record to a String */
+  /** Converts the RP Record to a String. */
   @Override
   protected String rrToString() {
     StringBuilder sb = new StringBuilder();
@@ -57,12 +57,12 @@ public class RPRecord extends Record {
     return sb.toString();
   }
 
-  /** Gets the mailbox address of the RP Record */
+  /** Gets the mailbox address of the RP Record. */
   public Name getMailbox() {
     return mailbox;
   }
 
-  /** Gets the text domain info of the RP Record */
+  /** Gets the text domain info of the RP Record. */
   public Name getTextDomain() {
     return textDomain;
   }

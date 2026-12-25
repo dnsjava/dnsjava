@@ -4,7 +4,7 @@
 package org.xbill.DNS.utils;
 
 /**
- * A routine to produce a nice looking hex dump
+ * A routine to produce a nice looking hex dump.
  *
  * @author Brian Wellington
  */
@@ -15,7 +15,7 @@ public class hexdump {
   /**
    * Dumps a byte array into hex format.
    *
-   * @param description If not null, a description of the data.
+   * @param description If not {@code null}, a description of the data.
    * @param b The data to be printed.
    * @param offset The start of the data in the array.
    * @param length The length of the data in the array.

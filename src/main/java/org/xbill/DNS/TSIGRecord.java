@@ -34,19 +34,19 @@ public class TSIGRecord extends Record {
   TSIGRecord() {}
 
   /**
-   * Creates a TSIG Record from the given data. This is normally called by the TSIG class
+   * Creates a TSIG Record from the given data. This is normally called by the TSIG class.
    *
-   * @param alg The shared key's algorithm
-   * @param timeSigned The time that this record was generated
+   * @param alg The shared key's algorithm.
+   * @param timeSigned The time that this record was generated.
    * @param fudge The fudge factor for time - if the time that the message is received is not in the
-   *     range [now - fudge, now + fudge], the signature fails
-   * @param signature The signature
-   * @param originalID The message ID at the time of its generation
+   *     range [now - fudge, now + fudge], the signature fails.
+   * @param signature The signature.
+   * @param originalID The message ID at the time of its generation.
    * @param error The extended error field. Should be 0 in queries.
    * @param other The other data field. Currently used only in BADTIME responses.
    * @see TSIG
    * @deprecated use {@link #TSIGRecord(Name, int, long, Name, Instant, Duration, byte[], int, int,
-   *     byte[])}
+   *     byte[])}.
    */
   @Deprecated
   public TSIGRecord(
@@ -74,14 +74,14 @@ public class TSIGRecord extends Record {
   }
 
   /**
-   * Creates a TSIG Record from the given data. This is normally called by the TSIG class
+   * Creates a TSIG Record from the given data. This is normally called by the TSIG class.
    *
-   * @param alg The shared key's algorithm
-   * @param timeSigned The time that this record was generated
+   * @param alg The shared key's algorithm.
+   * @param timeSigned The time that this record was generated.
    * @param fudge The fudge factor for time - if the time that the message is received is not in the
-   *     range [now - fudge, now + fudge], the signature fails
-   * @param signature The signature
-   * @param originalID The message ID at the time of its generation
+   *     range [now - fudge, now + fudge], the signature fails.
+   * @param signature The signature.
+   * @param originalID The message ID at the time of its generation.
    * @param error The extended error field. Should be 0 in queries.
    * @param other The other data field. Currently used only in BADTIME responses.
    * @see TSIG
@@ -137,7 +137,7 @@ public class TSIGRecord extends Record {
     throw st.exception("no text format defined for TSIG");
   }
 
-  /** Converts rdata to a String */
+  /** Converts rdata to a String. */
   @Override
   protected String rrToString() {
     StringBuilder sb = new StringBuilder();
@@ -198,37 +198,37 @@ public class TSIGRecord extends Record {
     return sb.toString();
   }
 
-  /** Returns the shared key's algorithm */
+  /** Returns the shared key's algorithm. */
   public Name getAlgorithm() {
     return alg;
   }
 
-  /** Returns the time that this record was generated */
+  /** Returns the time that this record was generated. */
   public Instant getTimeSigned() {
     return timeSigned;
   }
 
-  /** Returns the time fudge factor */
+  /** Returns the time fudge factor. */
   public Duration getFudge() {
     return fudge;
   }
 
-  /** Returns the signature */
+  /** Returns the signature. */
   public byte[] getSignature() {
     return signature;
   }
 
-  /** Returns the original message ID */
+  /** Returns the original message ID. */
   public int getOriginalID() {
     return originalID;
   }
 
-  /** Returns the extended error */
+  /** Returns the extended error. */
   public int getError() {
     return error;
   }
 
-  /** Returns the other data */
+  /** Returns the other data. */
   public byte[] getOther() {
     return other;
   }

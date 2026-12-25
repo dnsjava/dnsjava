@@ -10,24 +10,24 @@ import java.util.EventListener;
  *
  * @see Resolver
  * @author Brian Wellington
- * @deprecated Use {@link Resolver#sendAsync(Message)}
+ * @deprecated Use {@link Resolver#sendAsync(Message)}.
  */
 @Deprecated
 public interface ResolverListener extends EventListener {
 
   /**
-   * The callback used by an asynchronous resolver
+   * The callback used by an asynchronous resolver.
    *
-   * @param id The identifier returned by Resolver.sendAsync()
-   * @param m The response message as returned by the Resolver
+   * @param id The identifier returned by Resolver.sendAsync().
+   * @param m The response message as returned by the Resolver.
    */
   void receiveMessage(Object id, Message m);
 
   /**
-   * The callback used by an asynchronous resolver when an exception is thrown
+   * The callback used by an asynchronous resolver when an exception is thrown.
    *
-   * @param id The identifier returned by Resolver.sendAsync()
-   * @param e The thrown exception
+   * @param id The identifier returned by Resolver.sendAsync().
+   * @param e The thrown exception.
    */
   void handleException(Object id, Exception e);
 }

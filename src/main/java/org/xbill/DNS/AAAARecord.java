@@ -9,7 +9,7 @@ import java.net.InetAddress;
 import java.net.UnknownHostException;
 
 /**
- * IPv6 Address Record - maps a domain name to an IPv6 address
+ * IPv6 Address Record - maps a domain name to an IPv6 address.
  *
  * <p>Status: Common (widely deployed).
  *
@@ -39,7 +39,7 @@ public class AAAARecord extends Record {
   /**
    * Creates an AAAA record from the given data.
    *
-   * @param address The address that the name refers to
+   * @param address The address that the name refers to.
    * @since 3.6
    */
   public AAAARecord(Name name, int dclass, long ttl, byte[] address) {
@@ -61,7 +61,7 @@ public class AAAARecord extends Record {
     address = st.getAddressBytes(Address.IPv6);
   }
 
-  /** Converts rdata to a String */
+  /** Converts rdata to a String. */
   @Override
   protected String rrToString() {
     InetAddress addr;
@@ -77,7 +77,7 @@ public class AAAARecord extends Record {
     return addr.getHostAddress();
   }
 
-  /** Returns the address */
+  /** Returns the address. */
   public InetAddress getAddress() {
     try {
       if (name == null) {

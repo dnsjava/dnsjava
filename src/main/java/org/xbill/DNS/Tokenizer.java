@@ -47,22 +47,22 @@ public class Tokenizer implements AutoCloseable {
   private static final String DEFAULT_DELIMITERS = " \t\n;()\"";
   private static final String QUOTES = "\"";
 
-  /** End of file */
+  /** End of file. */
   public static final int EOF = 0;
 
-  /** End of line */
+  /** End of line. */
   public static final int EOL = 1;
 
-  /** Whitespace; only returned when wantWhitespace is set */
+  /** Whitespace; only returned when wantWhitespace is set. */
   public static final int WHITESPACE = 2;
 
-  /** An identifier (unquoted string) */
+  /** An identifier (unquoted string). */
   public static final int IDENTIFIER = 3;
 
-  /** A quoted string */
+  /** A quoted string. */
   public static final int QUOTED_STRING = 4;
 
-  /** A comment; only returned when wantComment is set */
+  /** A comment; only returned when wantComment is set. */
   public static final int COMMENT = 5;
 
   private final PushbackInputStream is;
@@ -81,14 +81,14 @@ public class Tokenizer implements AutoCloseable {
     /**
      * The type of token.
      *
-     * @deprecated use {@link #type()}, will be made private and final in 4.0
+     * @deprecated use {@link #type()}, will be made private and final in 4.0.
      */
     @Deprecated public int type;
 
     /**
-     * The value of the token, or null for tokens without values.
+     * The value of the token, or {@code null} for tokens without values.
      *
-     * @deprecated use {@link #value()}, will be made private and final in 4.0
+     * @deprecated use {@link #value()}, will be made private and final in 4.0.
      */
     @Deprecated public String value;
 
@@ -102,7 +102,7 @@ public class Tokenizer implements AutoCloseable {
     }
 
     /**
-     * The value of the token, or null for tokens without values.
+     * The value of the token, or {@code null} for tokens without values.
      *
      * @since 3.5.1
      */
@@ -239,8 +239,8 @@ public class Tokenizer implements AutoCloseable {
   /**
    * Gets the next token from a tokenizer.
    *
-   * @param wantWhitespace If true, leading whitespace will be returned as a token.
-   * @param wantComment If true, comments are returned as tokens.
+   * @param wantWhitespace If {@code true}, leading whitespace will be returned as a token.
+   * @param wantComment If {@code true}, comments are returned as tokens.
    * @return The next token in the stream.
    * @throws TextParseException The input was invalid.
    * @throws IOException An I/O error occurred.
@@ -572,7 +572,7 @@ public class Tokenizer implements AutoCloseable {
    * Gets the next token from a tokenizer and converts it to an IP Address.
    *
    * @param family The address family.
-   * @return The next token in the stream, as an InetAddress
+   * @return The next token in the stream, as an InetAddress.
    * @throws TextParseException The input was invalid or not a valid address.
    * @throws IOException An I/O error occurred.
    * @see Address
@@ -623,10 +623,10 @@ public class Tokenizer implements AutoCloseable {
    * Gets the remaining string tokens until an EOL/EOF is seen, concatenates them together, and
    * converts the base64 encoded data to a byte array.
    *
-   * @param required If true, an exception will be thrown if no strings remain; otherwise null be be
-   *     returned.
-   * @return The byte array containing the decoded strings, or null if there were no strings to
-   *     decode.
+   * @param required If {@code true}, an exception will be thrown if no strings remain; otherwise
+   *     {@code null} is returned.
+   * @return The byte array containing the decoded strings, or {@code null} if there were no strings
+   *     to decode.
    * @throws TextParseException The input was invalid.
    * @throws IOException An I/O error occurred.
    */
@@ -650,8 +650,8 @@ public class Tokenizer implements AutoCloseable {
    * Gets the remaining string tokens until an EOL/EOF is seen, concatenates them together, and
    * converts the base64 encoded data to a byte array.
    *
-   * @return The byte array containing the decoded strings, or null if there were no strings to
-   *     decode.
+   * @return The byte array containing the decoded strings, or {@code null} if there were no strings
+   *     to decode.
    * @throws TextParseException The input was invalid.
    * @throws IOException An I/O error occurred.
    */
@@ -663,10 +663,10 @@ public class Tokenizer implements AutoCloseable {
    * Gets the remaining string tokens until an EOL/EOF is seen, concatenates them together, and
    * converts the hex encoded data to a byte array.
    *
-   * @param required If true, an exception will be thrown if no strings remain; otherwise null be be
-   *     returned.
-   * @return The byte array containing the decoded strings, or null if there were no strings to
-   *     decode.
+   * @param required If {@code true}, an exception will be thrown if no strings remain; otherwise
+   *     {@code null} is returned.
+   * @return The byte array containing the decoded strings, or {@code null} if there were no strings
+   *     to decode.
    * @throws TextParseException The input was invalid.
    * @throws IOException An I/O error occurred.
    */
@@ -690,8 +690,8 @@ public class Tokenizer implements AutoCloseable {
    * Gets the remaining string tokens until an EOL/EOF is seen, concatenates them together, and
    * converts the hex encoded data to a byte array.
    *
-   * @return The byte array containing the decoded strings, or null if there were no strings to
-   *     decode.
+   * @return The byte array containing the decoded strings, or {@code null} if there were no strings
+   *     to decode.
    * @throws TextParseException The input was invalid.
    * @throws IOException An I/O error occurred.
    */
@@ -736,7 +736,7 @@ public class Tokenizer implements AutoCloseable {
    * Creates an exception which includes the current state in the error message.
    *
    * @param s The error message to include.
-   * @return The exception to be thrown
+   * @return The exception to be thrown.
    */
   public TextParseException exception(String s) {
     return new TextParseException(filename + ":" + line + ": " + s);
@@ -747,7 +747,7 @@ public class Tokenizer implements AutoCloseable {
    *
    * @since 3.7.0
    * @param s The error message to include.
-   * @return The exception to be thrown
+   * @return The exception to be thrown.
    */
   public TextParseException exception(String s, Throwable inner) {
     return new TextParseException(filename + ":" + line + ": " + s, inner);

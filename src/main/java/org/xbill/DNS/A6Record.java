@@ -11,7 +11,7 @@ import java.net.InetAddress;
 import java.net.UnknownHostException;
 
 /**
- * A6 Record - maps a domain name to an IPv6 address (historic)
+ * A6 Record - maps a domain name to an IPv6 address (historic).
  *
  * <p>Status: Obsolete (obsolete, deprecated, superseded, or retained only for compatibility).
  *
@@ -28,11 +28,11 @@ public class A6Record extends Record {
   A6Record() {}
 
   /**
-   * Creates an A6 Record from the given data
+   * Creates an A6 Record from the given data.
    *
-   * @param prefixBits The number of bits in the address prefix
-   * @param suffix The address suffix
-   * @param prefix The name of the prefix
+   * @param prefixBits The number of bits in the address prefix.
+   * @param suffix The address suffix.
+   * @param prefix The name of the prefix.
    */
   public A6Record(
       Name name, int dclass, long ttl, int prefixBits, InetAddress suffix, Name prefix) {
@@ -77,7 +77,7 @@ public class A6Record extends Record {
     }
   }
 
-  /** Converts rdata to a String */
+  /** Converts rdata to a String. */
   @Override
   protected String rrToString() {
     StringBuilder sb = new StringBuilder();
@@ -99,17 +99,17 @@ public class A6Record extends Record {
     return sb.toString();
   }
 
-  /** Returns the number of bits in the prefix */
+  /** Returns the number of bits in the prefix. */
   public int getPrefixBits() {
     return prefixBits;
   }
 
-  /** Returns the address suffix */
+  /** Returns the address suffix. */
   public InetAddress getSuffix() {
     return suffix;
   }
 
-  /** Returns the address prefix */
+  /** Returns the address prefix. */
   public Name getPrefix() {
     return prefix;
   }

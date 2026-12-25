@@ -53,28 +53,28 @@ public class DNSSEC {
      */
     public static final int DELETE = 0;
 
-    /** RSA/MD5 public key (deprecated) */
+    /** RSA/MD5 public key (deprecated). */
     public static final int RSAMD5 = 1;
 
-    /** Diffie Hellman key */
+    /** Diffie Hellman key. */
     public static final int DH = 2;
 
-    /** DSA public key */
+    /** DSA public key. */
     public static final int DSA = 3;
 
-    /** RSA/SHA1 public key */
+    /** RSA/SHA1 public key. */
     public static final int RSASHA1 = 5;
 
-    /** DSA/SHA1, NSEC3-aware public key */
+    /** DSA/SHA1, NSEC3-aware public key. */
     public static final int DSA_NSEC3_SHA1 = 6;
 
-    /** RSA/SHA1, NSEC3-aware public key */
+    /** RSA/SHA1, NSEC3-aware public key. */
     public static final int RSA_NSEC3_SHA1 = 7;
 
-    /** RSA/SHA256 public key */
+    /** RSA/SHA256 public key. */
     public static final int RSASHA256 = 8;
 
-    /** RSA/SHA512 public key */
+    /** RSA/SHA512 public key. */
     public static final int RSASHA512 = 10;
 
     /** GOST R 34.10-2001. This requires an external cryptography provider, such as BouncyCastle. */
@@ -120,10 +120,10 @@ public class DNSSEC {
     /** Indirect keys; the actual key is elsewhere. */
     public static final int INDIRECT = 252;
 
-    /** Private algorithm, specified by domain name */
+    /** Private algorithm, specified by domain name. */
     public static final int PRIVATEDNS = 253;
 
-    /** Private algorithm, specified by OID */
+    /** Private algorithm, specified by OID. */
     public static final int PRIVATEOID = 254;
 
     private static final Mnemonic algs = new Mnemonic("DNSSEC algorithm", Mnemonic.CASE_UPPER);
@@ -153,7 +153,7 @@ public class DNSSEC {
       algs.add(PRIVATEOID, "PRIVATEOID");
     }
 
-    /** Converts an algorithm into its textual representation */
+    /** Converts an algorithm into its textual representation. */
     public static String string(int alg) {
       return algs.getText(alg);
     }
@@ -162,14 +162,14 @@ public class DNSSEC {
      * Converts a textual representation of an algorithm into its numeric code. Integers in the
      * range 0..255 are also accepted.
      *
-     * @param s The textual representation of the algorithm
+     * @param s The textual representation of the algorithm.
      * @return The algorithm code, or -1 on error.
      */
     public static int value(String s) {
       return algs.getValue(s);
     }
 
-    /** Checks that a numeric value is within the range [0..max] */
+    /** Checks that a numeric value is within the range [0..max]. */
     public static void check(int val) {
       algs.check(val);
     }
@@ -250,7 +250,7 @@ public class DNSSEC {
       algLengths.put(SM3, DigestLengths.SM3);
     }
 
-    /** Converts an algorithm into its textual representation */
+    /** Converts an algorithm into its textual representation. */
     public static String string(int alg) {
       return algs.getText(alg);
     }
@@ -259,7 +259,7 @@ public class DNSSEC {
      * Converts a textual representation of an algorithm into its numeric code. Integers in the
      * range 0..255 are also accepted.
      *
-     * @param s The textual representation of the algorithm
+     * @param s The textual representation of the algorithm.
      * @return The algorithm code, or -1 on error.
      */
     public static int value(String s) {
@@ -693,12 +693,12 @@ public class DNSSEC {
     return keyFactory.generatePublic(keySpec);
   }
 
-  /** Converts a KEY/DNSKEY record into a PublicKey */
+  /** Converts a KEY/DNSKEY record into a PublicKey. */
   static PublicKey toPublicKey(KEYBase r) throws DNSSECException {
     return toPublicKey(r.getAlgorithm(), r.getKey(), r);
   }
 
-  /** Converts a KEY/DNSKEY record into a PublicKey */
+  /** Converts a KEY/DNSKEY record into a PublicKey. */
   static PublicKey toPublicKey(int alg, byte[] key, Record r) throws DNSSECException {
     try {
       switch (alg) {
@@ -796,7 +796,7 @@ public class DNSSEC {
     return Arrays.copyOfRange(encoded, 12, encoded.length);
   }
 
-  /** Builds a DNSKEY record from a PublicKey */
+  /** Builds a DNSKEY record from a PublicKey. */
   static byte[] fromPublicKey(PublicKey key, int alg) throws DNSSECException {
     switch (alg) {
       case Algorithm.RSAMD5:
@@ -1059,11 +1059,11 @@ public class DNSSEC {
    * @param rrset The data to be verified.
    * @param rrsig The RRSIG record containing the signature.
    * @param key The DNSKEY record to verify the signature with.
-   * @throws UnsupportedAlgorithmException The algorithm is unknown
-   * @throws MalformedKeyException The key is malformed
-   * @throws KeyMismatchException The key and signature do not match
-   * @throws SignatureExpiredException The signature has expired
-   * @throws SignatureNotYetValidException The signature is not yet valid
+   * @throws UnsupportedAlgorithmException The algorithm is unknown.
+   * @throws MalformedKeyException The key is malformed.
+   * @throws KeyMismatchException The key and signature do not match.
+   * @throws SignatureExpiredException The signature has expired.
+   * @throws SignatureNotYetValidException The signature is not yet valid.
    * @throws SignatureVerificationException The signature does not verify.
    * @throws DNSSECException Some other error occurred.
    */
@@ -1079,14 +1079,14 @@ public class DNSSEC {
    * @param rrsig The RRSIG record containing the signature.
    * @param key The DNSKEY record to verify the signature with.
    * @param date The date against which the signature is verified.
-   * @throws UnsupportedAlgorithmException The algorithm is unknown
-   * @throws MalformedKeyException The key is malformed
-   * @throws KeyMismatchException The key and signature do not match
-   * @throws SignatureExpiredException The signature has expired
-   * @throws SignatureNotYetValidException The signature is not yet valid
+   * @throws UnsupportedAlgorithmException The algorithm is unknown.
+   * @throws MalformedKeyException The key is malformed.
+   * @throws KeyMismatchException The key and signature do not match.
+   * @throws SignatureExpiredException The signature has expired.
+   * @throws SignatureNotYetValidException The signature is not yet valid.
    * @throws SignatureVerificationException The signature does not verify.
    * @throws DNSSECException Some other error occurred.
-   * @deprecated use {@link #verify(RRset, RRSIGRecord, DNSKEYRecord, Instant)}
+   * @deprecated use {@link #verify(RRset, RRSIGRecord, DNSKEYRecord, Instant)}.
    */
   @Deprecated
   public static void verify(RRset rrset, RRSIGRecord rrsig, DNSKEYRecord key, Date date)
@@ -1101,11 +1101,11 @@ public class DNSSEC {
    * @param rrsig The RRSIG record containing the signature.
    * @param key The DNSKEY record to verify the signature with.
    * @param date The date against which the signature is verified.
-   * @throws UnsupportedAlgorithmException The algorithm is unknown
-   * @throws MalformedKeyException The key is malformed
-   * @throws KeyMismatchException The key and signature do not match
-   * @throws SignatureExpiredException The signature has expired
-   * @throws SignatureNotYetValidException The signature is not yet valid
+   * @throws UnsupportedAlgorithmException The algorithm is unknown.
+   * @throws MalformedKeyException The key is malformed.
+   * @throws KeyMismatchException The key and signature do not match.
+   * @throws SignatureExpiredException The signature has expired.
+   * @throws SignatureNotYetValidException The signature is not yet valid.
    * @throws SignatureVerificationException The signature does not verify.
    * @throws DNSSECException Some other error occurred.
    */
@@ -1233,16 +1233,16 @@ public class DNSSEC {
    * Generate a DNSSEC signature. key and privateKey must refer to the same underlying cryptographic
    * key.
    *
-   * @param rrset The data to be signed
-   * @param key The DNSKEY record to use as part of signing
-   * @param privkey The PrivateKey to use when signing
-   * @param inception The time at which the signatures should become valid
-   * @param expiration The time at which the signatures should expire
-   * @return The generated signature
-   * @throws UnsupportedAlgorithmException The algorithm is unknown
-   * @throws MalformedKeyException The key is malformed
+   * @param rrset The data to be signed.
+   * @param key The DNSKEY record to use as part of signing.
+   * @param privkey The PrivateKey to use when signing.
+   * @param inception The time at which the signatures should become valid.
+   * @param expiration The time at which the signatures should expire.
+   * @return The generated signature.
+   * @throws UnsupportedAlgorithmException The algorithm is unknown.
+   * @throws MalformedKeyException The key is malformed.
    * @throws DNSSECException Some other error occurred.
-   * @deprecated use {@link #sign(RRset, DNSKEYRecord, PrivateKey, Instant, Instant)}
+   * @deprecated use {@link #sign(RRset, DNSKEYRecord, PrivateKey, Instant, Instant)}.
    */
   @Deprecated
   public static RRSIGRecord sign(
@@ -1255,16 +1255,16 @@ public class DNSSEC {
    * Generate a DNSSEC signature. key and privateKey must refer to the same underlying cryptographic
    * key.
    *
-   * @param rrset The data to be signed
-   * @param key The DNSKEY record to use as part of signing
-   * @param privkey The PrivateKey to use when signing
-   * @param inception The time at which the signatures should become valid
-   * @param expiration The time at which the signatures should expire
-   * @return The generated signature
-   * @throws UnsupportedAlgorithmException The algorithm is unknown
-   * @throws MalformedKeyException The key is malformed
+   * @param rrset The data to be signed.
+   * @param key The DNSKEY record to use as part of signing.
+   * @param privkey The PrivateKey to use when signing.
+   * @param inception The time at which the signatures should become valid.
+   * @param expiration The time at which the signatures should expire.
+   * @return The generated signature.
+   * @throws UnsupportedAlgorithmException The algorithm is unknown.
+   * @throws MalformedKeyException The key is malformed.
    * @throws DNSSECException Some other error occurred.
-   * @deprecated use {@link #sign(RRset, DNSKEYRecord, PrivateKey, Instant, Instant, String)}
+   * @deprecated use {@link #sign(RRset, DNSKEYRecord, PrivateKey, Instant, Instant, String)}.
    */
   @Deprecated
   public static RRSIGRecord sign(
@@ -1282,14 +1282,14 @@ public class DNSSEC {
    * Generate a DNSSEC signature. key and privateKey must refer to the same underlying cryptographic
    * key.
    *
-   * @param rrset The data to be signed
-   * @param key The DNSKEY record to use as part of signing
-   * @param privkey The PrivateKey to use when signing
-   * @param inception The time at which the signatures should become valid
-   * @param expiration The time at which the signatures should expire
-   * @return The generated signature
-   * @throws UnsupportedAlgorithmException The algorithm is unknown
-   * @throws MalformedKeyException The key is malformed
+   * @param rrset The data to be signed.
+   * @param key The DNSKEY record to use as part of signing.
+   * @param privkey The PrivateKey to use when signing.
+   * @param inception The time at which the signatures should become valid.
+   * @param expiration The time at which the signatures should expire.
+   * @return The generated signature.
+   * @throws UnsupportedAlgorithmException The algorithm is unknown.
+   * @throws MalformedKeyException The key is malformed.
    * @throws DNSSECException Some other error occurred.
    */
   public static RRSIGRecord sign(
@@ -1302,16 +1302,16 @@ public class DNSSEC {
    * Generate a DNSSEC signature. key and privateKey must refer to the same underlying cryptographic
    * key.
    *
-   * @param rrset The data to be signed
-   * @param key The DNSKEY record to use as part of signing
-   * @param privkey The PrivateKey to use when signing
-   * @param inception The time at which the signatures should become valid
-   * @param expiration The time at which the signatures should expire
-   * @param provider The name of the JCA provider. If non-null, it will be passed to JCA
+   * @param rrset The data to be signed.
+   * @param key The DNSKEY record to use as part of signing.
+   * @param privkey The PrivateKey to use when signing.
+   * @param inception The time at which the signatures should become valid.
+   * @param expiration The time at which the signatures should expire.
+   * @param provider The name of the JCA provider. If not {@code null}, it will be passed to JCA
    *     getInstance() methods.
-   * @return The generated signature
-   * @throws UnsupportedAlgorithmException The algorithm is unknown
-   * @throws MalformedKeyException The key is malformed
+   * @return The generated signature.
+   * @throws UnsupportedAlgorithmException The algorithm is unknown.
+   * @throws MalformedKeyException The key is malformed.
    * @throws DNSSECException Some other error occurred.
    */
   public static RRSIGRecord sign(
@@ -1403,11 +1403,11 @@ public class DNSSEC {
   }
 
   /**
-   * Generate the digest value for a DS key
+   * Generate the digest value for a DS key.
    *
-   * @param key Which is covered by the DS record
-   * @param digestid The type of digest
-   * @return The digest value as an array of bytes
+   * @param key Which is covered by the DS record.
+   * @param digestid The type of digest.
+   * @return The digest value as an array of bytes.
    */
   static byte[] generateDSDigest(DNSKEYRecord key, int digestid) {
     MessageDigest digest;

@@ -26,7 +26,7 @@ public final class Address {
    *
    * @param s The address, in text format.
    * @param family The address family.
-   * @return The address
+   * @return The address.
    */
   public static int[] toArray(String s, int family) {
     byte[] byteArray = toByteArray(s, family);
@@ -44,7 +44,7 @@ public final class Address {
    * Convert a string containing an IPv4 address to an array of 4 integers.
    *
    * @param s The address, in text format.
-   * @return The address
+   * @return The address.
    */
   public static int[] toArray(String s) {
     return toArray(s, IPv4);
@@ -55,7 +55,7 @@ public final class Address {
    *
    * @param s The address, in text format.
    * @param family The address family.
-   * @return The address
+   * @return The address.
    */
   public static byte[] toByteArray(String s, int family) {
     if (family == IPv4) {
@@ -70,8 +70,8 @@ public final class Address {
   /**
    * Determines if a string contains a valid IP address.
    *
-   * @param s The string
-   * @return Whether the string contains a valid IP address
+   * @param s The string.
+   * @return Whether the string contains a valid IP address.
    */
   public static boolean isDottedQuad(String s) {
     byte[] address = Address.toByteArray(s, IPv4);
@@ -81,8 +81,8 @@ public final class Address {
   /**
    * Converts a byte array containing an IPv4 address into a dotted quad string.
    *
-   * @param addr The array
-   * @return The string representation
+   * @param addr The array.
+   * @return The string representation.
    */
   public static String toDottedQuad(byte[] addr) {
     return (addr[0] & 0xFF)
@@ -97,8 +97,8 @@ public final class Address {
   /**
    * Converts an int array containing an IPv4 address into a dotted quad string.
    *
-   * @param addr The array
-   * @return The string representation
+   * @param addr The array.
+   * @return The string representation.
    */
   public static String toDottedQuad(int[] addr) {
     return addr[0] + "." + addr[1] + "." + addr[2] + "." + addr[3];
@@ -145,11 +145,11 @@ public final class Address {
   }
 
   /**
-   * Determines the IP address of a host
+   * Determines the IP address of a host.
    *
-   * @param name The hostname to look up
-   * @return The first matching IP address
-   * @exception UnknownHostException The hostname does not have any addresses
+   * @param name The hostname to look up.
+   * @return The first matching IP address.
+   * @exception UnknownHostException The hostname does not have any addresses.
    */
   public static InetAddress getByName(String name) throws UnknownHostException {
     try {
@@ -161,11 +161,11 @@ public final class Address {
   }
 
   /**
-   * Determines all IP address of a host
+   * Determines all IP address of a host.
    *
-   * @param name The hostname to look up
-   * @return All matching IP addresses
-   * @exception UnknownHostException The hostname does not have any addresses
+   * @param name The hostname to look up.
+   * @return All matching IP addresses.
+   * @exception UnknownHostException The hostname does not have any addresses.
    */
   public static InetAddress[] getAllByName(String name) throws UnknownHostException {
     try {
@@ -185,8 +185,8 @@ public final class Address {
    * Converts an address from its string representation to an IP address. The address can be either
    * IPv4 or IPv6.
    *
-   * @param addr The address, in string form
-   * @return The IP addresses
+   * @param addr The address, in string form.
+   * @return The IP addresses.
    * @exception UnknownHostException The address is not a valid IP address.
    */
   public static InetAddress getByAddress(String addr) throws UnknownHostException {
@@ -205,9 +205,9 @@ public final class Address {
   /**
    * Converts an address from its string representation to an IP address in a particular family.
    *
-   * @param addr The address, in string form
+   * @param addr The address, in string form.
    * @param family The address family, either IPv4 or IPv6.
-   * @return The IP addresses
+   * @return The IP addresses.
    * @exception UnknownHostException The address is not a valid IP address in the specified address
    *     family.
    */
@@ -224,11 +224,11 @@ public final class Address {
   }
 
   /**
-   * Determines the hostname for an address
+   * Determines the hostname for an address.
    *
-   * @param addr The address to look up
-   * @return The associated host name
-   * @exception UnknownHostException There is no hostname for the address
+   * @param addr The address to look up.
+   * @return The associated host name.
+   * @exception UnknownHostException There is no hostname for the address.
    */
   public static String getHostName(InetAddress addr) throws UnknownHostException {
     Name name = ReverseMap.fromAddress(addr);
@@ -276,7 +276,7 @@ public final class Address {
    * Truncates an address to the specified number of bits. For example, truncating the address
    * 10.1.2.3 to 8 bits would yield 10.0.0.0.
    *
-   * @param address The source address
+   * @param address The source address.
    * @param maskLength The number of bits to truncate the address to.
    */
   public static InetAddress truncate(InetAddress address, int maskLength) {

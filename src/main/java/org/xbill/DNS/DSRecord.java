@@ -24,50 +24,50 @@ public class DSRecord extends Record {
   /**
    * DS digest constants.
    *
-   * @deprecated use {@link DNSSEC.Digest}
+   * @deprecated use {@link DNSSEC.Digest}.
    */
   @Deprecated
   public static class Digest {
     private Digest() {}
 
-    /** SHA-1 */
+    /** SHA-1. */
     public static final int SHA1 = DNSSEC.Digest.SHA1;
 
-    /** SHA-256 */
+    /** SHA-256. */
     public static final int SHA256 = DNSSEC.Digest.SHA256;
 
-    /** GOST R 34.11-94 */
+    /** GOST R 34.11-94. */
     public static final int GOST3411 = DNSSEC.Digest.GOST3411;
 
-    /** SHA-384 */
+    /** SHA-384. */
     public static final int SHA384 = DNSSEC.Digest.SHA384;
   }
 
   /**
    * SHA1 delegation signer digest ID.
    *
-   * @deprecated use {@link DNSSEC.Digest#SHA1}
+   * @deprecated use {@link DNSSEC.Digest#SHA1}.
    */
   @Deprecated public static final int SHA1_DIGEST_ID = DNSSEC.Digest.SHA1;
 
   /**
    * SHA256 delegation signer digest ID.
    *
-   * @deprecated use {@link DNSSEC.Digest#SHA256}
+   * @deprecated use {@link DNSSEC.Digest#SHA256}.
    */
   @Deprecated public static final int SHA256_DIGEST_ID = DNSSEC.Digest.SHA256;
 
   /**
    * GOST4311 delegation signer digest ID.
    *
-   * @deprecated use {@link DNSSEC.Digest#GOST3411}
+   * @deprecated use {@link DNSSEC.Digest#GOST3411}.
    */
   @Deprecated public static final int GOST3411_DIGEST_ID = DNSSEC.Digest.GOST3411;
 
   /**
    * SHA384 delegation signer digest ID.
    *
-   * @deprecated use {@link DNSSEC.Digest#SHA384}
+   * @deprecated use {@link DNSSEC.Digest#SHA384}.
    */
   @Deprecated public static final int SHA384_DIGEST_ID = DNSSEC.Digest.SHA384;
 
@@ -79,7 +79,7 @@ public class DSRecord extends Record {
   DSRecord() {}
 
   /**
-   * Creates a DS Record from the given data
+   * Creates a DS Record from the given data.
    *
    * @param footprint The original KEY record's footprint (keyid).
    * @param alg The original key algorithm.
@@ -115,7 +115,7 @@ public class DSRecord extends Record {
   }
 
   /**
-   * Creates a DS Record from the given data
+   * Creates a DS Record from the given data.
    *
    * @param footprint The original KEY record's footprint (keyid).
    * @param alg The original key algorithm.
@@ -128,10 +128,10 @@ public class DSRecord extends Record {
   }
 
   /**
-   * Creates a DS Record from the given data
+   * Creates a DS Record from the given data.
    *
    * @param digestid The digest id code.
-   * @param key The key to digest
+   * @param key The key to digest.
    */
   public DSRecord(Name name, int dclass, long ttl, int digestid, DNSKEYRecord key) {
     this(
@@ -170,7 +170,7 @@ public class DSRecord extends Record {
     }
   }
 
-  /** Converts rdata to a String */
+  /** Converts rdata to a String. */
   @Override
   protected String rrToString() {
     StringBuilder sb = new StringBuilder();

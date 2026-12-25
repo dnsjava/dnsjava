@@ -29,7 +29,7 @@ public class NSECRecord extends Record {
   /**
    * Creates an NSEC Record from the given data.
    *
-   * @param next The following name in an ordered list of the zone
+   * @param next The following name in an ordered list of the zone.
    * @param types An array containing the types present.
    */
   public NSECRecord(Name name, int dclass, long ttl, Name next, int[] types) {
@@ -60,7 +60,7 @@ public class NSECRecord extends Record {
     types = new TypeBitmap(st);
   }
 
-  /** Converts rdata to a String */
+  /** Converts rdata to a String. */
   @Override
   protected String rrToString() {
     StringBuilder sb = new StringBuilder();
@@ -72,12 +72,12 @@ public class NSECRecord extends Record {
     return sb.toString();
   }
 
-  /** Returns the next name */
+  /** Returns the next name. */
   public Name getNext() {
     return next;
   }
 
-  /** Returns the set of types defined for this name */
+  /** Returns the set of types defined for this name. */
   public int[] getTypes() {
     return types.toArray();
   }

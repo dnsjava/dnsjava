@@ -7,20 +7,20 @@ import java.util.Optional;
 import java.util.OptionalInt;
 
 /**
- * TCP Keepalive EDNS0 Option, as defined in https://datatracker.ietf.org/doc/html/rfc7828
+ * TCP Keepalive EDNS0 Option, as defined in https://datatracker.ietf.org/doc/html/rfc7828.
  *
  * @see OPTRecord
  * @author Klaus Malorny
  */
 public class TcpKeepaliveOption extends EDNSOption {
 
-  /** the timeout */
+  /** the timeout. */
   private Integer timeout;
 
-  /** upper limit of the duration (exclusive) */
+  /** upper limit of the duration (exclusive). */
   private static final Duration UPPER_LIMIT = Duration.ofMillis(6553600);
 
-  /** Constructor for an option with no timeout */
+  /** Constructor for an option with no timeout. */
   public TcpKeepaliveOption() {
     super(EDNSOption.Code.TCP_KEEPALIVE);
     timeout = null;
@@ -29,7 +29,7 @@ public class TcpKeepaliveOption extends EDNSOption {
   /**
    * Constructor for an option with a given timeout.
    *
-   * @param t the timeout time in 100ms units, may not be negative or larger than 65535
+   * @param t the timeout time in 100ms units, may not be negative or larger than 65535.
    */
   public TcpKeepaliveOption(int t) {
     super(EDNSOption.Code.TCP_KEEPALIVE);
@@ -43,7 +43,7 @@ public class TcpKeepaliveOption extends EDNSOption {
    * Constructor for an option with a given timeout. As the timeout has a coarser granularity than
    * the {@link Duration} class, values are rounded down.
    *
-   * @param t the timeout time, must not be negative and must be lower than 6553.5 seconds
+   * @param t the timeout time, must not be negative and must be lower than 6553.5 seconds.
    */
   public TcpKeepaliveOption(Duration t) {
     super(EDNSOption.Code.TCP_KEEPALIVE);
@@ -57,7 +57,7 @@ public class TcpKeepaliveOption extends EDNSOption {
   /**
    * Returns the timeout.
    *
-   * @return the timeout in 100ms units
+   * @return the timeout in 100ms units.
    */
   public OptionalInt getTimeout() {
     return timeout == null ? OptionalInt.empty() : OptionalInt.of(timeout);
@@ -66,7 +66,7 @@ public class TcpKeepaliveOption extends EDNSOption {
   /**
    * Returns the timeout as a {@link Duration}.
    *
-   * @return the timeout
+   * @return the timeout.
    */
   public Optional<Duration> getTimeoutDuration() {
     return timeout != null ? Optional.of(Duration.ofMillis(timeout * 100L)) : Optional.empty();
@@ -110,7 +110,7 @@ public class TcpKeepaliveOption extends EDNSOption {
   /**
    * Returns a string representation of the option parameters.
    *
-   * @return the string representation
+   * @return the string representation.
    */
   @Override
   String optionToString() {

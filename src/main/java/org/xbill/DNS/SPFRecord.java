@@ -6,7 +6,7 @@ package org.xbill.DNS;
 import java.util.List;
 
 /**
- * Sender Policy Framework (discontinued in RFC 7208)
+ * Sender Policy Framework (discontinued in RFC 7208).
  *
  * <p>Status: Common (widely deployed).
  *
@@ -19,13 +19,13 @@ public class SPFRecord extends TXTBase {
   SPFRecord() {}
 
   /**
-   * Creates a SPF Record from the given data
+   * Creates a SPF Record from the given data.
    *
    * <p><b>Important</b>: {@code strings} is interpreted as a Java string, in standard platform
    * encoding. Characters outside the ASCII-range will be encoded.
    *
-   * @param strings The text strings
-   * @throws IllegalArgumentException One of the strings has invalid escapes
+   * @param strings The text strings.
+   * @throws IllegalArgumentException One of the strings has invalid escapes.
    */
   public SPFRecord(Name name, int dclass, long ttl, List<String> strings) {
     super(name, Type.SPF, dclass, ttl, strings);
@@ -37,8 +37,8 @@ public class SPFRecord extends TXTBase {
    * <p><b>Important</b>: {@code string} is interpreted as a Java string, in standard platform
    * encoding. Characters outside the ASCII-range will be encoded.
    *
-   * @param string One text string
-   * @throws IllegalArgumentException The string has invalid escapes
+   * @param string One text string.
+   * @throws IllegalArgumentException The string has invalid escapes.
    */
   public SPFRecord(Name name, int dclass, long ttl, String string) {
     super(name, Type.SPF, dclass, ttl, string);

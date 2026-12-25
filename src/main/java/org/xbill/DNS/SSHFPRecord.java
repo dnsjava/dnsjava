@@ -127,7 +127,7 @@ public class SSHFPRecord extends Record {
     return digestType;
   }
 
-  /** Returns the fingerprint */
+  /** Returns the fingerprint. */
   public byte[] getFingerPrint() {
     return fingerprint;
   }

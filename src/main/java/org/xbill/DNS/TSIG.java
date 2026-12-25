@@ -59,7 +59,7 @@ public class TSIG {
    * The domain name representing the HMAC-MD5 algorithm.
    *
    * @see <a href="https://datatracker.ietf.org/doc/html/rfc8945">RFC 8945</a>
-   * @deprecated use {@link #HMAC_MD5}
+   * @deprecated use {@link #HMAC_MD5}.
    */
   @Deprecated public static final Name HMAC = HMAC_MD5;
 
@@ -162,8 +162,8 @@ public class TSIG {
    * Convert an algorithm String to its equivalent Name.
    *
    * @param alg String containing name of algorithm.
-   * @return Name object for algorithm
-   * @throws IllegalArgumentException The algorithm is null or invalid.
+   * @return Name object for algorithm.
+   * @throws IllegalArgumentException The algorithm is {@code null} or invalid.
    */
   public static Name algorithmToName(String alg) {
     if (alg == null) {
@@ -209,9 +209,9 @@ public class TSIG {
   /**
    * Convert an algorithm Name to a string.
    *
-   * @param name Name object
-   * @return String equivalent
-   * @deprecated Returns java algorithm name, will be made private in 4.0
+   * @param name Name object.
+   * @return String equivalent.
+   * @deprecated Returns java algorithm name, will be made private in 4.0.
    */
   @Deprecated
   public static String nameToAlgorithm(Name name) {
@@ -236,11 +236,11 @@ public class TSIG {
   private final Mac sharedHmac;
 
   /**
-   * Verifies the data (computes the secure hash and compares it to the input)
+   * Verifies the data (computes the secure hash and compares it to the input).
    *
-   * @param expected The expected (locally calculated) signature
-   * @param signature The signature to compare against
-   * @return true if the signature matches, false otherwise
+   * @param expected The expected (locally calculated) signature.
+   * @param signature The signature to compare against.
+   * @return {@code true} if the signature matches, {@code false} otherwise.
    */
   private static boolean verify(byte[] expected, byte[] signature) {
     if (signature.length < expected.length) {
@@ -275,9 +275,9 @@ public class TSIG {
    *
    * @param name The name of the shared key.
    * @param key The shared key's data represented as a base64 encoded string.
-   * @throws IllegalArgumentException The key name is an invalid name
-   * @throws IllegalArgumentException The key data is improperly encoded
-   * @throws NullPointerException key is null
+   * @throws IllegalArgumentException The key name is an invalid name.
+   * @throws IllegalArgumentException The key data is improperly encoded.
+   * @throws NullPointerException key is {@code null}.
    * @since 3.2
    */
   public TSIG(Name algorithm, Name name, String key) {
@@ -327,8 +327,8 @@ public class TSIG {
    * Creates a new TSIG key from a pre-initialized Mac instance. This assumes that init() has
    * already been called on the mac to set up the key.
    *
-   * @param mac The JCE HMAC object
-   * @param name The name of the key
+   * @param mac The JCE HMAC object.
+   * @param name The name of the key.
    * @deprecated Use one of the constructors that specifies an algorithm and key.
    */
   @Deprecated
@@ -359,8 +359,8 @@ public class TSIG {
    *
    * @param name The name of the shared key.
    * @param key The shared key's data represented as a base64 encoded string.
-   * @throws IllegalArgumentException The key name is an invalid name
-   * @throws IllegalArgumentException The key data is improperly encoded
+   * @throws IllegalArgumentException The key name is an invalid name.
+   * @throws IllegalArgumentException The key data is improperly encoded.
    */
   public TSIG(Name algorithm, String name, String key) {
     byte[] keyBytes = base64.fromString(key);
@@ -398,8 +398,8 @@ public class TSIG {
    *     The trailing &quot;.&quot; can be omitted.
    * @param name The name of the shared key.
    * @param key The shared key's data represented as a base64 encoded string.
-   * @throws IllegalArgumentException The key name is an invalid name
-   * @throws IllegalArgumentException The key data is improperly encoded
+   * @throws IllegalArgumentException The key name is an invalid name.
+   * @throws IllegalArgumentException The key data is improperly encoded.
    * @see <a href="https://datatracker.ietf.org/doc/html/rfc8945">RFC 8945</a>
    * @apiNote Do NOT use the MD5 algorithms anymore.
    */
@@ -411,10 +411,10 @@ public class TSIG {
    * Creates a new TSIG object with the {@link #HMAC_MD5} algorithm, which can be used to sign or
    * verify a message.
    *
-   * @param name The name of the shared key
+   * @param name The name of the shared key.
    * @param key The shared key's data, represented as a base64 encoded string.
-   * @throws IllegalArgumentException The key name is an invalid name
-   * @throws IllegalArgumentException The key data is improperly encoded
+   * @throws IllegalArgumentException The key name is an invalid name.
+   * @throws IllegalArgumentException The key data is improperly encoded.
    * @deprecated Use {@link #TSIG(Name, String, String)} to explicitly specify an algorithm.
    */
   @Deprecated
@@ -428,9 +428,9 @@ public class TSIG {
    * @param str The TSIG key, in the form name:secret, name/secret, alg:name:secret, or
    *     alg/name/secret. If no algorithm is specified, the default of {@link #HMAC_MD5} is used.
    * @throws IllegalArgumentException The string does not contain both a name and secret.
-   * @throws IllegalArgumentException The key name is an invalid name
-   * @throws IllegalArgumentException The key data is improperly encoded
-   * @deprecated Use an explicit constructor
+   * @throws IllegalArgumentException The key name is an invalid name.
+   * @throws IllegalArgumentException The key data is improperly encoded.
+   * @deprecated Use an explicit constructor.
    */
   @Deprecated
   public static TSIG fromString(String str) {
@@ -448,11 +448,11 @@ public class TSIG {
   /**
    * Generates a TSIG record with a specific error for a message that has been rendered.
    *
-   * @param m The message
+   * @param m The message.
    * @param b The rendered message. Implementations are allowed to modify the contents.
-   * @param error The error
-   * @param old If this message is a response, the TSIG from the request
-   * @return The TSIG record to be added to the message
+   * @param error The error.
+   * @param old If this message is a response, the TSIG from the request.
+   * @return The TSIG record to be added to the message.
    */
   public TSIGRecord generate(Message m, byte[] b, int error, TSIGRecord old) {
     return generate(m, b, error, old, true);
@@ -461,15 +461,15 @@ public class TSIG {
   /**
    * Generates a TSIG record with a specific error for a message that has been rendered.
    *
-   * @param m The message
+   * @param m The message.
    * @param b The rendered message. Implementations are allowed to modify the contents.
-   * @param error The error
-   * @param old If this message is a response, the TSIG from the request
+   * @param error The error.
+   * @param old If this message is a response, the TSIG from the request.
    * @param fullSignature {@code true} if this {@link TSIGRecord} is to be added to the first of
    *     many messages in a TCP connection and all TSIG variables (rfc8945, 4.3.3) should be
    *     included in the signature. {@code false} for subsequent messages with reduced TSIG
    *     variables set (rfc8945, 5.3.1).
-   * @return The TSIG record to be added to the message
+   * @return The TSIG record to be added to the message.
    * @since 3.2
    */
   public TSIGRecord generate(
@@ -485,17 +485,17 @@ public class TSIG {
   /**
    * Generates a TSIG record with a specific error for a message that has been rendered.
    *
-   * @param m The message
-   * @param b The rendered message
-   * @param error The error
-   * @param old If this message is a response, the TSIG from the request
+   * @param m The message.
+   * @param b The rendered message.
+   * @param error The error.
+   * @param old If this message is a response, the TSIG from the request.
    * @param fullSignature {@code true} if this {@link TSIGRecord} is to be added to the first of
    *     many messages in a TCP connection and all TSIG variables (rfc8945, 4.3.3) should be
    *     included in the signature. {@code false} for subsequent messages with reduced TSIG
    *     variables set (rfc8945, 5.3.1).
    * @param hmac A mac instance to reuse for a stream of messages to sign, e.g. when doing a zone
    *     transfer.
-   * @return The TSIG record to be added to the message
+   * @return The TSIG record to be added to the message.
    */
   private TSIGRecord generate(
       Message m, byte[] b, int error, TSIGRecord old, boolean fullSignature, Mac hmac) {
@@ -576,10 +576,10 @@ public class TSIG {
   }
 
   /**
-   * Generates a TSIG record for a message and adds it to the message
+   * Generates a TSIG record for a message and adds it to the message.
    *
-   * @param m The message
-   * @param old If this message is a response, the TSIG from the request
+   * @param m The message.
+   * @param old If this message is a response, the TSIG from the request.
    */
   public void apply(Message m, TSIGRecord old) {
     apply(m, Rcode.NOERROR, old, true);
@@ -588,9 +588,9 @@ public class TSIG {
   /**
    * Generates a TSIG record with a specific error for a message and adds it to the message.
    *
-   * @param m The message
-   * @param error The error
-   * @param old If this message is a response, the TSIG from the request
+   * @param m The message.
+   * @param error The error.
+   * @param old If this message is a response, the TSIG from the request.
    */
   public void apply(Message m, int error, TSIGRecord old) {
     apply(m, error, old, true);
@@ -599,8 +599,8 @@ public class TSIG {
   /**
    * Generates a TSIG record with a specific error for a message and adds it to the message.
    *
-   * @param m The message
-   * @param old If this message is a response, the TSIG from the request
+   * @param m The message.
+   * @param old If this message is a response, the TSIG from the request.
    * @param fullSignature {@code true} if this message is the first of many in a TCP connection and
    *     all TSIG variables (rfc8945, 4.3.3) should be included in the signature. {@code false} for
    *     subsequent messages with reduced TSIG variables set (rfc8945, 5.3.1).
@@ -613,9 +613,9 @@ public class TSIG {
   /**
    * Generates a TSIG record with a specific error for a message and adds it to the message.
    *
-   * @param m The message
-   * @param error The error
-   * @param old If this message is a response, the TSIG from the request
+   * @param m The message.
+   * @param error The error.
+   * @param old If this message is a response, the TSIG from the request.
    * @param fullSignature {@code true} if this message is the first of many in a TCP connection and
    *     all TSIG variables (rfc8945, 4.3.3) should be included in the signature. {@code false} for
    *     subsequent messages with reduced TSIG variables set (rfc8945, 5.3.1).
@@ -628,14 +628,14 @@ public class TSIG {
   }
 
   /**
-   * Generates a TSIG record for a message and adds it to the message
+   * Generates a TSIG record for a message and adds it to the message.
    *
-   * @param m The message
-   * @param old If this message is a response, the TSIG from the request
+   * @param m The message.
+   * @param old If this message is a response, the TSIG from the request.
    * @param fullSignature {@code true} if this message is the first of many in a TCP connection and
    *     all TSIG variables (rfc8945, 4.3.3) should be included in the signature. {@code false} for
    *     subsequent messages with reduced TSIG variables set (rfc8945, 5.3.1).
-   * @deprecated use {@link #apply(Message, TSIGRecord, boolean)}
+   * @deprecated use {@link #apply(Message, TSIGRecord, boolean)}.
    */
   @Deprecated
   public void applyStream(Message m, TSIGRecord old, boolean fullSignature) {
@@ -649,15 +649,15 @@ public class TSIG {
    *
    * <p>Use {@link StreamVerifier} to validate multiple messages in a stream.
    *
-   * @param m The message
+   * @param m The message.
    * @param b An array containing the message in unparsed form. This is necessary since TSIG signs
    *     the message in wire format, and we can't recreate the exact wire format (with the same name
    *     compression).
-   * @param length unused
-   * @param old If this message is a response, the TSIG from the request
-   * @return The result of the verification (as an Rcode)
+   * @param length unused.
+   * @param old If this message is a response, the TSIG from the request.
+   * @return The result of the verification (as a Rcode).
    * @see Rcode
-   * @deprecated use {@link #verify(Message, byte[], TSIGRecord)}
+   * @deprecated use {@link #verify(Message, byte[], TSIGRecord)}.
    */
   @Deprecated
   public byte verify(Message m, byte[] b, int length, TSIGRecord old) {
@@ -671,12 +671,12 @@ public class TSIG {
    *
    * <p>Use {@link StreamVerifier} to validate multiple messages in a stream.
    *
-   * @param m The message to verify
+   * @param m The message to verify.
    * @param messageBytes An array containing the message in unparsed form. This is necessary since
    *     TSIG signs the message in wire format, and we can't recreate the exact wire format (with
    *     the same name compression).
-   * @param requestTSIG If this message is a response, the TSIG from the request
-   * @return The result of the verification (as an Rcode)
+   * @param requestTSIG If this message is a response, the TSIG from the request.
+   * @return The result of the verification (as a Rcode).
    * @see Rcode
    */
   public int verify(Message m, byte[] messageBytes, TSIGRecord requestTSIG) {
@@ -690,15 +690,15 @@ public class TSIG {
    *
    * <p>Use {@link StreamVerifier} to validate multiple messages in a stream.
    *
-   * @param m The message to verify
+   * @param m The message to verify.
    * @param messageBytes An array containing the message in unparsed form. This is necessary since
    *     TSIG signs the message in wire format, and we can't recreate the exact wire format (with
    *     the same name compression).
-   * @param requestTSIG If this message is a response, the TSIG from the request
+   * @param requestTSIG If this message is a response, the TSIG from the request.
    * @param fullSignature {@code true} if this message is the first of many in a TCP connection and
    *     all TSIG variables (rfc8945, 4.3.3) should be included in the signature. {@code false} for
    *     subsequent messages with reduced TSIG variables set (rfc8945, 5.3.1).
-   * @return The result of the verification (as an Rcode)
+   * @return The result of the verification (as a Rcode).
    * @see Rcode
    * @since 3.2
    */
@@ -711,15 +711,15 @@ public class TSIG {
    * TSIG is expected to be present, it is an error if one is not present. After calling this
    * routine, Message.isVerified() may be called on this message.
    *
-   * @param m The message to verify
+   * @param m The message to verify.
    * @param messageBytes An array containing the message in unparsed form. This is necessary since
    *     TSIG signs the message in wire format, and we can't recreate the exact wire format (with
    *     the same name compression).
-   * @param requestTSIG If this message is a response, the TSIG from the request
+   * @param requestTSIG If this message is a response, the TSIG from the request.
    * @param fullSignature {@code true} if this message is the first of many in a TCP connection and
    *     all TSIG variables (rfc8945, 4.3.3) should be included in the signature. {@code false} for
    *     subsequent messages with reduced TSIG variables set (rfc8945, 5.3.1).
-   * @return The result of the verification (as an Rcode)
+   * @return The result of the verification (as a Rcode).
    * @see Rcode
    */
   private int verify(
@@ -995,7 +995,7 @@ public class TSIG {
     /** {@code null} or the detailed error when validation failed due to a {@link Rcode#FORMERR}. */
     @Getter private String errorMessage;
 
-    /** Creates an object to verify a multiple message response */
+    /** Creates an object to verify a multiple message response. */
     public StreamVerifier(TSIG tsig, TSIGRecord queryTsig) {
       key = tsig;
       sharedHmac = key.initHmac();
@@ -1014,9 +1014,9 @@ public class TSIG {
      * specify the last message or check that the message is verified with {@link
      * Message#isVerified()}.
      *
-     * @param message The message
-     * @param messageBytes The message in unparsed form
-     * @return The result of the verification (as an Rcode)
+     * @param message The message.
+     * @param messageBytes The message in unparsed form.
+     * @return The result of the verification (as a Rcode).
      * @see Rcode
      */
     public int verify(Message message, byte[] messageBytes) {
@@ -1029,10 +1029,11 @@ public class TSIG {
      * in between. After calling this routine, {@link Message#isVerified()} may be called on this
      * message.
      *
-     * @param message The message
-     * @param messageBytes The message in unparsed form
-     * @param isLastMessage If true, verifies that the {@link Message} has an {@link TSIGRecord}.
-     * @return The result of the verification (as an Rcode)
+     * @param message The message.
+     * @param messageBytes The message in unparsed form.
+     * @param isLastMessage If {@code true}, verifies that the {@link Message} has an {@link
+     *     TSIGRecord}.
+     * @return The result of the verification (as a Rcode).
      * @see Rcode
      * @since 3.5.3
      */

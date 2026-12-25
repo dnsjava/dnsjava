@@ -18,18 +18,18 @@ public class DNSInput {
   private int savedEnd;
 
   /**
-   * Creates a new DNSInput
+   * Creates a new DNSInput.
    *
-   * @param input The byte array to read from
+   * @param input The byte array to read from.
    */
   public DNSInput(byte[] input) {
     this(ByteBuffer.wrap(input));
   }
 
   /**
-   * Creates a new DNSInput from the given {@link ByteBuffer}
+   * Creates a new DNSInput from the given {@link ByteBuffer}.
    *
-   * @param byteBuffer The ByteBuffer
+   * @param byteBuffer The ByteBuffer.
    */
   public DNSInput(ByteBuffer byteBuffer) {
     this.byteBuffer = byteBuffer;

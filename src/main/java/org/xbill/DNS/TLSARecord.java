@@ -7,7 +7,7 @@ import java.io.IOException;
 import org.xbill.DNS.utils.base16;
 
 /**
- * Transport Layer Security Authentication
+ * Transport Layer Security Authentication.
  *
  * <p>Status: Common (widely deployed).
  *
@@ -47,7 +47,7 @@ public class TLSARecord extends Record {
   public static class MatchingType {
     private MatchingType() {}
 
-    /** Exact match on selected content */
+    /** Exact match on selected content. */
     public static final int EXACT = 0;
 
     /**
@@ -73,7 +73,7 @@ public class TLSARecord extends Record {
   TLSARecord() {}
 
   /**
-   * Creates an TLSA Record from the given data
+   * Creates an TLSA Record from the given data.
    *
    * @param certificateUsage The provided association that will be used to match the certificate
    *     presented in the TLS handshake.
@@ -103,7 +103,7 @@ public class TLSARecord extends Record {
   }
 
   /**
-   * Creates an TLSA Record from the given data
+   * Creates an TLSA Record from the given data.
    *
    * @param certificateUsage The provided association that will be used to match the certificate
    *     presented in the TLS handshake.
@@ -150,7 +150,7 @@ public class TLSARecord extends Record {
     certificateAssociationData = st.getHex(true);
   }
 
-  /** Converts rdata to a String */
+  /** Converts rdata to a String. */
   @Override
   protected String rrToString() {
     return certificateUsage
@@ -170,22 +170,22 @@ public class TLSARecord extends Record {
     out.writeByteArray(certificateAssociationData);
   }
 
-  /** Returns the certificate usage of the TLSA record */
+  /** Returns the certificate usage of the TLSA record. */
   public int getCertificateUsage() {
     return certificateUsage;
   }
 
-  /** Returns the selector of the TLSA record */
+  /** Returns the selector of the TLSA record. */
   public int getSelector() {
     return selector;
   }
 
-  /** Returns the matching type of the TLSA record */
+  /** Returns the matching type of the TLSA record. */
   public int getMatchingType() {
     return matchingType;
   }
 
-  /** Returns the certificate associate data of this TLSA record */
+  /** Returns the certificate associate data of this TLSA record. */
   public final byte[] getCertificateAssociationData() {
     return certificateAssociationData;
   }

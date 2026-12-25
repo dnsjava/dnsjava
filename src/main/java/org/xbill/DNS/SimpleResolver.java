@@ -32,10 +32,10 @@ import org.xbill.DNS.io.IoClientFactory;
 @Slf4j
 public class SimpleResolver implements Resolver {
 
-  /** The default port to send queries to */
+  /** The default port to send queries to. */
   public static final int DEFAULT_PORT = 53;
 
-  /** The default EDNS payload size */
+  /** The default EDNS payload size. */
   public static final int DEFAULT_EDNS_PAYLOADSIZE = 1280;
 
   private InetSocketAddress address;
@@ -63,16 +63,16 @@ public class SimpleResolver implements Resolver {
    * default host is used.
    *
    * @see ResolverConfig
-   * @exception UnknownHostException Failure occurred while finding the host
+   * @exception UnknownHostException Failure occurred while finding the host.
    */
   public SimpleResolver() throws UnknownHostException {
     this((String) null);
   }
 
   /**
-   * Creates a SimpleResolver that will query the specified host
+   * Creates a SimpleResolver that will query the specified host.
    *
-   * @exception UnknownHostException Failure occurred while finding the host
+   * @exception UnknownHostException Failure occurred while finding the host.
    */
   public SimpleResolver(String hostname) throws UnknownHostException {
     if (hostname == null) {
@@ -94,12 +94,12 @@ public class SimpleResolver implements Resolver {
     address = new InetSocketAddress(addr, DEFAULT_PORT);
   }
 
-  /** Creates a SimpleResolver that will query the specified host */
+  /** Creates a SimpleResolver that will query the specified host. */
   public SimpleResolver(InetSocketAddress host) {
     address = Objects.requireNonNull(host, "host must not be null");
   }
 
-  /** Creates a SimpleResolver that will query the specified host */
+  /** Creates a SimpleResolver that will query the specified host. */
   public SimpleResolver(InetAddress host) {
     Objects.requireNonNull(host, "host must not be null");
     address = new InetSocketAddress(host, DEFAULT_PORT);
@@ -115,18 +115,18 @@ public class SimpleResolver implements Resolver {
     return address;
   }
 
-  /** Sets the default host (initially localhost) to query */
+  /** Sets the default host (initially localhost) to query. */
   public static void setDefaultResolver(InetSocketAddress hostname) {
     defaultResolver = hostname;
   }
 
-  /** Sets the default host (initially localhost) to query */
+  /** Sets the default host (initially localhost) to query. */
   public static void setDefaultResolver(String hostname) {
     defaultResolver = new InetSocketAddress(hostname, DEFAULT_PORT);
   }
 
   /**
-   * Gets the port to communicate with on the server
+   * Gets the port to communicate with on the server.
    *
    * @since 3.2
    */
@@ -142,16 +142,16 @@ public class SimpleResolver implements Resolver {
   /**
    * Sets the address of the server to communicate with.
    *
-   * @param addr The address of the DNS server
+   * @param addr The address of the DNS server.
    */
   public void setAddress(InetSocketAddress addr) {
     address = addr;
   }
 
   /**
-   * Sets the address of the server to communicate with (on the default DNS port)
+   * Sets the address of the server to communicate with (on the default DNS port).
    *
-   * @param addr The address of the DNS server
+   * @param addr The address of the DNS server.
    */
   public void setAddress(InetAddress addr) {
     address = new InetSocketAddress(addr, address.getPort());
@@ -176,7 +176,7 @@ public class SimpleResolver implements Resolver {
   }
 
   /**
-   * Gets whether TCP connections will be used by default
+   * Gets whether TCP connections will be used by default.
    *
    * @since 3.2
    */
@@ -216,7 +216,7 @@ public class SimpleResolver implements Resolver {
   /**
    * Sets the EDNS information on outgoing messages.
    *
-   * @param optRecord the {@link OPTRecord} for EDNS options or null to disable EDNS.
+   * @param optRecord the {@link OPTRecord} for EDNS options or {@code null} to disable EDNS.
    * @see #setEDNS(int, int, int, List)
    * @since 3.2
    */
@@ -307,7 +307,7 @@ public class SimpleResolver implements Resolver {
   /**
    * Asynchronously sends a message to a single server.
    *
-   * @param query The query to send
+   * @param query The query to send.
    * @return A future that completes when the response has arrived.
    */
   @Override
@@ -318,7 +318,7 @@ public class SimpleResolver implements Resolver {
   /**
    * Asynchronously sends a message to a single server.
    *
-   * @param query The query to send
+   * @param query The query to send.
    * @param executor The service to use for async operations.
    * @return A future that completes when the response has arrived.
    */

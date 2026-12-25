@@ -273,7 +273,7 @@ public abstract class EDNSOption implements Serializable {
       codes.add(DEVICEID, "DeviceID");
     }
 
-    /** Converts an EDNS Option Code into its textual representation */
+    /** Converts an EDNS Option Code into its textual representation. */
     public static String string(int code) {
       return codes.getText(code);
     }
@@ -281,7 +281,7 @@ public abstract class EDNSOption implements Serializable {
     /**
      * Converts a textual representation of an EDNS Option Code into its numeric value.
      *
-     * @param s The textual representation of the option code
+     * @param s The textual representation of the option code.
      * @return The option code, or -1 on error.
      */
     public static int value(String s) {
@@ -304,7 +304,7 @@ public abstract class EDNSOption implements Serializable {
   /**
    * Returns the EDNS Option's code.
    *
-   * @return the option code
+   * @return the option code.
    */
   public int getCode() {
     return code;
@@ -313,7 +313,7 @@ public abstract class EDNSOption implements Serializable {
   /**
    * Returns the EDNS Option's data, as a byte array.
    *
-   * @return the option data
+   * @return the option data.
    */
   byte[] getData() {
     DNSOutput out = new DNSOutput();
@@ -423,8 +423,8 @@ public abstract class EDNSOption implements Serializable {
   /**
    * Determines if two EDNS Options are identical.
    *
-   * @param arg The option to compare to
-   * @return true if the options are equal, false otherwise.
+   * @param arg The option to compare to.
+   * @return {@code true} if the options are equal, {@code false} otherwise.
    */
   @Override
   public boolean equals(Object arg) {

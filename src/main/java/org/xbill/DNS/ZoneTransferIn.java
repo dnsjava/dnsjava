@@ -79,10 +79,10 @@ public class ZoneTransferIn {
     /** The ending serial number of this delta. */
     public long end;
 
-    /** A list of records added between the start and end versions */
+    /** A list of records added between the start and end versions. */
     public List<Record> adds;
 
-    /** A list of records deleted between the start and end versions */
+    /** A list of records deleted between the start and end versions. */
     public List<Record> deletes;
 
     private Delta() {
@@ -191,7 +191,7 @@ public class ZoneTransferIn {
    *
    * @param zone The zone to transfer.
    * @param address The host/port from which to transfer the zone.
-   * @param key The TSIG key used to authenticate the transfer, or null.
+   * @param key The TSIG key used to authenticate the transfer, or {@code null}.
    * @return The ZoneTransferIn object.
    */
   public static ZoneTransferIn newAXFR(Name zone, SocketAddress address, TSIG key) {
@@ -204,7 +204,7 @@ public class ZoneTransferIn {
    * @param zone The zone to transfer.
    * @param host The host from which to transfer the zone.
    * @param port The port to connect to on the server, or 0 for the default.
-   * @param key The TSIG key used to authenticate the transfer, or null.
+   * @param key The TSIG key used to authenticate the transfer, or {@code null}.
    * @return The ZoneTransferIn object.
    */
   public static ZoneTransferIn newAXFR(Name zone, String host, int port, TSIG key) {
@@ -219,7 +219,7 @@ public class ZoneTransferIn {
    *
    * @param zone The zone to transfer.
    * @param host The host from which to transfer the zone.
-   * @param key The TSIG key used to authenticate the transfer, or null.
+   * @param key The TSIG key used to authenticate the transfer, or {@code null}.
    * @return The ZoneTransferIn object.
    */
   public static ZoneTransferIn newAXFR(Name zone, String host, TSIG key) {
@@ -231,9 +231,9 @@ public class ZoneTransferIn {
    *
    * @param zone The zone to transfer.
    * @param serial The existing serial number.
-   * @param fallback If true, fall back to AXFR if IXFR is not supported.
+   * @param fallback If {@code true}, fall back to AXFR if IXFR is not supported.
    * @param address The host/port from which to transfer the zone.
-   * @param key The TSIG key used to authenticate the transfer, or null.
+   * @param key The TSIG key used to authenticate the transfer, or {@code null}.
    * @return The ZoneTransferIn object.
    */
   public static ZoneTransferIn newIXFR(
@@ -246,10 +246,10 @@ public class ZoneTransferIn {
    *
    * @param zone The zone to transfer.
    * @param serial The existing serial number.
-   * @param fallback If true, fall back to AXFR if IXFR is not supported.
+   * @param fallback If {@code true}, fall back to AXFR if IXFR is not supported.
    * @param host The host from which to transfer the zone.
    * @param port The port to connect to on the server, or 0 for the default.
-   * @param key The TSIG key used to authenticate the transfer, or null.
+   * @param key The TSIG key used to authenticate the transfer, or {@code null}.
    * @return The ZoneTransferIn object.
    */
   public static ZoneTransferIn newIXFR(
@@ -265,9 +265,9 @@ public class ZoneTransferIn {
    *
    * @param zone The zone to transfer.
    * @param serial The existing serial number.
-   * @param fallback If true, fall back to AXFR if IXFR is not supported.
+   * @param fallback If {@code true}, fall back to AXFR if IXFR is not supported.
    * @param host The host from which to transfer the zone.
-   * @param key The TSIG key used to authenticate the transfer, or null.
+   * @param key The TSIG key used to authenticate the transfer, or {@code null}.
    * @return The ZoneTransferIn object.
    */
   public static ZoneTransferIn newIXFR(
@@ -289,7 +289,7 @@ public class ZoneTransferIn {
    * Sets a timeout on this zone transfer. The default is 900 seconds (15 minutes).
    *
    * @param secs The maximum amount of time that this zone transfer can take.
-   * @deprecated use {@link #setTimeout(Duration)}
+   * @deprecated use {@link #setTimeout(Duration)}.
    */
   @Deprecated
   public void setTimeout(int secs) {
@@ -570,7 +570,7 @@ public class ZoneTransferIn {
 
   /**
    * Does the zone transfer using an internal handler. Results can be obtained by calling {@link
-   * #getAXFR()} or getIXFR
+   * #getAXFR()} or getIXFR.
    *
    * @throws IOException The zone transfer failed to due an IO problem.
    * @throws ZoneTransferException The zone transfer failed to due a problem with the zone transfer

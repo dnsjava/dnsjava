@@ -42,13 +42,13 @@ public class Message implements Cloneable {
   int tsigState;
   int sig0start;
 
-  /** The message was not signed */
+  /** The message was not signed. */
   static final int TSIG_UNSIGNED = 0;
 
-  /** The message was signed and verification succeeded */
+  /** The message was signed and verification succeeded. */
   static final int TSIG_VERIFIED = 1;
 
-  /** The message was an unsigned message in multiple-message response */
+  /** The message was an unsigned message in multiple-message response. */
   static final int TSIG_INTERMEDIATE = 2;
 
   /** The message was signed and no verification was attempted. */
@@ -71,12 +71,12 @@ public class Message implements Cloneable {
     header.incCount(Section.QUESTION);
   }
 
-  /** Creates a new Message with the specified Message ID */
+  /** Creates a new Message with the specified Message ID. */
   public Message(int id) {
     this(new Header(id));
   }
 
-  /** Creates a new Message with a random Message ID */
+  /** Creates a new Message with a random Message ID. */
   public Message() {
     this(new Header());
   }
@@ -84,7 +84,7 @@ public class Message implements Cloneable {
   /**
    * Creates a new Message with a random Message ID suitable for sending as a query.
    *
-   * @param r A record containing the question
+   * @param r A record containing the question.
    */
   public static Message newQuery(Record r) {
     Message m = new Message();
@@ -98,7 +98,7 @@ public class Message implements Cloneable {
    * Creates a new Message to contain a dynamic update. A random Message ID and the zone are filled
    * in.
    *
-   * @param zone The zone to be updated
+   * @param zone The zone to be updated.
    */
   public static Message newUpdate(Name zone) {
     return new Update(zone);
@@ -151,7 +151,7 @@ public class Message implements Cloneable {
   }
 
   /**
-   * Creates a new Message from its DNS wire format representation
+   * Creates a new Message from its DNS wire format representation.
    *
    * @param b A byte array containing the DNS Message.
    */
@@ -160,7 +160,7 @@ public class Message implements Cloneable {
   }
 
   /**
-   * Creates a new Message from its DNS wire format representation
+   * Creates a new Message from its DNS wire format representation.
    *
    * @param byteBuffer A ByteBuffer containing the DNS Message.
    */
@@ -381,7 +381,7 @@ public class Message implements Cloneable {
    *
    * @see Record
    * @see Section
-   * @deprecated use {@link #getSection(int)}
+   * @deprecated use {@link #getSection(int)}.
    */
   @Deprecated
   public Record[] getSectionArray(int section) {

@@ -4,7 +4,7 @@ package org.xbill.DNS;
 import java.util.List;
 
 /**
- * Service Location and Parameter Binding Record
+ * Service Location and Parameter Binding Record.
  *
  * <p>Status: Common (widely deployed).
  *

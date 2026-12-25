@@ -19,8 +19,8 @@ public class NIDRecord extends ILNPRecord {
   /**
    * Creates an NID record.
    *
-   * @param preference the relative preference
-   * @param nodeId the 64-bit node identifier
+   * @param preference the relative preference.
+   * @param nodeId the 64-bit node identifier.
    */
   public NIDRecord(Name name, int dclass, long ttl, int preference, long nodeId) {
     super(name, Type.NID, dclass, ttl, preference);

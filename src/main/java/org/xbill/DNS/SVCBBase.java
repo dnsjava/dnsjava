@@ -20,7 +20,7 @@ import java.util.stream.Collectors;
 import org.xbill.DNS.utils.base64;
 
 /**
- * Implements common functionality for SVCB and HTTPS records
+ * Implements common functionality for SVCB and HTTPS records.
  *
  * @since 3.3
  * @see <a href="https://datatracker.ietf.org/doc/html/rfc9460">RFC 9460</a>
@@ -138,7 +138,7 @@ public abstract class SVCBBase extends Record {
   /**
    * Pre-RFC constant for the {@link #ECH} SVC parameter.
    *
-   * @deprecated use {@link #ECH}
+   * @deprecated use {@link #ECH}.
    */
   @Deprecated public static final int ECHCONFIG = ECH;
 
@@ -818,7 +818,7 @@ public abstract class SVCBBase extends Record {
   /**
    * Pre-RFC class for {@link ParameterEch}.
    *
-   * @deprecated use {@link ParameterEch}
+   * @deprecated use {@link ParameterEch}.
    */
   @Deprecated
   public static class ParameterEchConfig extends ParameterBase {

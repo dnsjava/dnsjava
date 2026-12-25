@@ -22,7 +22,10 @@ import org.xbill.DNS.Record;
  */
 @Data
 public final class LookupResult {
-  /** An unmodifiable list of records that this instance wraps, may not be null but can be empty */
+  /**
+   * An unmodifiable list of records that this instance wraps, may not be {@code null} but can be
+   * empty.
+   */
   private final List<Record> records;
 
   /**
@@ -58,7 +61,8 @@ public final class LookupResult {
    * indirection a List of aliases.
    *
    * @param records a list of records to return.
-   * @param aliases a list of aliases discovered during lookup, or null if there was no indirection.
+   * @param aliases a list of aliases discovered during lookup, or {@code null} if there was no
+   *     indirection.
    * @deprecated This class is not intended for public instantiation.
    */
   @Deprecated

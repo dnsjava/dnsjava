@@ -11,7 +11,7 @@ import java.net.InetAddress;
 import org.xbill.DNS.utils.base64;
 
 /**
- * IPsec Keying Material (RFC 4025)
+ * IPsec Keying Material (RFC 4025).
  *
  * <p>Status: Exotic (specialized or rarely deployed).
  *
@@ -59,16 +59,16 @@ public class IPSECKEYRecord extends Record {
   public static class Gateway {
     private Gateway() {}
 
-    /** No gateway is present */
+    /** No gateway is present. */
     public static final int None = 0;
 
-    /** A 4-byte IPv4 address is present */
+    /** A 4-byte IPv4 address is present. */
     public static final int IPv4 = 1;
 
-    /** A 16-byte IPv6 address is present */
+    /** A 16-byte IPv6 address is present. */
     public static final int IPv6 = 2;
 
-    /** A wire-encoded domain name is present */
+    /** A wire-encoded domain name is present. */
     public static final int Name = 3;
   }
 
@@ -236,7 +236,7 @@ public class IPSECKEYRecord extends Record {
     return gateway;
   }
 
-  /** Returns the record's public key */
+  /** Returns the record's public key. */
   public byte[] getKey() {
     return key;
   }

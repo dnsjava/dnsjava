@@ -7,7 +7,7 @@ import lombok.RequiredArgsConstructor;
 @Getter
 @RequiredArgsConstructor
 enum SetResponseType {
-  /** The Cache contains no information about the requested name/type */
+  /** The Cache contains no information about the requested name/type. */
   UNKNOWN(false, true),
 
   /**

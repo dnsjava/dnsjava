@@ -17,7 +17,7 @@ public class MGRecord extends SingleNameBase {
   MGRecord() {}
 
   /**
-   * Creates a new MG Record with the given data
+   * Creates a new MG Record with the given data.
    *
    * @param mailbox The mailbox that is a member of the group specified by the domain.
    */
@@ -25,7 +25,7 @@ public class MGRecord extends SingleNameBase {
     super(name, Type.MG, dclass, ttl, mailbox, "mailbox");
   }
 
-  /** Gets the mailbox in the mail group specified by the domain */
+  /** Gets the mailbox in the mail group specified by the domain. */
   public Name getMailbox() {
     return getSingleName();
   }

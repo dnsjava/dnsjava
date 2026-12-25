@@ -14,10 +14,10 @@ import org.xbill.DNS.utils.base16;
  */
 public class CookieOption extends EDNSOption {
 
-  /** client cookie */
+  /** client cookie. */
   private byte[] clientCookie;
 
-  /** server cookie */
+  /** server cookie. */
   private byte[] serverCookie;
 
   /** Default constructor for constructing instance from binary representation. */
@@ -28,7 +28,7 @@ public class CookieOption extends EDNSOption {
   /**
    * Constructor.
    *
-   * @param clientCookie the client cookie, which must consist of eight bytes
+   * @param clientCookie the client cookie, which must consist of eight bytes.
    */
   public CookieOption(byte[] clientCookie) {
     this(clientCookie, null);
@@ -37,8 +37,8 @@ public class CookieOption extends EDNSOption {
   /**
    * Constructor.
    *
-   * @param clientCookie the client cookie, which must consist of eight bytes
-   * @param serverCookie the server cookie, which must consist of 8 to 32 bytes if present
+   * @param clientCookie the client cookie, which must consist of eight bytes.
+   * @param serverCookie the server cookie, which must consist of 8 to 32 bytes if present.
    */
   public CookieOption(byte[] clientCookie, byte[] serverCookie) {
     this();
@@ -62,7 +62,7 @@ public class CookieOption extends EDNSOption {
   /**
    * Returns the client cookie.
    *
-   * @return the client cookie
+   * @return the client cookie.
    */
   public byte[] getClientCookie() {
     return clientCookie;
@@ -71,7 +71,7 @@ public class CookieOption extends EDNSOption {
   /**
    * Returns the server cookie.
    *
-   * @return the server cookie
+   * @return the server cookie.
    */
   public Optional<byte[]> getServerCookie() {
     return Optional.ofNullable(serverCookie);
@@ -112,9 +112,9 @@ public class CookieOption extends EDNSOption {
   }
 
   /**
-   * Returns a string representation of the option parameters
+   * Returns a string representation of the option parameters.
    *
-   * @return the string representation
+   * @return the string representation.
    */
   @Override
   String optionToString() {

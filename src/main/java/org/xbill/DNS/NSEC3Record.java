@@ -45,7 +45,7 @@ public class NSEC3Record extends Record {
       digests.add(1, "SHA-1");
     }
 
-    /** Converts an algorithm into its textual representation */
+    /** Converts an algorithm into its textual representation. */
     public static String string(int alg) {
       return digests.getText(alg);
     }
@@ -54,14 +54,14 @@ public class NSEC3Record extends Record {
      * Converts a textual representation of an algorithm into its numeric code. Integers in the
      * range 0..255 are also accepted.
      *
-     * @param s The textual representation of the algorithm
+     * @param s The textual representation of the algorithm.
      * @return The algorithm code, or -1 on error.
      */
     public static int value(String s) {
       return digests.getValue(s);
     }
 
-    /** SHA-1 */
+    /** SHA-1. */
     public static final int SHA1 = 1;
   }
 
@@ -81,15 +81,15 @@ public class NSEC3Record extends Record {
   /**
    * Creates an NSEC3 record from the given data.
    *
-   * @param name The ownername of the NSEC3 record (base32'd hash plus zonename).
+   * @param name The owner name of the NSEC3 record (base32'd hash plus zone name).
    * @param dclass The class.
    * @param ttl The TTL.
    * @param hashAlg The hash algorithm.
    * @param flags The value of the flags field.
    * @param iterations The number of hash iterations.
-   * @param salt The salt to use (may be null).
-   * @param next The next hash (may not be null).
-   * @param types The types present at the original ownername.
+   * @param salt The salt to use (may be {@code null}).
+   * @param next The next hash (may not be {@code null}).
+   * @param types The types present at the original owner name.
    */
   public NSEC3Record(
       Name name,
@@ -194,7 +194,7 @@ public class NSEC3Record extends Record {
     types = new TypeBitmap(st);
   }
 
-  /** Converts rdata to a String */
+  /** Converts rdata to a String. */
   @Override
   protected String rrToString() {
     if (next == null || next.length == 0) {
@@ -224,32 +224,32 @@ public class NSEC3Record extends Record {
     return sb.toString();
   }
 
-  /** Returns the hash algorithm */
+  /** Returns the hash algorithm. */
   public int getHashAlgorithm() {
     return hashAlg;
   }
 
-  /** Returns the flags */
+  /** Returns the flags. */
   public int getFlags() {
     return flags;
   }
 
-  /** Returns the number of iterations */
+  /** Returns the number of iterations. */
   public int getIterations() {
     return iterations;
   }
 
-  /** Returns the salt */
+  /** Returns the salt. */
   public byte[] getSalt() {
     return salt;
   }
 
-  /** Returns the next hash */
+  /** Returns the next hash. */
   public byte[] getNext() {
     return next;
   }
 
-  /** Returns the set of types defined for this name */
+  /** Returns the set of types defined for this name. */
   public int[] getTypes() {
     return types.toArray();
   }
@@ -286,8 +286,8 @@ public class NSEC3Record extends Record {
   /**
    * Hashes a name with the parameters of this NSEC3 record.
    *
-   * @param name The name to hash
-   * @return The hashed version of the name
+   * @param name The name to hash.
+   * @return The hashed version of the name.
    * @throws NoSuchAlgorithmException The hash algorithm is unknown.
    */
   public byte[] hashName(Name name) throws NoSuchAlgorithmException {

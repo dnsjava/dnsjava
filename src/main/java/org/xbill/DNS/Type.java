@@ -7,14 +7,14 @@ import java.util.HashMap;
 import java.util.function.Supplier;
 
 /**
- * Constants and functions relating to DNS Types
+ * Constants and functions relating to DNS Types.
  *
  * @author Brian Wellington
  */
 public final class Type {
 
   /**
-   * {@link ARecord Address}
+   * {@link ARecord Address}.
    *
    * <p>Status: Common (widely deployed).
    *
@@ -23,7 +23,7 @@ public final class Type {
   public static final int A = 1;
 
   /**
-   * {@link NSRecord Name server}
+   * {@link NSRecord Name server}.
    *
    * <p>Status: Common (widely deployed).
    *
@@ -32,7 +32,7 @@ public final class Type {
   public static final int NS = 2;
 
   /**
-   * {@link MDRecord Mail destination}
+   * {@link MDRecord Mail destination}.
    *
    * <p>Status: Obsolete (obsolete, deprecated, superseded, or retained only for compatibility).
    *
@@ -41,7 +41,7 @@ public final class Type {
   public static final int MD = 3;
 
   /**
-   * {@link MFRecord Mail forwarder}
+   * {@link MFRecord Mail forwarder}.
    *
    * <p>Status: Obsolete (obsolete, deprecated, superseded, or retained only for compatibility).
    *
@@ -50,7 +50,7 @@ public final class Type {
   public static final int MF = 4;
 
   /**
-   * {@link CNAMERecord Canonical name (alias)}
+   * {@link CNAMERecord Canonical name (alias)}.
    *
    * <p>Status: Common (widely deployed).
    *
@@ -59,7 +59,7 @@ public final class Type {
   public static final int CNAME = 5;
 
   /**
-   * {@link SOARecord Start of authority}
+   * {@link SOARecord Start of authority}.
    *
    * <p>Status: Common (widely deployed).
    *
@@ -68,7 +68,7 @@ public final class Type {
   public static final int SOA = 6;
 
   /**
-   * {@link MBRecord Mailbox domain name}
+   * {@link MBRecord Mailbox domain name}.
    *
    * <p>Status: Exotic (specialized or rarely deployed).
    *
@@ -77,7 +77,7 @@ public final class Type {
   public static final int MB = 7;
 
   /**
-   * {@link MGRecord Mail group member}
+   * {@link MGRecord Mail group member}.
    *
    * <p>Status: Exotic (specialized or rarely deployed).
    *
@@ -86,7 +86,7 @@ public final class Type {
   public static final int MG = 8;
 
   /**
-   * {@link MRRecord Mail rename name}
+   * {@link MRRecord Mail rename name}.
    *
    * <p>Status: Exotic (specialized or rarely deployed).
    *
@@ -95,7 +95,7 @@ public final class Type {
   public static final int MR = 9;
 
   /**
-   * {@link NULLRecord Null record}
+   * {@link NULLRecord Null record}.
    *
    * <p>Status: Exotic (specialized or rarely deployed).
    *
@@ -104,7 +104,7 @@ public final class Type {
   public static final int NULL = 10;
 
   /**
-   * {@link WKSRecord Well known services}
+   * {@link WKSRecord Well known services}.
    *
    * <p>Status: Exotic (specialized or rarely deployed).
    *
@@ -113,7 +113,7 @@ public final class Type {
   public static final int WKS = 11;
 
   /**
-   * {@link PTRRecord Domain name pointer}
+   * {@link PTRRecord Domain name pointer}.
    *
    * <p>Status: Common (widely deployed).
    *
@@ -122,7 +122,7 @@ public final class Type {
   public static final int PTR = 12;
 
   /**
-   * {@link HINFORecord Host information}
+   * {@link HINFORecord Host information}.
    *
    * <p>Status: Exotic (specialized or rarely deployed).
    *
@@ -131,7 +131,7 @@ public final class Type {
   public static final int HINFO = 13;
 
   /**
-   * {@link MINFORecord Mailbox information}
+   * {@link MINFORecord Mailbox information}.
    *
    * <p>Status: Exotic (specialized or rarely deployed).
    *
@@ -140,7 +140,7 @@ public final class Type {
   public static final int MINFO = 14;
 
   /**
-   * {@link MXRecord Mail routing information}
+   * {@link MXRecord Mail routing information}.
    *
    * <p>Status: Common (widely deployed).
    *
@@ -149,7 +149,7 @@ public final class Type {
   public static final int MX = 15;
 
   /**
-   * {@link TXTRecord Text strings}
+   * {@link TXTRecord Text strings}.
    *
    * <p>Status: Common (widely deployed).
    *
@@ -158,7 +158,7 @@ public final class Type {
   public static final int TXT = 16;
 
   /**
-   * {@link RPRecord Responsible person}
+   * {@link RPRecord Responsible person}.
    *
    * <p>Status: Exotic (specialized or rarely deployed).
    *
@@ -167,7 +167,7 @@ public final class Type {
   public static final int RP = 17;
 
   /**
-   * {@link AFSDBRecord AFS cell database}
+   * {@link AFSDBRecord AFS cell database}.
    *
    * <p>Status: Exotic (specialized or rarely deployed).
    *
@@ -177,7 +177,7 @@ public final class Type {
   public static final int AFSDB = 18;
 
   /**
-   * {@link X25Record X.25 calling address}
+   * {@link X25Record X.25 calling address}.
    *
    * <p>Status: Exotic (specialized or rarely deployed).
    *
@@ -186,7 +186,7 @@ public final class Type {
   public static final int X25 = 19;
 
   /**
-   * {@link ISDNRecord ISDN calling address}
+   * {@link ISDNRecord ISDN calling address}.
    *
    * <p>Status: Exotic (specialized or rarely deployed).
    *
@@ -195,7 +195,7 @@ public final class Type {
   public static final int ISDN = 20;
 
   /**
-   * {@link RTRecord Router}
+   * {@link RTRecord Router}.
    *
    * <p>Status: Exotic (specialized or rarely deployed).
    *
@@ -204,7 +204,7 @@ public final class Type {
   public static final int RT = 21;
 
   /**
-   * {@link NSAPRecord NSAP address}
+   * {@link NSAPRecord NSAP address}.
    *
    * <p>Status: Obsolete (obsolete, deprecated, superseded, or retained only for compatibility).
    *
@@ -213,7 +213,7 @@ public final class Type {
   public static final int NSAP = 22;
 
   /**
-   * {@link NSAP_PTRRecord Reverse NSAP address}
+   * {@link NSAP_PTRRecord Reverse NSAP address}.
    *
    * <p>Status: Obsolete (obsolete, deprecated, superseded, or retained only for compatibility).
    *
@@ -222,7 +222,7 @@ public final class Type {
   public static final int NSAP_PTR = 23;
 
   /**
-   * {@link SIGRecord Signature}
+   * {@link SIGRecord Signature}.
    *
    * <p>Status: Obsolete (obsolete, deprecated, superseded, or retained only for compatibility).
    *
@@ -234,7 +234,7 @@ public final class Type {
   public static final int SIG = 24;
 
   /**
-   * {@link KEYRecord Key}
+   * {@link KEYRecord Key}.
    *
    * <p>Status: Obsolete (obsolete, deprecated, superseded, or retained only for compatibility).
    *
@@ -246,7 +246,7 @@ public final class Type {
   public static final int KEY = 25;
 
   /**
-   * {@link PXRecord X.400 mail mapping}
+   * {@link PXRecord X.400 mail mapping}.
    *
    * <p>Status: Exotic (specialized or rarely deployed).
    *
@@ -255,7 +255,7 @@ public final class Type {
   public static final int PX = 26;
 
   /**
-   * {@link GPOSRecord Geographical position}
+   * {@link GPOSRecord Geographical position}.
    *
    * <p>Status: Exotic (specialized or rarely deployed).
    *
@@ -264,7 +264,7 @@ public final class Type {
   public static final int GPOS = 27;
 
   /**
-   * {@link AAAARecord IPv6 address}
+   * {@link AAAARecord IPv6 address}.
    *
    * <p>Status: Common (widely deployed).
    *
@@ -273,7 +273,7 @@ public final class Type {
   public static final int AAAA = 28;
 
   /**
-   * {@link LOCRecord Location}
+   * {@link LOCRecord Location}.
    *
    * <p>Status: Exotic (specialized or rarely deployed).
    *
@@ -282,7 +282,7 @@ public final class Type {
   public static final int LOC = 29;
 
   /**
-   * {@link NXTRecord Next valid name in zone}
+   * {@link NXTRecord Next valid name in zone}.
    *
    * <p>Status: Obsolete (obsolete, deprecated, superseded, or retained only for compatibility).
    *
@@ -314,7 +314,7 @@ public final class Type {
   public static final int NIMLOC = 32;
 
   /**
-   * {@link SRVRecord Server selection}
+   * {@link SRVRecord Server selection}.
    *
    * <p>Status: Common (widely deployed).
    *
@@ -323,7 +323,7 @@ public final class Type {
   public static final int SRV = 33;
 
   /**
-   * ATM address
+   * ATM address.
    *
    * <p>Status: Registered (registered with IANA based on a non-RFC specification or external
    * registration).
@@ -331,7 +331,7 @@ public final class Type {
   public static final int ATMA = 34;
 
   /**
-   * {@link NAPTRRecord Naming authority pointer}
+   * {@link NAPTRRecord Naming authority pointer}.
    *
    * <p>Status: Common (widely deployed).
    *
@@ -340,7 +340,7 @@ public final class Type {
   public static final int NAPTR = 35;
 
   /**
-   * {@link KXRecord Key exchange}
+   * {@link KXRecord Key exchange}.
    *
    * <p>Status: Exotic (specialized or rarely deployed).
    *
@@ -349,7 +349,7 @@ public final class Type {
   public static final int KX = 36;
 
   /**
-   * {@link CERTRecord Certificate}
+   * {@link CERTRecord Certificate}.
    *
    * <p>Status: Exotic (specialized or rarely deployed).
    *
@@ -358,7 +358,7 @@ public final class Type {
   public static final int CERT = 37;
 
   /**
-   * {@link A6Record IPv6 address (historic)}
+   * {@link A6Record IPv6 address (historic)}.
    *
    * <p>Status: Obsolete (obsolete, deprecated, superseded, or retained only for compatibility).
    *
@@ -369,7 +369,7 @@ public final class Type {
   public static final int A6 = 38;
 
   /**
-   * {@link DNAMERecord Non-terminal name redirection}
+   * {@link DNAMERecord Non-terminal name redirection}.
    *
    * <p>Status: Common (widely deployed).
    *
@@ -378,7 +378,7 @@ public final class Type {
   public static final int DNAME = 39;
 
   /**
-   * Kitchen Sink (April Fools' Day RR)
+   * Kitchen Sink (April Fools' Day RR).
    *
    * <p>Status: Draft (defined by an Internet-Draft, not an RFC).
    *
@@ -388,7 +388,7 @@ public final class Type {
   public static final int SINK = 40;
 
   /**
-   * {@link OPTRecord Options - contains EDNS metadata}
+   * {@link OPTRecord Options - contains EDNS metadata}.
    *
    * <p>Status: Common (widely deployed).
    *
@@ -398,7 +398,7 @@ public final class Type {
   public static final int OPT = 41;
 
   /**
-   * {@link APLRecord Address Prefix List}
+   * {@link APLRecord Address Prefix List}.
    *
    * <p>Status: Exotic (specialized or rarely deployed).
    *
@@ -407,7 +407,7 @@ public final class Type {
   public static final int APL = 42;
 
   /**
-   * {@link DSRecord Delegation Signer}
+   * {@link DSRecord Delegation Signer}.
    *
    * <p>Status: Common (widely deployed).
    *
@@ -416,7 +416,7 @@ public final class Type {
   public static final int DS = 43;
 
   /**
-   * {@link SSHFPRecord SSH Key Fingerprint}
+   * {@link SSHFPRecord SSH Key Fingerprint}.
    *
    * <p>Status: Exotic (specialized or rarely deployed).
    *
@@ -425,7 +425,7 @@ public final class Type {
   public static final int SSHFP = 44;
 
   /**
-   * {@link IPSECKEYRecord IPSEC key}
+   * {@link IPSECKEYRecord IPSEC key}.
    *
    * <p>Status: Exotic (specialized or rarely deployed).
    *
@@ -434,7 +434,7 @@ public final class Type {
   public static final int IPSECKEY = 45;
 
   /**
-   * {@link RRSIGRecord Resource Record Signature}
+   * {@link RRSIGRecord Resource Record Signature}.
    *
    * <p>Status: Common (widely deployed).
    *
@@ -443,7 +443,7 @@ public final class Type {
   public static final int RRSIG = 46;
 
   /**
-   * {@link NSECRecord Next Secure Name}
+   * {@link NSECRecord Next Secure Name}.
    *
    * <p>Status: Common (widely deployed).
    *
@@ -453,7 +453,7 @@ public final class Type {
   public static final int NSEC = 47;
 
   /**
-   * {@link DNSKEYRecord DNSSEC Key}
+   * {@link DNSKEYRecord DNSSEC Key}.
    *
    * <p>Status: Common (widely deployed).
    *
@@ -462,7 +462,7 @@ public final class Type {
   public static final int DNSKEY = 48;
 
   /**
-   * {@link DHCIDRecord Dynamic Host Configuration Protocol (DHCP) ID}
+   * {@link DHCIDRecord Dynamic Host Configuration Protocol (DHCP) ID}.
    *
    * <p>Status: Exotic (specialized or rarely deployed).
    *
@@ -471,7 +471,7 @@ public final class Type {
   public static final int DHCID = 49;
 
   /**
-   * {@link NSEC3Record Next SECure, 3rd edition}
+   * {@link NSEC3Record Next SECure, 3rd edition}.
    *
    * <p>Status: Common (widely deployed).
    *
@@ -481,7 +481,7 @@ public final class Type {
   public static final int NSEC3 = 50;
 
   /**
-   * {@link NSEC3PARAMRecord Next SECure PARAMeter}
+   * {@link NSEC3PARAMRecord Next SECure PARAMeter}.
    *
    * <p>Status: Common (widely deployed).
    *
@@ -490,7 +490,7 @@ public final class Type {
   public static final int NSEC3PARAM = 51;
 
   /**
-   * {@link TLSARecord Transport Layer Security Authentication}
+   * {@link TLSARecord Transport Layer Security Authentication}.
    *
    * <p>Status: Common (widely deployed).
    *
@@ -499,7 +499,7 @@ public final class Type {
   public static final int TLSA = 52;
 
   /**
-   * {@link SMIMEARecord S/MIME cert association}
+   * {@link SMIMEARecord S/MIME cert association}.
    *
    * <p>Status: Exotic (specialized or rarely deployed).
    *
@@ -519,7 +519,7 @@ public final class Type {
   public static final int DELEGPARAM = 54;
 
   /**
-   * {@link HIPRecord Host Identity Protocol (HIP)}
+   * {@link HIPRecord Host Identity Protocol (HIP)}.
    *
    * <p>Status: Exotic (specialized or rarely deployed).
    *
@@ -561,7 +561,7 @@ public final class Type {
   public static final int TALINK = 58;
 
   /**
-   * {@link CDSRecord Child Delegation Signer}
+   * {@link CDSRecord Child Delegation Signer}.
    *
    * <p>Status: Common (widely deployed).
    *
@@ -570,7 +570,7 @@ public final class Type {
   public static final int CDS = 59;
 
   /**
-   * {@link CDNSKEYRecord Child DNSKEY}
+   * {@link CDNSKEYRecord Child DNSKEY}.
    *
    * <p>Status: Common (widely deployed).
    *
@@ -579,7 +579,7 @@ public final class Type {
   public static final int CDNSKEY = 60;
 
   /**
-   * {@link OPENPGPKEYRecord OpenPGP Key}
+   * {@link OPENPGPKEYRecord OpenPGP Key}.
    *
    * <p>Status: Common (widely deployed).
    *
@@ -606,7 +606,7 @@ public final class Type {
   public static final int ZONEMD = 63;
 
   /**
-   * Service Location and Parameter Binding
+   * Service Location and Parameter Binding.
    *
    * <p>Status: Common (widely deployed).
    *
@@ -615,7 +615,7 @@ public final class Type {
   public static final int SVCB = 64;
 
   /**
-   * HTTPS Service Location and Parameter Binding
+   * HTTPS Service Location and Parameter Binding.
    *
    * <p>Status: Common (widely deployed).
    *
@@ -676,7 +676,7 @@ public final class Type {
   public static final int ISO = 70;
 
   /**
-   * {@link SPFRecord Sender Policy Framework}
+   * {@link SPFRecord Sender Policy Framework}.
    *
    * <p>Status: Common (widely deployed).
    *
@@ -685,7 +685,7 @@ public final class Type {
   public static final int SPF = 99;
 
   /**
-   * IANA-Reserved
+   * IANA-Reserved.
    *
    * <p>Status: Registered (registered with IANA based on a non-RFC specification or external
    * registration).
@@ -693,7 +693,7 @@ public final class Type {
   public static final int UINFO = 100;
 
   /**
-   * IANA-Reserved
+   * IANA-Reserved.
    *
    * <p>Status: Registered (registered with IANA based on a non-RFC specification or external
    * registration).
@@ -701,7 +701,7 @@ public final class Type {
   public static final int UID = 101;
 
   /**
-   * IANA-Reserved
+   * IANA-Reserved.
    *
    * <p>Status: Registered (registered with IANA based on a non-RFC specification or external
    * registration).
@@ -709,7 +709,7 @@ public final class Type {
   public static final int GID = 102;
 
   /**
-   * IANA-Reserved
+   * IANA-Reserved.
    *
    * <p>Status: Registered (registered with IANA based on a non-RFC specification or external
    * registration).
@@ -781,7 +781,7 @@ public final class Type {
   public static final int NXNAME = 128;
 
   /**
-   * {@link TKEYRecord Transaction key}
+   * {@link TKEYRecord Transaction key}.
    *
    * <p>Status: Common (widely deployed).
    *
@@ -790,7 +790,7 @@ public final class Type {
   public static final int TKEY = 249;
 
   /**
-   * {@link TSIGRecord Transaction signature}
+   * {@link TSIGRecord Transaction signature}.
    *
    * <p>Status: Common (widely deployed).
    *
@@ -799,7 +799,7 @@ public final class Type {
   public static final int TSIG = 250;
 
   /**
-   * Incremental zone transfer
+   * Incremental zone transfer.
    *
    * <p>Status: Common (widely deployed).
    *
@@ -808,7 +808,7 @@ public final class Type {
   public static final int IXFR = 251;
 
   /**
-   * Zone transfer
+   * Zone transfer.
    *
    * <p>Status: Common (widely deployed).
    *
@@ -818,7 +818,7 @@ public final class Type {
   public static final int AXFR = 252;
 
   /**
-   * Transfer mailbox records
+   * Transfer mailbox records.
    *
    * <p>Status: Exotic (specialized or rarely deployed).
    *
@@ -827,7 +827,7 @@ public final class Type {
   public static final int MAILB = 253;
 
   /**
-   * mail agent RRs (obsolete)
+   * mail agent RRs (obsolete).
    *
    * <p>Status: Obsolete (obsolete, deprecated, superseded, or retained only for compatibility).
    *
@@ -837,7 +837,7 @@ public final class Type {
   public static final int MAILA = 254;
 
   /**
-   * Matches any type
+   * Matches any type.
    *
    * <p>Status: Exotic (specialized or rarely deployed).
    *
@@ -848,7 +848,7 @@ public final class Type {
   public static final int ANY = 255;
 
   /**
-   * {@link URIRecord URI}
+   * {@link URIRecord URI}.
    *
    * <p>Status: Exotic (specialized or rarely deployed).
    *
@@ -857,7 +857,7 @@ public final class Type {
   public static final int URI = 256;
 
   /**
-   * {@link CAARecord Certification Authority Authorization}
+   * {@link CAARecord Certification Authority Authorization}.
    *
    * <p>Status: Common (widely deployed).
    *
@@ -866,7 +866,7 @@ public final class Type {
   public static final int CAA = 257;
 
   /**
-   * Application Visibility and Control
+   * Application Visibility and Control.
    *
    * <p>Status: Registered (registered with IANA based on a non-RFC specification or external
    * registration).
@@ -874,7 +874,7 @@ public final class Type {
   public static final int AVC = 258;
 
   /**
-   * Digital Object Architecture
+   * Digital Object Architecture.
    *
    * <p>Status: Draft (defined by an Internet-Draft, not an RFC).
    *
@@ -960,7 +960,7 @@ public final class Type {
   public static final int AIINDEX = 266;
 
   /**
-   * DNSSEC Trust Authorities
+   * DNSSEC Trust Authorities.
    *
    * <p>Status: Registered (registered with IANA based on a non-RFC specification or external
    * registration).
@@ -968,7 +968,7 @@ public final class Type {
   public static final int TA = 32768;
 
   /**
-   * {@link DLVRecord DNSSEC Lookaside Validation}
+   * {@link DLVRecord DNSSEC Lookaside Validation}.
    *
    * <p>Status: Obsolete (obsolete, deprecated, superseded, or retained only for compatibility).
    *
@@ -1159,10 +1159,10 @@ public final class Type {
    * of existing types, the implementation of new types not (yet) supported by the library or the
    * implementation of "private use" record types. Note that the method is not synchronized and its
    * use may interfere with the creation of records in a multi-threaded environment. The method must
-   * be used with care in order to avoid unexpected behaviour.
+   * be used with care in order to avoid unexpected behavior.
    *
-   * @param val the numeric representation of the record type
-   * @param str the textual representation of the record type
+   * @param val the numeric representation of the record type.
+   * @param str the textual representation of the record type.
    * @param factory the factory; {@code null} may be used if there is no implementation available.
    *     In this case, records of the type will be represented by the {@link UNKRecord} class
    * @since 3.1
@@ -1172,10 +1172,10 @@ public final class Type {
   }
 
   /**
-   * Converts a numeric Type into a String
+   * Converts a numeric Type into a String.
    *
    * @param val The type value.
-   * @return The canonical string representation of the type
+   * @return The canonical string representation of the type.
    * @throws InvalidTypeException The type is out of range.
    */
   public static String string(int val) {
@@ -1183,9 +1183,9 @@ public final class Type {
   }
 
   /**
-   * Converts a String representation of an Type into its numeric value.
+   * Converts a String representation of a Type into its numeric value.
    *
-   * @param s The string representation of the type
+   * @param s The string representation of the type.
    * @param numberok Whether a number will be accepted or not.
    * @return The type code, or -1 on error.
    */
@@ -1198,7 +1198,7 @@ public final class Type {
   }
 
   /**
-   * Converts a String representation of an Type into its numeric value
+   * Converts a String representation of a Type into its numeric value.
    *
    * @return The type code, or -1 on error.
    */

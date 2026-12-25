@@ -27,7 +27,7 @@ public class UNKRecord extends Record {
     throw st.exception("invalid unknown RR encoding");
   }
 
-  /** Converts this Record to the String "unknown format" */
+  /** Converts this Record to the String "unknown format". */
   @Override
   protected String rrToString() {
     return unknownToString(data);

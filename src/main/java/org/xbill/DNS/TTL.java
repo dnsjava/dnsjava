@@ -27,8 +27,8 @@ public final class TTL {
    *
    * @param s The string representing the numeric value.
    * @param clamp Whether to clamp values in the range [MAX_VALUE + 1, 2^32 -1] to MAX_VALUE. This
-   *     should be donw for TTLs, but not other values which can be expressed in this format.
-   * @return The value as a number of seconds
+   *     should be done for TTLs, but not other values which can be expressed in this format.
+   * @return The value as a number of seconds.
    * @throws NumberFormatException The string was not in a valid TTL format.
    */
   @SuppressWarnings("fallthrough")
@@ -96,8 +96,8 @@ public final class TTL {
    * Parses a TTL, which can either be expressed as a number or a BIND-style string with numbers and
    * units.
    *
-   * @param s The string representing the TTL
-   * @return The TTL as a number of seconds
+   * @param s The string representing the TTL.
+   * @return The TTL as a number of seconds.
    * @throws NumberFormatException The string was not in a valid TTL format.
    */
   public static long parseTTL(String s) {

@@ -30,13 +30,13 @@ class AlgorithmRequirements {
    */
   private final short[] needs = new short[MAX_ALGORITHMS];
 
-  /** The number of entries in {@link #needs} that are unfulfilled */
+  /** The number of entries in {@link #needs} that are unfulfilled. */
   @Getter private int num;
 
   /**
-   * Initialize this instance from a signalled algo list.
+   * Initialize this instance from a signaled algo list.
    *
-   * @param sigalg signalled algorithm list.
+   * @param sigalg signaled algorithm list.
    */
   void initList(List<Integer> sigalg) {
     num = 0;
@@ -51,7 +51,7 @@ class AlgorithmRequirements {
    *
    * @param dsRRset algorithms from this RRset are necessary.
    * @param favoriteDsAlgorithm filter to use only this DS algo.
-   * @return List of signalled algorithms.
+   * @return List of signaled algorithms.
    */
   List<Integer> initDs(RRset dsRRset, int favoriteDsAlgorithm) {
     List<Integer> sigalg = new ArrayList<>();
@@ -80,8 +80,8 @@ class AlgorithmRequirements {
   /**
    * Mark this algorithm as a success ({@link SecurityStatus#SECURE}), and see if we are done.
    *
-   * @param algo: the algorithm processed to be secure.
-   * @return if true, processing has finished successfully, we are satisfied.
+   * @param algo the algorithm processed to be secure.
+   * @return if {@code true}, processing has finished successfully, we are satisfied.
    */
   boolean setSecure(int algo) {
     if (needs[algo] != 0) {
@@ -108,7 +108,7 @@ class AlgorithmRequirements {
   }
 
   /**
-   * See how many algorithms are missing (not bogus or secure, but not processed)
+   * See how many algorithms are missing (not bogus or secure, but not processed).
    *
    * @return number of algorithms missing after processing.
    */

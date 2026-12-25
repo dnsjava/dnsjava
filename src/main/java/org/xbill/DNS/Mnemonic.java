@@ -34,9 +34,8 @@ class Mnemonic {
   /**
    * Creates a new Mnemonic table.
    *
-   * @param description A short description of the mnemonic to use when
+   * @param description A short description of the mnemonic to use when throwing exceptions.
    * @param wordcase Whether to convert strings into uppercase, lowercase, or leave them unchanged.
-   *     throwing exceptions.
    */
   public Mnemonic(String description, int wordcase) {
     this.description = description;
@@ -46,7 +45,7 @@ class Mnemonic {
     max = Integer.MAX_VALUE;
   }
 
-  /** Sets the maximum numeric value */
+  /** Sets the maximum numeric value. */
   public void setMaximum(int max) {
     this.max = max;
   }
@@ -61,7 +60,7 @@ class Mnemonic {
     this.numericok = numeric;
   }
 
-  /** Checks that a numeric value is within the range [0..max] */
+  /** Checks that a numeric value is within the range [0..max]. */
   public void check(int val) {
     if (val < 0 || val > max) {
       throw new IllegalArgumentException(description + " " + val + " is out of range");
@@ -93,8 +92,8 @@ class Mnemonic {
   /**
    * Defines the text representation of a numeric value.
    *
-   * @param val The numeric value
-   * @param str The text string
+   * @param val The numeric value.
+   * @param str The text string.
    */
   public void add(int val, String str) {
     check(val);
@@ -106,7 +105,7 @@ class Mnemonic {
   /**
    * Removes both the numeric value and its text representation, including all aliases.
    *
-   * @param val The numeric value
+   * @param val The numeric value.
    * @since 3.1
    */
   public void remove(int val) {
@@ -118,8 +117,8 @@ class Mnemonic {
    * Defines an additional text representation of a numeric value. This will be used by getValue(),
    * but not getText().
    *
-   * @param val The numeric value
-   * @param str The text string
+   * @param val The numeric value.
+   * @param str The text string.
    */
   public void addAlias(int val, String str) {
     check(val);
@@ -130,7 +129,7 @@ class Mnemonic {
   /**
    * Removes an additional text representation of a numeric value.
    *
-   * @param str The text string
+   * @param str The text string.
    * @since 3.1
    */
   public void removeAlias(String str) {
@@ -141,8 +140,8 @@ class Mnemonic {
   /**
    * Copies all mnemonics from one table into another.
    *
-   * @param source The source mnemonic
-   * @throws IllegalArgumentException The wordcases of the Mnemonics do not match.
+   * @param source The source mnemonic.
+   * @throws IllegalArgumentException The word cases of the Mnemonics do not match.
    */
   public void addAll(Mnemonic source) {
     if (wordcase != source.wordcase) {
@@ -155,7 +154,7 @@ class Mnemonic {
   /**
    * Gets the text mnemonic corresponding to a numeric value.
    *
-   * @param val The numeric value
+   * @param val The numeric value.
    * @return The corresponding text mnemonic.
    */
   public String getText(int val) {
@@ -174,8 +173,8 @@ class Mnemonic {
   /**
    * Gets the numeric value corresponding to a text mnemonic.
    *
-   * @param str The text mnemonic
-   * @return The corresponding numeric value, or -1 if there is none
+   * @param str The text mnemonic.
+   * @return The corresponding numeric value, or -1 if there is none.
    */
   public int getValue(String str) {
     str = sanitize(str);

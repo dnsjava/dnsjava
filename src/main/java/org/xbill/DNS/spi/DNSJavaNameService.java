@@ -28,7 +28,7 @@ import sun.net.spi.nameservice.NameService;
  * <p>This Name Service Provider uses dnsjava.
  *
  * <p>To use this provider, you must set the following system property: {@code
- * sun.net.spi.nameservice.provider.1=dns,dnsjava}
+ * sun.net.spi.nameservice.provider.1=dns,dnsjava}.
  *
  * @author Brian Wellington
  * @author Paul Cowan (pwc21@yahoo.com)

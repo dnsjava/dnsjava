@@ -145,10 +145,10 @@ public final class ValidatingResolver implements Resolver {
    *
    * <dl>
    *   <dt>{@value #TRUST_ANCHOR_FILE_PROPERTY}
-   *   <dd>A filename from where to load the trust anchors
+   *   <dd>A filename from where to load the trust anchors.
    * </dl>
    *
-   * See links for other initialized classes and their configuration values (or the readme).
+   * <p>See links for other initialized classes and their configuration values (or the readme).
    *
    * @see KeyCache#init(Properties)
    * @see ValUtils#init(Properties)
@@ -243,8 +243,8 @@ public final class ValidatingResolver implements Resolver {
    * reply does not hinge on that record (in the authority section), but do not remove it if it
    * removes the last record from the answer+authority sections.
    *
-   * @param response: the chased reply, we have a key for this contents, so we should have
-   *     signatures for these rrsets and not having signatures means it will be bogus.
+   * @param response the chased reply, we have a key for this contents, so we should have signatures
+   *     for these rrsets and not having signatures means it will be bogus.
    */
   private void removeSpuriousAuthority(SMessage response) {
     // if no answer and only 1 auth RRset, do not remove that one
@@ -269,7 +269,7 @@ public final class ValidatingResolver implements Resolver {
   }
 
   /**
-   * Given a "postive" response -- a response that contains an answer to the question, and no CNAME
+   * Given a "positive" response -- a response that contains an answer to the question, and no CNAME
    * chain, validate this response. This generally consists of verifying the answer RRset and the
    * authority RRsets.
    *
@@ -712,7 +712,7 @@ public final class ValidatingResolver implements Resolver {
   /**
    * Validate a NAMEERROR signed response -- a response that has a NXDOMAIN Rcode. This consists of
    * verifying the authority section rrsets and making certain that the authority section NSEC
-   * proves that the qname doesn't exist and the covering wildcard also doesn't exist..
+   * proves that the qname doesn't exist and the covering wildcard also doesn't exist.
    *
    * <p>Note that by the time this method is called, the process of finding the trusted DNSKEY rrset
    * that signs this response must already have been completed.
@@ -1000,9 +1000,9 @@ public final class ValidatingResolver implements Resolver {
    * @param response The DS response.
    * @param request The DS request.
    * @param keyRrset The current DNSKEY rrset from the forEvent state.
-   * @return A KeyEntry, bad if the DS response fails to validate, null if the DS response indicated
-   *     an end to secure space, good if the DS validated. It returns null if the DS response
-   *     indicated that the request wasn't a delegation point.
+   * @return A KeyEntry, bad if the DS response fails to validate, a null key entry if the DS
+   *     response indicated an end to secure space, good if the DS validated. It returns {@code
+   *     null} if the DS response indicated that the request wasn't a delegation point.
    */
   private KeyEntry dsResponseToKE(SMessage response, Message request, KeyEntry keyRrset) {
     Name qname = request.getQuestion().getName();
@@ -1067,9 +1067,9 @@ public final class ValidatingResolver implements Resolver {
    * @param response The DS response.
    * @param request The DS request.
    * @param keyRrset The current DNSKEY rrset from the forEvent state.
-   * @return A KeyEntry, bad if the DS response fails to validate, null if the DS response indicated
-   *     an end to secure space, good if the DS validated. It returns null if the DS response
-   *     indicated that the request wasn't a delegation point.
+   * @return A KeyEntry, bad if the DS response fails to validate, a null key entry if the DS
+   *     response indicated an end to secure space, good if the DS validated. It returns {@code
+   *     null} if the DS response indicated that the request wasn't a delegation point.
    */
   private KeyEntry dsResponseToKeForNodata(SMessage response, Message request, KeyEntry keyRrset) {
     Name qname = request.getQuestion().getName();
@@ -1337,7 +1337,7 @@ public final class ValidatingResolver implements Resolver {
   /**
    * Forwards the data to the head resolver passed at construction time.
    *
-   * @param flag <code>true</code> to enable TCP, <code>false</code> to disable it.
+   * @param flag {@code true} to enable TCP, {@code false} to disable it.
    * @see Resolver#setTCP(boolean)
    */
   @Override
@@ -1348,7 +1348,7 @@ public final class ValidatingResolver implements Resolver {
   /**
    * This is a no-op, truncation is never ignored.
    *
-   * @param flag unused
+   * @param flag unused.
    */
   @Override
   public void setIgnoreTruncation(boolean flag) {
@@ -1489,8 +1489,9 @@ public final class ValidatingResolver implements Resolver {
    * Creates a response message with the given return code.
    *
    * @param request The request for which the response belongs.
-   * @param rcode The response code, @see Rcode
-   * @return The response message for <code>request</code>.
+   * @param rcode The response code.
+   * @return The response message for {@code request}.
+   * @see Rcode
    */
   private static SMessage errorMessage(Message request, int rcode) {
     SMessage m = new SMessage(request.getHeader().getID(), request.getQuestion());

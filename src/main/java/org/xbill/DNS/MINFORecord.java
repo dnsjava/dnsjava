@@ -23,7 +23,7 @@ public class MINFORecord extends Record {
   MINFORecord() {}
 
   /**
-   * Creates an MINFO Record from the given data
+   * Creates an MINFO Record from the given data.
    *
    * @param responsibleAddress The address responsible for the mailing list/mailbox.
    * @param errorAddress The address to receive error messages relating to the mailing list/mailbox.
@@ -47,7 +47,7 @@ public class MINFORecord extends Record {
     errorAddress = st.getName(origin);
   }
 
-  /** Converts the MINFO Record to a String */
+  /** Converts the MINFO Record to a String. */
   @Override
   protected String rrToString() {
     StringBuilder sb = new StringBuilder();

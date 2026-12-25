@@ -15,7 +15,7 @@ public class HHITRecord extends Base64Record {
   /**
    * Creates an HHIT record.
    *
-   * @param data the CBOR-encoded HHIT data
+   * @param data the CBOR-encoded HHIT data.
    */
   public HHITRecord(Name name, int dclass, long ttl, byte[] data) {
     super(name, Type.HHIT, dclass, ttl, data);

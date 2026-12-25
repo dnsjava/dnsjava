@@ -4,7 +4,7 @@
 package org.xbill.DNS;
 
 /**
- * Mail Exchange - specifies where mail to a domain is sent
+ * Mail Exchange - specifies where mail to a domain is sent.
  *
  * <p>Status: Common (widely deployed).
  *
@@ -19,21 +19,21 @@ public class MXRecord extends U16NameBase {
   MXRecord() {}
 
   /**
-   * Creates an MX Record from the given data
+   * Creates an MX Record from the given data.
    *
    * @param priority The priority of this MX. Records with lower priority are preferred.
-   * @param target The host that mail is sent to
+   * @param target The host that mail is sent to.
    */
   public MXRecord(Name name, int dclass, long ttl, int priority, Name target) {
     super(name, Type.MX, dclass, ttl, priority, "priority", target, "target");
   }
 
-  /** Returns the target of the MX record */
+  /** Returns the target of the MX record. */
   public Name getTarget() {
     return getNameField();
   }
 
-  /** Returns the priority of this MX record */
+  /** Returns the priority of this MX record. */
   public int getPriority() {
     return getU16Field();
   }

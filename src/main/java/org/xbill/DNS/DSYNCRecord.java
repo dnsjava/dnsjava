@@ -35,7 +35,7 @@ public class DSYNCRecord extends Record {
     /**
      * Converts a scheme name or a numeric value in the range 0..255 to its code.
      *
-     * @return the scheme code, or -1 if the input is invalid
+     * @return the scheme code, or -1 if the input is invalid.
      */
     public static int value(String text) {
       return schemes.getValue(text);
@@ -52,10 +52,10 @@ public class DSYNCRecord extends Record {
   /**
    * Creates a DSYNC record.
    *
-   * @param rrType the synchronized RR type
-   * @param scheme the synchronization scheme
-   * @param port the service port
-   * @param target the service target name
+   * @param rrType the synchronized RR type.
+   * @param scheme the synchronization scheme.
+   * @param port the service port.
+   * @param target the service target name.
    */
   public DSYNCRecord(
       Name name, int dclass, long ttl, int rrType, int scheme, int port, Name target) {

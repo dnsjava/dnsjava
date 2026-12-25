@@ -24,11 +24,11 @@ public final class Serial {
    * Compares two numbers using serial arithmetic. The numbers are assumed to be 32bit unsigned
    * integers stored in longs.
    *
-   * @param serial1 The first integer
-   * @param serial2 The second integer
+   * @param serial1 The first integer.
+   * @param serial2 The second integer.
    * @return 0 if the two numbers are equal, a positive number if serial1 is greater than serial2,
    *     and a negative number if serial2 is greater than serial1.
-   * @throws IllegalArgumentException serial1 or serial2 is out of range
+   * @throws IllegalArgumentException serial1 or serial2 is out of range.
    */
   public static int compare(long serial1, long serial2) {
     if (serial1 < 0 || serial1 > MAX32) {
@@ -47,9 +47,9 @@ public final class Serial {
    * long. This basically adds 1 and resets the value to 1 if it is 2^32. A zero value is explicitly
    * forbidden as per RFC 2136 section 4.2 and 7.11.
    *
-   * @param serial The serial number
-   * @return The incremented serial number
-   * @throws IllegalArgumentException serial is out of range
+   * @param serial The serial number.
+   * @return The incremented serial number.
+   * @throws IllegalArgumentException serial is out of range.
    */
   public static long increment(long serial) {
     if (serial < 0 || serial > MAX32) {

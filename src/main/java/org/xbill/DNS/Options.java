@@ -14,16 +14,16 @@ import java.util.StringTokenizer;
  * <p>Boolean options:
  *
  * <ul>
- *   <li>BINDTTL - Print TTLs in BIND format
- *   <li>multiline - Print records in multiline format
- *   <li>noPrintIN - Don't print the class of a record if it's IN
+ *   <li>BINDTTL - Print TTLs in BIND format.
+ *   <li>multiline - Print records in multiline format.
+ *   <li>noPrintIN - Don't print the class of a record if it's IN.
  * </ul>
  *
  * <p>Valued options:
  *
  * <ul>
- *   <li>tsigfudge=n - Sets the default TSIG fudge value (in seconds)
- *   <li>sig0validity=n - Sets the default SIG(0) validity period (in seconds)
+ *   <li>tsigfudge=n - Sets the default TSIG fudge value (in seconds).
+ *   <li>sig0validity=n - Sets the default SIG(0) validity period (in seconds).
  * </ul>
  *
  * @author Brian Wellington
@@ -60,7 +60,7 @@ public final class Options {
     }
   }
 
-  /** Clears all defined options */
+  /** Clears all defined options. */
   public static void clear() {
     table = null;
   }
@@ -73,7 +73,7 @@ public final class Options {
     table.put(option.toLowerCase(Locale.ROOT), "true");
   }
 
-  /** Sets an option to the supplied value */
+  /** Sets an option to the supplied value. */
   public static void set(String option, String value) {
     if (table == null) {
       table = new HashMap<>();
@@ -81,7 +81,7 @@ public final class Options {
     table.put(option.toLowerCase(Locale.ROOT), value.toLowerCase(Locale.ROOT));
   }
 
-  /** Removes an option */
+  /** Removes an option. */
   public static void unset(String option) {
     if (table == null) {
       return;
@@ -89,7 +89,7 @@ public final class Options {
     table.remove(option.toLowerCase(Locale.ROOT));
   }
 
-  /** Checks if an option is defined */
+  /** Checks if an option is defined. */
   public static boolean check(String option) {
     if (table == null) {
       return false;
@@ -97,7 +97,7 @@ public final class Options {
     return table.get(option.toLowerCase(Locale.ROOT)) != null;
   }
 
-  /** Returns the value of an option */
+  /** Returns the value of an option. */
   public static String value(String option) {
     if (table == null) {
       return null;

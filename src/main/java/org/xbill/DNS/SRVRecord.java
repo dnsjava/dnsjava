@@ -8,7 +8,7 @@ import java.io.IOException;
 /**
  * Server Selection Record - finds hosts running services in a domain. An SRV record will normally
  * be named _&lt;service&gt;._&lt;protocol&gt;.domain - examples would be _sips._tcp.example.org
- * (for the secure SIP protocol) and _http._tcp.example.com (if HTTP used SRV records)
+ * (for the secure SIP protocol) and _http._tcp.example.com (if HTTP used SRV records).
  *
  * <p>Status: Common (widely deployed).
  *
@@ -26,12 +26,12 @@ public class SRVRecord extends Record {
   SRVRecord() {}
 
   /**
-   * Creates an SRV Record from the given data
+   * Creates an SRV Record from the given data.
    *
    * @param priority The priority of this SRV. Records with lower priority are preferred.
    * @param weight The weight, used to select between records at the same priority.
-   * @param port The TCP/UDP port that the service uses
-   * @param target The host running the service
+   * @param port The TCP/UDP port that the service uses.
+   * @param target The host running the service.
    */
   public SRVRecord(
       Name name, int dclass, long ttl, int priority, int weight, int port, Name target) {
@@ -58,7 +58,7 @@ public class SRVRecord extends Record {
     target = st.getName(origin);
   }
 
-  /** Converts rdata to a String */
+  /** Converts rdata to a String. */
   @Override
   protected String rrToString() {
     StringBuilder sb = new StringBuilder();
@@ -69,22 +69,22 @@ public class SRVRecord extends Record {
     return sb.toString();
   }
 
-  /** Returns the priority */
+  /** Returns the priority. */
   public int getPriority() {
     return priority;
   }
 
-  /** Returns the weight */
+  /** Returns the weight. */
   public int getWeight() {
     return weight;
   }
 
-  /** Returns the port that the service runs on */
+  /** Returns the port that the service runs on. */
   public int getPort() {
     return port;
   }
 
-  /** Returns the host running that the service */
+  /** Returns the host running that the service. */
   public Name getTarget() {
     return target;
   }

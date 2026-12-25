@@ -4,7 +4,7 @@
 package org.xbill.DNS;
 
 /**
- * DNAME Record - maps a nonterminal alias (subtree) to a different domain
+ * DNAME Record - maps a nonterminal alias (subtree) to a different domain.
  *
  * <p>Status: Common (widely deployed).
  *
@@ -17,15 +17,15 @@ public class DNAMERecord extends SingleNameBase {
   DNAMERecord() {}
 
   /**
-   * Creates a new DNAMERecord with the given data
+   * Creates a new DNAMERecord with the given data.
    *
-   * @param alias The name to which the DNAME alias points
+   * @param alias The name to which the DNAME alias points.
    */
   public DNAMERecord(Name name, int dclass, long ttl, Name alias) {
     super(name, Type.DNAME, dclass, ttl, alias, "alias");
   }
 
-  /** Gets the target of the DNAME Record */
+  /** Gets the target of the DNAME Record. */
   public Name getTarget() {
     return getSingleName();
   }
@@ -34,7 +34,7 @@ public class DNAMERecord extends SingleNameBase {
    * Gets the name of this record, aka the <i>alias</i> or <i>label</i> to the <i>delegation
    * name</i> specified in {@link #getTarget()}.
    *
-   * @deprecated use {@link #getName()}
+   * @deprecated use {@link #getName()}.
    */
   @Deprecated
   public Name getAlias() {

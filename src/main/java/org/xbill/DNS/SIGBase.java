@@ -8,7 +8,7 @@ import java.time.Instant;
 import org.xbill.DNS.utils.base64;
 
 /**
- * The base class for SIG/RRSIG records, which have identical formats
+ * The base class for SIG/RRSIG records, which have identical formats.
  *
  * @author Brian Wellington
  */
@@ -113,7 +113,7 @@ abstract class SIGBase extends Record {
     }
   }
 
-  /** Converts the RRSIG/SIG Record to a String */
+  /** Converts the RRSIG/SIG Record to a String. */
   @Override
   protected String rrToString() {
     if (signature == null || signature.length == 0) {
@@ -150,7 +150,7 @@ abstract class SIGBase extends Record {
     return sb.toString();
   }
 
-  /** Returns the RRset type covered by this signature */
+  /** Returns the RRset type covered by this signature. */
   public int getTypeCovered() {
     return covered;
   }
@@ -159,7 +159,7 @@ abstract class SIGBase extends Record {
    * Returns the type of RRset that this record would belong to. For all types except SIG/RRSIG,
    * this is equivalent to getType().
    *
-   * @return The type of record
+   * @return The type of record.
    * @see Type
    * @see RRset
    * @see Record#getRRsetType()
@@ -169,7 +169,7 @@ abstract class SIGBase extends Record {
     return covered;
   }
 
-  /** Returns the cryptographic algorithm of the key that generated the signature */
+  /** Returns the cryptographic algorithm of the key that generated the signature. */
   public int getAlgorithm() {
     return alg;
   }
@@ -182,17 +182,17 @@ abstract class SIGBase extends Record {
     return labels;
   }
 
-  /** Returns the original TTL of the RRset */
+  /** Returns the original TTL of the RRset. */
   public long getOrigTTL() {
     return origttl;
   }
 
-  /** Returns the time at which the signature expires */
+  /** Returns the time at which the signature expires. */
   public Instant getExpire() {
     return expire;
   }
 
-  /** Returns the time at which this signature was generated */
+  /** Returns the time at which this signature was generated. */
   public Instant getTimeSigned() {
     return timeSigned;
   }
@@ -202,12 +202,12 @@ abstract class SIGBase extends Record {
     return footprint;
   }
 
-  /** Returns the owner of the signing key */
+  /** Returns the owner of the signing key. */
   public Name getSigner() {
     return signer;
   }
 
-  /** Returns the binary data representing the signature */
+  /** Returns the binary data representing the signature. */
   public byte[] getSignature() {
     return signature;
   }

@@ -4,7 +4,7 @@
 package org.xbill.DNS;
 
 /**
- * The Name Server Identifier Option
+ * The Name Server Identifier Option.
  *
  * @see OPTRecord
  * @author Brian Wellington

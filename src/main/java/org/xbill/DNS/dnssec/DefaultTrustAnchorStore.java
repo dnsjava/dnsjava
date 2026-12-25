@@ -56,11 +56,11 @@ final class DefaultTrustAnchorStore implements TrustAnchorStore {
   }
 
   /**
-   * Gets the closest trusted key for the given name or <code>null</code> if no match is found.
+   * Gets the closest trusted key for the given name or {@code null} if no match is found.
    *
    * @param name The name to search for.
    * @param dclass The class of the keys.
-   * @return The closest found key for <code>name</code> or <code>null</code>.
+   * @return The closest found key for {@code name} or {@code null}.
    */
   @Override
   public RRset find(Name name, int dclass) {

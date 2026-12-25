@@ -72,7 +72,7 @@ public class HIPRecord extends Record {
   /**
    * Gets the PK algorithm number as defined in <a
    * href="https://www.iana.org/assignments/ipseckey-rr-parameters/ipseckey-rr-parameters.xhtml#ipseckey-rr-parameters-1">IPSECKEY
-   * Resource Record Parameters</a>
+   * Resource Record Parameters</a>.
    *
    * @see IPSECKEYRecord.Algorithm
    */

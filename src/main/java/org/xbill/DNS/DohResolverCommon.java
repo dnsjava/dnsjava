@@ -40,7 +40,7 @@ abstract class DohResolverCommon implements Resolver {
   /**
    * Creates a new DoH resolver that performs lookups with HTTP GET and the default timeout (5s).
    *
-   * @param uriTemplate the URI to use for resolving, e.g. {@code https://dns.google/dns-query}
+   * @param uriTemplate the URI to use for resolving, e.g. {@code https://dns.google/dns-query}.
    * @param maxConcurrentRequests Maximum concurrent HTTP/2 streams for Java 11+ or HTTP/1.1
    *     connections for Java 8. On Java 8 this cannot exceed the system property {@code
    *     http.maxConnections}.
@@ -86,9 +86,9 @@ abstract class DohResolverCommon implements Resolver {
    * Sets the EDNS information on outgoing messages.
    *
    * @param version The EDNS version to use. 0 indicates EDNS0 and -1 indicates no EDNS.
-   * @param payloadSize ignored
+   * @param payloadSize ignored.
    * @param flags EDNS extended flags to be set in the OPT record.
-   * @param options EDNS options to be set in the OPT record
+   * @param options EDNS options to be set in the OPT record.
    */
   @Override
   public void setEDNS(int version, int payloadSize, int flags, List<EDNSOption> options) {
@@ -246,7 +246,7 @@ abstract class DohResolverCommon implements Resolver {
     return uriTemplate;
   }
 
-  /** Sets the URI to use for resolving, e.g. {@code https://dns.google/dns-query} */
+  /** Sets the URI to use for resolving, e.g. {@code https://dns.google/dns-query}. */
   public void setUriTemplate(String uriTemplate) {
     this.uriTemplate = uriTemplate;
   }

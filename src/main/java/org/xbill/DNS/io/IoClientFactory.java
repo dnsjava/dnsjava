@@ -16,7 +16,7 @@ public interface IoClientFactory {
    * called right before the connection is made every time the {@link SimpleResolver} is called. The
    * implementer of this method should be aware and choose how to pool or reuse connections.
    *
-   * @return an instance of the tcp resolver client
+   * @return an instance of the tcp resolver client.
    */
   TcpIoClient createOrGetTcpClient();
 
@@ -24,7 +24,7 @@ public interface IoClientFactory {
    * Create or return a cached/reused instance of the UDP resolver that should be used to send DNS
    * data over the wire to the remote target.
    *
-   * @return an instance of the udp resolver client
+   * @return an instance of the udp resolver client.
    */
   UdpIoClient createOrGetUdpClient();
 }

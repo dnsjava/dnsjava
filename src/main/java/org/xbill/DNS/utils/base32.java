@@ -29,10 +29,10 @@ public class base32 {
   /**
    * Creates an object that can be used to do base32 conversions.
    *
-   * @param alphabet Which alphabet should be used
-   * @param padding Whether padding should be used
+   * @param alphabet Which alphabet should be used.
+   * @param padding Whether padding should be used.
    * @param lowercase Whether lowercase characters should be used. default parameters (The standard
-   *     base32 alphabet, no padding, uppercase)
+   *     base32 alphabet, no padding, uppercase).
    */
   public base32(String alphabet, boolean padding, boolean lowercase) {
     this.alphabet = alphabet;
@@ -75,10 +75,10 @@ public class base32 {
   }
 
   /**
-   * Convert binary data to a base32-encoded String
+   * Convert binary data to a base32-encoded String.
    *
-   * @param b An array containing binary data
-   * @return A String containing the encoded data
+   * @param b An array containing binary data.
+   * @return A String containing the encoded data.
    */
   public String toString(byte[] b) {
     ByteArrayOutputStream os = new ByteArrayOutputStream();
@@ -138,10 +138,10 @@ public class base32 {
   }
 
   /**
-   * Convert a base32-encoded String to binary data
+   * Convert a base32-encoded String to binary data.
    *
-   * @param str A String containing the encoded data
-   * @return An array containing the binary data, or null if the string is invalid
+   * @param str A String containing the encoded data.
+   * @return An array containing the binary data, or {@code null} if the string is invalid.
    */
   public byte[] fromString(String str) {
     ByteArrayOutputStream bs = new ByteArrayOutputStream();

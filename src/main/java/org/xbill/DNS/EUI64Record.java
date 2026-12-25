@@ -15,7 +15,7 @@ public class EUI64Record extends EUIRecord {
   /**
    * Creates an EUI64 record.
    *
-   * @param address the eight-byte EUI-64 address
+   * @param address the eight-byte EUI-64 address.
    */
   public EUI64Record(Name name, int dclass, long ttl, byte[] address) {
     super(name, Type.EUI64, dclass, ttl, address, 8);

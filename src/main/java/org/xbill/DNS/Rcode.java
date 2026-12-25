@@ -4,7 +4,7 @@
 package org.xbill.DNS;
 
 /**
- * Constants and functions relating to DNS rcodes (error values)
+ * Constants and functions relating to DNS rcodes (error values).
  *
  * @author Brian Wellington
  */
@@ -189,12 +189,12 @@ public final class Rcode {
 
   private Rcode() {}
 
-  /** Converts a numeric Rcode into a String */
+  /** Converts a numeric Rcode into a String. */
   public static String string(int i) {
     return rcodes.getText(i);
   }
 
-  /** Converts a numeric TSIG extended Rcode into a String */
+  /** Converts a numeric TSIG extended Rcode into a String. */
   public static String TSIGstring(int i) {
     if (i == BADSIG) {
       return "BADSIG";
@@ -203,7 +203,7 @@ public final class Rcode {
     return string(i);
   }
 
-  /** Converts a String representation of an Rcode into its numeric value */
+  /** Converts a String representation of a Rcode into its numeric value. */
   public static int value(String s) {
     if ("BADSIG".equalsIgnoreCase(s)) {
       return BADSIG;

@@ -71,7 +71,7 @@ abstract class TXTBase extends Record {
     st.unget();
   }
 
-  /** converts to a String */
+  /** converts to a String. */
   @Override
   protected String rrToString() {
     if (strings.isEmpty()) {
@@ -93,9 +93,9 @@ abstract class TXTBase extends Record {
   /**
    * Returns the text strings as a list of strings.
    *
-   * @param escape if true, returns the RR textual representation of the underlying bytes for each
-   *     string. If false, returns just the simple strings using the UTF-8 charset with no
-   *     additional escaping.
+   * @param escape if {@code true}, returns the RR textual representation of the underlying bytes
+   *     for each string. If {@code false}, returns just the simple strings using the UTF-8 charset
+   *     with no additional escaping.
    * @since 3.6.5
    */
   public List<String> getStrings(boolean escape) {
@@ -107,13 +107,13 @@ abstract class TXTBase extends Record {
     return list;
   }
 
-  /** Returns the text strings as a list of strings, escaped for RR textual representation */
+  /** Returns the text strings as a list of strings, escaped for RR textual representation. */
   public List<String> getStrings() {
     return getStrings(true);
   }
 
   /**
-   * Returns the text strings as a list of raw byte-arrays
+   * Returns the text strings as a list of raw byte-arrays.
    *
    * @since 3.6.5
    */

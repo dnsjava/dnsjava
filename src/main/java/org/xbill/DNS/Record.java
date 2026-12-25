@@ -103,7 +103,7 @@ public abstract class Record implements Cloneable, Comparable<Record>, Serializa
   }
 
   /**
-   * Converts the type-specific RR to wire format - must be overridden
+   * Converts the type-specific RR to wire format - must be overridden.
    *
    * @since 3.1
    */
@@ -177,7 +177,7 @@ public abstract class Record implements Cloneable, Comparable<Record>, Serializa
    * @param type The record's type.
    * @param dclass The record's class.
    * @param ttl The record's time to live.
-   * @return An object of a subclass of Record
+   * @return An object of a subclass of Record.
    */
   public static Record newRecord(Name name, int type, int dclass, long ttl) {
     if (!name.isAbsolute()) {
@@ -197,7 +197,7 @@ public abstract class Record implements Cloneable, Comparable<Record>, Serializa
    * @param name The owner name of the record.
    * @param type The record's type.
    * @param dclass The record's class.
-   * @return An object of a subclass of Record
+   * @return An object of a subclass of Record.
    */
   public static Record newRecord(Name name, int type, int dclass) {
     return newRecord(name, type, dclass, 0);
@@ -317,12 +317,12 @@ public abstract class Record implements Cloneable, Comparable<Record>, Serializa
    */
   protected abstract String rrToString();
 
-  /** Converts the rdata portion of a Record into a String representation */
+  /** Converts the rdata portion of a Record into a String representation. */
   public String rdataToString() {
     return rrToString();
   }
 
-  /** Converts a Record into a String representation */
+  /** Converts a Record into a String representation. */
   @Override
   public String toString() {
     StringBuilder sb = new StringBuilder();
@@ -354,7 +354,7 @@ public abstract class Record implements Cloneable, Comparable<Record>, Serializa
   }
 
   /**
-   * Converts the text format of an RR to the internal format - must be overriden
+   * Converts the text format of an RR to the internal format - must be overridden.
    *
    * @since 3.1
    */
@@ -500,7 +500,7 @@ public abstract class Record implements Cloneable, Comparable<Record>, Serializa
   }
 
   /**
-   * Builds a new Record from its textual representation
+   * Builds a new Record from its textual representation.
    *
    * @param name The owner name of the record.
    * @param type The record's type.
@@ -508,7 +508,7 @@ public abstract class Record implements Cloneable, Comparable<Record>, Serializa
    * @param ttl The record's time to live.
    * @param st A tokenizer containing the textual representation of the rdata.
    * @param origin The default origin to be appended to relative domain names.
-   * @return The new record
+   * @return The new record.
    * @throws IOException The text format was invalid.
    */
   public static Record fromString(
@@ -546,7 +546,7 @@ public abstract class Record implements Cloneable, Comparable<Record>, Serializa
   }
 
   /**
-   * Builds a new Record from its textual representation
+   * Builds a new Record from its textual representation.
    *
    * <p><b>Important</b>: {@code s} must be in presentation format, i.e. it <b>MUST NOT</b> contain
    * characters outside the {@code VCHAR} set (ASCII between ' ' / 0x20 and '~' / 0x7E, inclusive).
@@ -557,7 +557,7 @@ public abstract class Record implements Cloneable, Comparable<Record>, Serializa
    * @param ttl The record's time to live.
    * @param s The textual representation of the rdata.
    * @param origin The default origin to be appended to relative domain names.
-   * @return The new record
+   * @return The new record.
    * @throws IOException The text format was invalid.
    * @see <a href="https://www.rfc-editor.org/info/rfc5234/#appendix-B.1">RFC 5234, Appendix B.1</a>
    */
@@ -567,7 +567,7 @@ public abstract class Record implements Cloneable, Comparable<Record>, Serializa
   }
 
   /**
-   * Returns the record's name
+   * Returns the record's name.
    *
    * @see Name
    */
@@ -576,7 +576,7 @@ public abstract class Record implements Cloneable, Comparable<Record>, Serializa
   }
 
   /**
-   * Returns the record's type
+   * Returns the record's type.
    *
    * @see Type
    */
@@ -588,7 +588,7 @@ public abstract class Record implements Cloneable, Comparable<Record>, Serializa
    * Returns the type of RRset that this record would belong to. For all types except SIG/RRSIG,
    * this is equivalent to getType().
    *
-   * @return The type of record
+   * @return The type of record.
    * @see Type
    * @see RRset
    * @see SIGBase#getRRsetType()
@@ -597,12 +597,12 @@ public abstract class Record implements Cloneable, Comparable<Record>, Serializa
     return type;
   }
 
-  /** Returns the record's class */
+  /** Returns the record's class. */
   public int getDClass() {
     return dclass;
   }
 
-  /** Returns the record's TTL */
+  /** Returns the record's TTL. */
   public long getTTL() {
     return ttl;
   }
@@ -638,8 +638,8 @@ public abstract class Record implements Cloneable, Comparable<Record>, Serializa
    * Determines if two Records are identical. This compares the name, type, class, and rdata (with
    * names canonicalized). The TTLs are not compared.
    *
-   * @param arg The record to compare to
-   * @return true if the records are equal, false otherwise.
+   * @param arg The record to compare to.
+   * @return {@code true} if the records are equal, {@code false} otherwise.
    */
   @Override
   public boolean equals(Object arg) {
@@ -750,8 +750,8 @@ public abstract class Record implements Cloneable, Comparable<Record>, Serializa
    * Returns the name for which additional data processing should be done for this record. This can
    * be used both for building responses and parsing responses.
    *
-   * @return The name to used for additional data processing, or null if this record type does not
-   *     require additional data processing.
+   * @return The name to used for additional data processing, or {@code null} if this record type
+   *     does not require additional data processing.
    */
   public Name getAdditionalName() {
     return null;

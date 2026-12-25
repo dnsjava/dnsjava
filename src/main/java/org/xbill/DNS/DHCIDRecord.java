@@ -7,7 +7,7 @@ import java.io.IOException;
 import org.xbill.DNS.utils.base64;
 
 /**
- * DHCID - Dynamic Host Configuration Protocol (DHCP) ID (RFC 4701)
+ * DHCID - Dynamic Host Configuration Protocol (DHCP) ID (RFC 4701).
  *
  * <p>Status: Exotic (specialized or rarely deployed).
  *
@@ -22,7 +22,7 @@ public class DHCIDRecord extends Record {
   DHCIDRecord() {}
 
   /**
-   * Creates an DHCID Record from the given data
+   * Creates a DHCID Record from the given data.
    *
    * @param data The binary data, which is opaque to DNS.
    */

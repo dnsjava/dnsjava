@@ -57,7 +57,7 @@ public class NSAPRecord extends Record {
   }
 
   /**
-   * Creates an NSAP Record from the given data
+   * Creates an NSAP Record from the given data.
    *
    * @param address The NSAP address.
    * @throws IllegalArgumentException The address is not a valid NSAP address.
@@ -87,9 +87,7 @@ public class NSAPRecord extends Record {
   /**
    * Returns the NSAP address as a string, escaped for RR textual representation.
    *
-   * <p>Obsolete, use {@link NSAPRecord#getAddressAsByteArray} instead.
-   *
-   * @deprecated
+   * @deprecated use {@link NSAPRecord#getAddressAsByteArray} instead.
    */
   @Deprecated
   public String getAddress() {

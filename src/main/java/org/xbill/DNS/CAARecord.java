@@ -8,7 +8,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.function.Function;
 
 /**
- * Certification Authority Authorization
+ * Certification Authority Authorization.
  *
  * <p>Status: Common (widely deployed).
  *
@@ -131,7 +131,7 @@ public class CAARecord extends Record {
   CAARecord() {}
 
   /**
-   * Creates an CAA Record from the given data.
+   * Creates a CAA Record from the given data.
    *
    * @param flags The flags.
    * @param tag The tag.
@@ -207,21 +207,22 @@ public class CAARecord extends Record {
   /**
    * Returns the value as a string.
    *
-   * @param escape if true, returns the RR textual representation of the underlying bytes. If false,
-   *     returns just the simple string using the UTF-8 charset with no additional escaping.
+   * @param escape if {@code true}, returns the RR textual representation of the underlying bytes.
+   *     If {@code false}, returns just the simple string using the UTF-8 charset with no additional
+   *     escaping.
    * @since 3.6.5
    */
   public String getValue(boolean escape) {
     return escape ? byteArrayToString(value, false) : new String(value, StandardCharsets.UTF_8);
   }
 
-  /** Returns the value as a string, escaped for RR textual representation */
+  /** Returns the value as a string, escaped for RR textual representation. */
   public String getValue() {
     return getValue(true);
   }
 
   /**
-   * Returns the value as a raw byte-array
+   * Returns the value as a raw byte-array.
    *
    * @since 3.6.5
    */

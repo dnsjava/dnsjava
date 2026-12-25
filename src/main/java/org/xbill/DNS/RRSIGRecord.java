@@ -25,16 +25,16 @@ public class RRSIGRecord extends SIGBase {
   RRSIGRecord() {}
 
   /**
-   * Creates an RRSIG Record from the given data
+   * Creates a RRSIG Record from the given data.
    *
-   * @param covered The RRset type covered by this signature
-   * @param alg The cryptographic algorithm of the key that generated the signature
-   * @param origttl The original TTL of the RRset
-   * @param expire The time at which the signature expires
-   * @param timeSigned The time at which this signature was generated
+   * @param covered The RRset type covered by this signature.
+   * @param alg The cryptographic algorithm of the key that generated the signature.
+   * @param origttl The original TTL of the RRset.
+   * @param expire The time at which the signature expires.
+   * @param timeSigned The time at which this signature was generated.
    * @param footprint The footprint/key id of the signing key.
-   * @param signer The owner of the signing key
-   * @param signature Binary data representing the signature
+   * @param signer The owner of the signing key.
+   * @param signature Binary data representing the signature.
    */
   public RRSIGRecord(
       Name name,
@@ -64,18 +64,18 @@ public class RRSIGRecord extends SIGBase {
   }
 
   /**
-   * Creates an RRSIG Record from the given data
+   * Creates a RRSIG Record from the given data.
    *
-   * @param covered The RRset type covered by this signature
-   * @param alg The cryptographic algorithm of the key that generated the signature
-   * @param origttl The original TTL of the RRset
-   * @param expire The time at which the signature expires
-   * @param timeSigned The time at which this signature was generated
+   * @param covered The RRset type covered by this signature.
+   * @param alg The cryptographic algorithm of the key that generated the signature.
+   * @param origttl The original TTL of the RRset.
+   * @param expire The time at which the signature expires.
+   * @param timeSigned The time at which this signature was generated.
    * @param footprint The footprint/key id of the signing key.
-   * @param signer The owner of the signing key
-   * @param signature Binary data representing the signature
+   * @param signer The owner of the signing key.
+   * @param signature Binary data representing the signature.
    * @deprecated use {@link #RRSIGRecord(Name, int, long, int, int, long, Instant, Instant, int,
-   *     Name, byte[])}
+   *     Name, byte[])}.
    */
   @Deprecated
   public RRSIGRecord(

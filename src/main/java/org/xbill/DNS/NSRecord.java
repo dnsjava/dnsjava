@@ -4,7 +4,7 @@
 package org.xbill.DNS;
 
 /**
- * Name Server Record - contains the name server serving the named zone
+ * Name Server Record - contains the name server serving the named zone.
  *
  * <p>Status: Common (widely deployed).
  *
@@ -17,15 +17,15 @@ public class NSRecord extends SingleCompressedNameBase {
   NSRecord() {}
 
   /**
-   * Creates a new NS Record with the given data
+   * Creates a new NS Record with the given data.
    *
-   * @param target The name server for the given domain
+   * @param target The name server for the given domain.
    */
   public NSRecord(Name name, int dclass, long ttl, Name target) {
     super(name, Type.NS, dclass, ttl, target, "target");
   }
 
-  /** Gets the target of the NS Record */
+  /** Gets the target of the NS Record. */
   public Name getTarget() {
     return getSingleName();
   }

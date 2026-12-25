@@ -8,7 +8,7 @@ import java.security.PublicKey;
 
 /**
  * Key - contains a cryptographic public key for use by DNS. The data can be converted to objects
- * implementing java.security.interfaces.PublicKey
+ * implementing java.security.interfaces.PublicKey.
  *
  * <p>Status: Common (widely deployed).
  *
@@ -23,7 +23,7 @@ public class DNSKEYRecord extends KEYBase {
   public static class Protocol {
     private Protocol() {}
 
-    /** Key will be used for DNSSEC */
+    /** Key will be used for DNSSEC. */
     public static final int DNSSEC = 3;
   }
 
@@ -70,12 +70,12 @@ public class DNSKEYRecord extends KEYBase {
   DNSKEYRecord() {}
 
   /**
-   * Creates a DNSKEY Record from the given data
+   * Creates a DNSKEY Record from the given data.
    *
-   * @param flags Flags describing the key's properties
-   * @param proto The protocol that the key was created for
-   * @param alg The key's algorithm
-   * @param key Binary representation of the key
+   * @param flags Flags describing the key's properties.
+   * @param proto The protocol that the key was created for.
+   * @param alg The key's algorithm.
+   * @param key Binary representation of the key.
    */
   protected DNSKEYRecord(
       Name name, int type, int dclass, long ttl, int flags, int proto, int alg, byte[] key) {
@@ -83,24 +83,24 @@ public class DNSKEYRecord extends KEYBase {
   }
 
   /**
-   * Creates a DNSKEY Record from the given data
+   * Creates a DNSKEY Record from the given data.
    *
-   * @param flags Flags describing the key's properties
-   * @param proto The protocol that the key was created for
-   * @param alg The key's algorithm
-   * @param key Binary representation of the key
+   * @param flags Flags describing the key's properties.
+   * @param proto The protocol that the key was created for.
+   * @param alg The key's algorithm.
+   * @param key Binary representation of the key.
    */
   public DNSKEYRecord(Name name, int dclass, long ttl, int flags, int proto, int alg, byte[] key) {
     this(name, Type.DNSKEY, dclass, ttl, flags, proto, alg, key);
   }
 
   /**
-   * Creates a DNSKEY Record from the given data
+   * Creates a DNSKEY Record from the given data.
    *
-   * @param flags Flags describing the key's properties
-   * @param proto The protocol that the key was created for
-   * @param alg The key's algorithm
-   * @param key The key as a PublicKey
+   * @param flags Flags describing the key's properties.
+   * @param proto The protocol that the key was created for.
+   * @param alg The key's algorithm.
+   * @param key The key as a PublicKey.
    * @throws DNSSEC.DNSSECException The PublicKey could not be converted into DNS format.
    */
   public DNSKEYRecord(Name name, int dclass, long ttl, int flags, int proto, int alg, PublicKey key)

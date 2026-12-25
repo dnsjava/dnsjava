@@ -15,7 +15,7 @@ public class BRIDRecord extends Base64Record {
   /**
    * Creates a BRID record.
    *
-   * @param data the CBOR-encoded BRID data
+   * @param data the CBOR-encoded BRID data.
    */
   public BRIDRecord(Name name, int dclass, long ttl, byte[] data) {
     super(name, Type.BRID, dclass, ttl, data);

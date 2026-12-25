@@ -29,7 +29,7 @@ public final class R {
    * If set to {@code true}, messages will not be obtained from resource bundles but formatted as
    * {@code key:param1:...:paramN}.
    *
-   * @param useNeutral {@code true} to use neutral messages, {@code false} otherwise
+   * @param useNeutral {@code true} to use neutral messages, {@code false} otherwise.
    */
   public static void setUseNeutralMessages(boolean useNeutral) {
     R.useNeutral = useNeutral;

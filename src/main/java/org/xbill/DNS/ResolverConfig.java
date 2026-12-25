@@ -39,7 +39,7 @@ import org.xbill.DNS.config.WindowsResolverConfigProvider;
  *   <li>{@code localhost} is used as the nameserver, and the search path is empty.
  * </ul>
  *
- * These routines will be called internally when creating Resolvers/Lookups without explicitly
+ * <p>These routines will be called internally when creating Resolvers/Lookups without explicitly
  * specifying server names, and can also be called directly if desired.
  */
 @Slf4j
@@ -64,7 +64,7 @@ public final class ResolverConfig {
     }
   }
 
-  /** Gets the current configuration */
+  /** Gets the current configuration. */
   public static synchronized ResolverConfig getCurrentConfig() {
     checkInitialized();
     return currentConfig;
@@ -85,7 +85,7 @@ public final class ResolverConfig {
     configProviders = new ArrayList<>(providers);
   }
 
-  /** Gets the current configuration */
+  /** Gets the current configuration. */
   public static void refresh() {
     ResolverConfig newConfig = new ResolverConfig();
     synchronized (ResolverConfig.class) {
@@ -141,25 +141,25 @@ public final class ResolverConfig {
     }
   }
 
-  /** Returns all located servers */
+  /** Returns all located servers. */
   public List<InetSocketAddress> servers() {
     return servers;
   }
 
-  /** Returns the first located server */
+  /** Returns the first located server. */
   public InetSocketAddress server() {
     return servers.get(0);
   }
 
-  /** Returns all entries in the located search path */
+  /** Returns all entries in the located search path. */
   public List<Name> searchPath() {
     return searchlist;
   }
 
   /**
    * Gets the threshold for the number of dots which must appear in a name before it is considered
-   * absolute. The default is {@code 1}, meaning meaning that if there are any dots in a name, the
-   * name will be tried first as an absolute name.
+   * absolute. The default is {@code 1}, meaning that if there are any dots in a name, the name will
+   * be tried first as an absolute name.
    *
    * <p>Note that ndots can only be configured in a resolv.conf file or the property {@link
    * PropertyResolverConfigProvider#DNS_NDOTS_PROP}.

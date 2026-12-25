@@ -25,10 +25,10 @@ public class NXTRecord extends Record {
   NXTRecord() {}
 
   /**
-   * Creates an NXT Record from the given data
+   * Creates an NXT Record from the given data.
    *
-   * @param next The following name in an ordered list of the zone
-   * @param bitmap The set of type for which records exist at this name
+   * @param next The following name in an ordered list of the zone.
+   * @param bitmap The set of type for which records exist at this name.
    */
   public NXTRecord(Name name, int dclass, long ttl, Name next, BitSet bitmap) {
     super(name, Type.NXT, dclass, ttl);
@@ -69,7 +69,7 @@ public class NXTRecord extends Record {
     st.unget();
   }
 
-  /** Converts rdata to a String */
+  /** Converts rdata to a String. */
   @Override
   protected String rrToString() {
     StringBuilder sb = new StringBuilder();
@@ -84,12 +84,12 @@ public class NXTRecord extends Record {
     return sb.toString();
   }
 
-  /** Returns the next name */
+  /** Returns the next name. */
   public Name getNext() {
     return next;
   }
 
-  /** Returns the set of types defined for this name */
+  /** Returns the set of types defined for this name. */
   public BitSet getBitmap() {
     return bitmap;
   }

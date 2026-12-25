@@ -44,21 +44,21 @@ public final class ExtendedFlags {
 
   private ExtendedFlags() {}
 
-  /** Converts a numeric extended flag into a String */
+  /** Converts a numeric extended flag into a String. */
   public static String string(int i) {
     return extflags.getText(i);
   }
 
   /**
-   * Converts a numeric extended flag into a String
+   * Converts a numeric extended flag into a String.
    *
-   * @param bit the flag as a bit value according to IANA allocation
+   * @param bit the flag as a bit value according to IANA allocation.
    */
   public static String stringFromBit(int bit) {
     return extflags.getText((1 << (15 - bit)));
   }
 
-  /** Converts a textual representation of an extended flag into its numeric value */
+  /** Converts a textual representation of an extended flag into its numeric value. */
   public static int value(String s) {
     return extflags.getValue(s);
   }

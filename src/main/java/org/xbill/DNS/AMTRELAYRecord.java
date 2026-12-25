@@ -36,8 +36,8 @@ public class AMTRELAYRecord extends Record {
   /**
    * Creates an AMTRELAY record without a relay.
    *
-   * @param precedence the relay precedence
-   * @param discoveryOptional whether relay discovery is optional
+   * @param precedence the relay precedence.
+   * @param discoveryOptional whether relay discovery is optional.
    */
   public AMTRELAYRecord(
       Name name, int dclass, long ttl, int precedence, boolean discoveryOptional) {
@@ -50,9 +50,9 @@ public class AMTRELAYRecord extends Record {
   /**
    * Creates an AMTRELAY record with an IP relay address.
    *
-   * @param precedence the relay precedence
-   * @param discoveryOptional whether relay discovery is optional
-   * @param relayAddress the IPv4 or IPv6 relay address
+   * @param precedence the relay precedence.
+   * @param discoveryOptional whether relay discovery is optional.
+   * @param relayAddress the IPv4 or IPv6 relay address.
    */
   public AMTRELAYRecord(
       Name name,
@@ -75,9 +75,9 @@ public class AMTRELAYRecord extends Record {
   /**
    * Creates an AMTRELAY record with a domain-name relay.
    *
-   * @param precedence the relay precedence
-   * @param discoveryOptional whether relay discovery is optional
-   * @param relayName the relay domain name
+   * @param precedence the relay precedence.
+   * @param discoveryOptional whether relay discovery is optional.
+   * @param relayName the relay domain name.
    */
   public AMTRELAYRecord(
       Name name, int dclass, long ttl, int precedence, boolean discoveryOptional, Name relayName) {

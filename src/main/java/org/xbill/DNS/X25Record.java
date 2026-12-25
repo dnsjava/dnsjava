@@ -39,7 +39,7 @@ public class X25Record extends Record {
   }
 
   /**
-   * Creates an X25 Record from the given data
+   * Creates an X25 Record from the given data.
    *
    * @param address The X.25 PSDN address.
    * @throws IllegalArgumentException The address is not a valid PSDN address.

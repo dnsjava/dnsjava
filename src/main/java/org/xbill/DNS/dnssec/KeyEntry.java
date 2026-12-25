@@ -44,7 +44,7 @@ final class KeyEntry extends SRRset {
    * Create a new, positive key entry.
    *
    * @param rrset The set of records to cache.
-   * @param sigalg signalled algorithm list, may be {@code null}.
+   * @param sigalg signaled algorithm list, may be {@code null}.
    */
   private KeyEntry(SRRset rrset, List<Integer> sigalg) {
     super(rrset);
@@ -74,7 +74,7 @@ final class KeyEntry extends SRRset {
    * Creates a new key entry from actual DNSKEYs.
    *
    * @param rrset The DNSKEYs to cache.
-   * @param sigalg signalled algorithm list, may be {@code null}.
+   * @param sigalg signaled algorithm list, may be {@code null}.
    * @return The created key entry.
    */
   public static KeyEntry newKeyEntry(SRRset rrset, List<Integer> sigalg) {
@@ -100,7 +100,7 @@ final class KeyEntry extends SRRset {
    * @param n The name for which the bad cache entry is created.
    * @param dclass The DNS class.
    * @param ttl The TTL [s].
-   * @return The created key entry.s
+   * @return The created key entry.
    */
   public static KeyEntry newBadKeyEntry(Name n, int dclass, long ttl) {
     return new KeyEntry(n, dclass, ttl, true);
@@ -109,7 +109,7 @@ final class KeyEntry extends SRRset {
   /**
    * Gets an indication if this is a null key, i.e. a proven secure response without keys.
    *
-   * @return <code>True</code> is it is null, <code>false</code> otherwise.
+   * @return {@code true} if it is null, {@code false} otherwise.
    */
   public boolean isNull() {
     return this.isEmpty && this.getSecurityStatus() == SecurityStatus.UNCHECKED;
@@ -118,7 +118,7 @@ final class KeyEntry extends SRRset {
   /**
    * Gets an indication if this is a bad key, i.e. an invalid response.
    *
-   * @return <code>True</code> is it is bad, <code>false</code> otherwise.
+   * @return {@code true} if it is bad, {@code false} otherwise.
    */
   public boolean isBad() {
     return this.isEmpty && this.getSecurityStatus() == SecurityStatus.BOGUS;
@@ -127,7 +127,7 @@ final class KeyEntry extends SRRset {
   /**
    * Gets an indication if this is a good key, i.e. a proven secure response with keys.
    *
-   * @return <code>True</code> is it is good, <code>false</code> otherwise.
+   * @return {@code true} if it is good, {@code false} otherwise.
    */
   public boolean isGood() {
     return !this.isEmpty && this.getSecurityStatus() == SecurityStatus.SECURE;

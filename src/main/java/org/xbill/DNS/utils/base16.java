@@ -18,10 +18,10 @@ public class base16 {
   private base16() {}
 
   /**
-   * Convert binary data to a hex-encoded String
+   * Convert binary data to a hex-encoded String.
    *
-   * @param b An array containing binary data
-   * @return A String containing the encoded data
+   * @param b An array containing binary data.
+   * @return A String containing the encoded data.
    */
   public static String toString(byte[] b) {
     StringBuilder sb = new StringBuilder(b.length * 2);
@@ -38,11 +38,11 @@ public class base16 {
   /**
    * Convert binary data to a hex-encoded string, line-wrapped at {@code lineLength} characters.
    *
-   * @param b An array containing binary data
-   * @param lineLength The number of characters per line
-   * @param prefix A string prefixing the characters on each line
-   * @param addClose Whether to add a close parenthesis or not
-   * @return A String containing the encoded data
+   * @param b An array containing binary data.
+   * @param lineLength The number of characters per line.
+   * @param prefix A string prefixing the characters on each line.
+   * @param addClose Whether to add a close parenthesis or not.
+   * @return A String containing the encoded data.
    * @since 3.6
    */
   public static String toString(byte[] b, int lineLength, String prefix, boolean addClose) {
@@ -61,7 +61,7 @@ public class base16 {
    * </ul>
    *
    * @param str A String containing the encoded data.
-   * @return An array containing the binary data, or null if the string is invalid.
+   * @return An array containing the binary data, or {@code null} if the string is invalid.
    */
   public static byte[] fromString(String str) {
     if (str == null) {

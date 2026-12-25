@@ -4,7 +4,7 @@
 package org.xbill.DNS;
 
 /**
- * CNAME Record - maps an alias to its real name
+ * CNAME Record - maps an alias to its real name.
  *
  * <p>Status: Common (widely deployed).
  *
@@ -17,15 +17,15 @@ public class CNAMERecord extends SingleCompressedNameBase {
   CNAMERecord() {}
 
   /**
-   * Creates a new CNAMERecord with the given data
+   * Creates a new CNAMERecord with the given data.
    *
-   * @param target The name to which the CNAME alias points
+   * @param target The name to which the CNAME alias points.
    */
   public CNAMERecord(Name name, int dclass, long ttl, Name target) {
     super(name, Type.CNAME, dclass, ttl, target, "target");
   }
 
-  /** Gets the target of the CNAME Record */
+  /** Gets the target of the CNAME Record. */
   public Name getTarget() {
     return getSingleName();
   }
@@ -34,7 +34,7 @@ public class CNAMERecord extends SingleCompressedNameBase {
    * Gets the name of this record, aka the <i>alias</i> or <i>label</i> to the <i>canonical name</i>
    * specified in {@link #getTarget()}.
    *
-   * @deprecated use {@link #getName()}
+   * @deprecated use {@link #getName()}.
    */
   @Deprecated
   public Name getAlias() {

@@ -550,8 +550,8 @@ final class ValUtils {
    * Determine by looking at a signed RRset whether the RRset name was the result of a wildcard
    * expansion. If so, return the name of the generating wildcard.
    *
-   * @param rrset The rrset to chedck.
-   * @return the wildcard name, if the rrset was synthesized from a wildcard. null if not.
+   * @param rrset The rrset to check.
+   * @return the wildcard name, if the rrset was synthesized from a wildcard. {@code null} if not.
    */
   public static Name rrsetWildcard(RRset rrset) {
     List<RRSIGRecord> sigs = rrset.sigs();
@@ -608,7 +608,7 @@ final class ValUtils {
    *
    * @param domain1 The first domain to process.
    * @param domain2 The second domain to process.
-   * @return True when domain1 is a strict subdomain of domain2.
+   * @return {@code true} when domain1 is a strict subdomain of domain2.
    */
   public static boolean strictSubdomain(Name domain1, Name domain2) {
     if (domain1.labels() <= domain2.labels()) {
@@ -619,13 +619,13 @@ final class ValUtils {
   }
 
   /**
-   * Determines the 'closest encloser' - the name that has the most common labels between <code>
-   * domain</code> and ({@link NSECRecord#getName()} or {@link NSECRecord#getNext()}).
+   * Determines the 'closest encloser' - the name that has the most common labels between {@code
+   * domain} and ({@link NSECRecord#getName()} or {@link NSECRecord#getNext()}).
    *
    * @param domain The name for which the closest encloser is queried.
    * @param owner The beginning of the covering {@link Name} to check.
    * @param next The end of the covering {@link Name} to check.
-   * @return The closest encloser name of <code>domain</code> as defined by {@code owner} and {@code
+   * @return The closest encloser name of {@code domain} as defined by {@code owner} and {@code
    *     next}.
    */
   public static Name closestEncloser(Name domain, Name owner, Name next) {
@@ -636,13 +636,12 @@ final class ValUtils {
   }
 
   /**
-   * Gets the closest encloser of <code>domain</code> prepended with a wildcard label.
+   * Gets the closest encloser of {@code domain} prepended with a wildcard label.
    *
    * @param domain The name for which the wildcard closest encloser is demanded.
    * @param set The RRset containing {@code nsec} to check.
    * @param nsec The covering NSEC that defines the encloser.
-   * @return The wildcard closest encloser name of <code>domain</code> as defined by <code>nsec
-   *     </code>.
+   * @return The wildcard closest encloser name of {@code domain} as defined by {@code nsec}.
    * @throws NameTooLongException If adding the wildcard label to the closest encloser results in an
    *     invalid name.
    */
@@ -658,7 +657,7 @@ final class ValUtils {
    * @param set The RRset that contains the NSEC.
    * @param nsec The NSEC to check.
    * @param qname The qname to check against.
-   * @return true if the NSEC proves the condition.
+   * @return {@code true} if the NSEC proves the condition.
    */
   public static boolean nsecProvesNameError(SRRset set, NSECRecord nsec, Name qname) {
     Name owner = set.getName();
@@ -711,7 +710,7 @@ final class ValUtils {
    * @param set The RRset of the NSEC record.
    * @param nsec The nsec record to check.
    * @param qname The qname to check against.
-   * @return true if the NSEC proves the condition.
+   * @return {@code true} if the NSEC proves the condition.
    */
   public static boolean nsecProvesNoWC(SRRset set, NSECRecord nsec, Name qname) {
     Name ce = closestEncloser(qname, set.getName(), nsec.getNext());
@@ -734,12 +733,12 @@ final class ValUtils {
 
   /**
    * Determine if a NSEC proves the NOERROR/NODATA conditions. This will also handle the empty
-   * non-terminal (ENT) case and partially handle the wildcard case. If the ownername of 'nsec' is a
-   * wildcard, the validator must still be provided proof that qname did not directly exist and that
-   * the wildcard is, in fact, *.closest_encloser.
+   * non-terminal (ENT) case and partially handle the wildcard case. If the owner name of 'nsec' is
+   * a wildcard, the validator must still be provided proof that qname did not directly exist and
+   * that the wildcard is, in fact, *.closest_encloser.
    *
    * @param set The RRset of the NSEC record.
-   * @param nsec The NSEC to check
+   * @param nsec The NSEC to check.
    * @param qname The query name to check against.
    * @param qtype The query type to check against.
    * @return true if the NSEC proves the condition.
@@ -935,7 +934,7 @@ final class ValUtils {
    * Checks if the authority section of a message contains at least one signed NSEC or NSEC3 record.
    *
    * @param message The message to inspect.
-   * @return True if at least one record is found, false otherwise.
+   * @return {@code true} if at least one record is found, {@code false} otherwise.
    */
   public boolean hasSignedNsecs(SMessage message) {
     for (SRRset set : message.getSectionRRsets(Section.AUTHORITY)) {
@@ -949,7 +948,7 @@ final class ValUtils {
 
   /**
    * Determines whether the given {@link NSECRecord} proves that there is no {@link DSRecord} for
-   * <code>qname</code>.
+   * {@code qname}.
    *
    * @param nsec The NSEC that should prove the non-existence.
    * @param qname The name for which the prove is made.
@@ -983,7 +982,8 @@ final class ValUtils {
    * Determines if at least one of the DS records in the RRset has a supported algorithm.
    *
    * @param dsRRset The RR set to search in.
-   * @return True when at least one DS record uses a supported algorithm, false otherwise.
+   * @return {@code true} when at least one DS record uses a supported algorithm, {@code false}
+   *     otherwise.
    */
   boolean atLeastOneSupportedAlgorithm(RRset dsRRset) {
     for (Record r : dsRRset.rrs(false)) {
@@ -1001,7 +1001,7 @@ final class ValUtils {
    * Determines if the algorithm is supported.
    *
    * @param alg The algorithm to check.
-   * @return True when the algorithm is supported, false otherwise.
+   * @return {@code true} when the algorithm is supported, {@code false} otherwise.
    */
   boolean isAlgorithmSupported(int alg) {
     String configKey = ALGORITHM_ENABLED + "." + alg;
@@ -1088,7 +1088,8 @@ final class ValUtils {
    * Determines if at least one of the DS records in the RRset has a supported digest algorithm.
    *
    * @param dsRRset The RR set to search in.
-   * @return True when at least one DS record uses a supported digest algorithm, false otherwise.
+   * @return {@code true} when at least one DS record uses a supported digest algorithm, {@code
+   *     false} otherwise.
    */
   boolean atLeastOneSupportedDigest(RRset dsRRset) {
     for (Record r : dsRRset.rrs(false)) {
@@ -1106,7 +1107,7 @@ final class ValUtils {
    * Determines if the digest algorithm is supported.
    *
    * @param digestID the algorithm to check.
-   * @return True when the digest algorithm is supported, false otherwise.
+   * @return {@code true} when the digest algorithm is supported, {@code false} otherwise.
    */
   boolean isDigestSupported(int digestID) {
     String configKey = DIGEST_ENABLED + "." + digestID;

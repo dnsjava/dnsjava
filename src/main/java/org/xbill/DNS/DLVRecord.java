@@ -25,14 +25,14 @@ public class DLVRecord extends Record {
   /**
    * SHA1 digest ID for DLV records.
    *
-   * @deprecated use {@link DNSSEC.Digest#SHA1}
+   * @deprecated use {@link DNSSEC.Digest#SHA1}.
    */
   @Deprecated public static final int SHA1_DIGEST_ID = DNSSEC.Digest.SHA1;
 
   /**
    * SHA256 digest ID for DLV records.
    *
-   * @deprecated use {@link DNSSEC.Digest#SHA256}
+   * @deprecated use {@link DNSSEC.Digest#SHA256}.
    */
   @Deprecated public static final int SHA256_DIGEST_ID = DNSSEC.Digest.SHA256;
 
@@ -44,7 +44,7 @@ public class DLVRecord extends Record {
   DLVRecord() {}
 
   /**
-   * Creates a DLV Record from the given data
+   * Creates a DLV Record from the given data.
    *
    * @param footprint The original KEY record's footprint (keyid).
    * @param alg The original key algorithm.
@@ -76,7 +76,7 @@ public class DLVRecord extends Record {
     digest = st.getHex(true);
   }
 
-  /** Converts rdata to a String */
+  /** Converts rdata to a String. */
   @Override
   protected String rrToString() {
     StringBuilder sb = new StringBuilder();

@@ -38,16 +38,16 @@ public class Name implements Comparable<Name>, Serializable {
   private static final byte[] emptyLabel = {(byte) 0};
   private static final byte[] wildLabel = {(byte) 1, (byte) '*'};
 
-  /** The root name */
+  /** The root name. */
   public static final Name root;
 
-  /** The root name */
+  /** The root name. */
   public static final Name empty;
 
-  /** The maximum length of a Name */
+  /** The maximum length of a Name. */
   static final int MAXNAME = 255;
 
-  /** The maximum length of a label a Name */
+  /** The maximum length of a label a Name. */
   private static final int MAXLABEL = 63;
 
   /** The maximum number of cached offsets, the first offset (always zero) is not stored. */
@@ -130,7 +130,7 @@ public class Name implements Comparable<Name>, Serializable {
    * Create a new name from a string and an origin. This does not automatically make the name
    * absolute; it will be absolute if it has a trailing dot or an absolute origin is appended.
    *
-   * @param s The string to be converted
+   * @param s The string to be converted.
    * @param origin If the name is not absolute, the origin to be appended.
    * @throws TextParseException The name is invalid.
    */
@@ -143,7 +143,7 @@ public class Name implements Comparable<Name>, Serializable {
    * absolute; it will be absolute if it has a trailing dot or an absolute origin is appended. This
    * is identical to the constructor, except that it will avoid creating new objects in some cases.
    *
-   * @param s The string to be converted
+   * @param s The string to be converted.
    * @param origin If the name is not absolute, the origin to be appended.
    * @throws TextParseException The name is invalid.
    */
@@ -263,7 +263,7 @@ public class Name implements Comparable<Name>, Serializable {
    * Create a new name from a string. This does not automatically make the name absolute; it will be
    * absolute if it has a trailing dot.
    *
-   * @param s The string to be converted
+   * @param s The string to be converted.
    * @throws TextParseException The name is invalid.
    */
   public Name(String s) throws TextParseException {
@@ -275,7 +275,7 @@ public class Name implements Comparable<Name>, Serializable {
    * absolute if it has a trailing dot. This is identical to the constructor, except that it will
    * avoid creating new objects in some cases.
    *
-   * @param s The string to be converted
+   * @param s The string to be converted.
    * @throws TextParseException The name is invalid.
    */
   public static Name fromString(String s) throws TextParseException {
@@ -286,7 +286,7 @@ public class Name implements Comparable<Name>, Serializable {
    * Create a new name from a constant string. This should only be used when the name is known to be
    * good - that is, when it is constant.
    *
-   * @param s The string to be converted
+   * @param s The string to be converted.
    * @throws IllegalArgumentException The name is invalid.
    */
   public static Name fromConstantString(String s) {
@@ -298,7 +298,7 @@ public class Name implements Comparable<Name>, Serializable {
   }
 
   /**
-   * Create a new name from DNS a wire format message
+   * Create a new name from DNS a wire format message.
    *
    * @param in A stream containing the DNS message which is currently positioned at the start of the
    *     name to be read.
@@ -369,7 +369,7 @@ public class Name implements Comparable<Name>, Serializable {
   }
 
   /**
-   * Create a new name from DNS wire format
+   * Create a new name from DNS wire format.
    *
    * @param b A byte array containing the wire format of the name.
    */
@@ -378,10 +378,10 @@ public class Name implements Comparable<Name>, Serializable {
   }
 
   /**
-   * Create a new name by removing labels from the beginning of an existing Name
+   * Create a new name by removing labels from the beginning of an existing Name.
    *
-   * @param src An existing Name
-   * @param n The number of labels to remove from the beginning in the copy
+   * @param src An existing Name.
+   * @param n The number of labels to remove from the beginning in the copy.
    */
   public Name(Name src, int n) {
     this(removeLabels(src, n));
@@ -438,10 +438,10 @@ public class Name implements Comparable<Name>, Serializable {
   }
 
   /**
-   * Generates a new Name with the first {@code n} labels replaced by a wildcard
+   * Generates a new Name with the first {@code n} labels replaced by a wildcard.
    *
    * @param n The number of labels to replace by the wildcard.
-   * @return The wildcard name
+   * @return The wildcard name.
    */
   public Name wild(int n) {
     if (n < 1) {
@@ -579,9 +579,9 @@ public class Name implements Comparable<Name>, Serializable {
   }
 
   /**
-   * Convert a Name to a String
+   * Convert a Name to a String.
    *
-   * @param omitFinalDot If true, and the name is absolute, omit the final dot.
+   * @param omitFinalDot If {@code true}, and the name is absolute, omit the final dot.
    * @return The representation of this name as a (printable) String.
    */
   public String toString(boolean omitFinalDot) {
@@ -612,7 +612,7 @@ public class Name implements Comparable<Name>, Serializable {
   }
 
   /**
-   * Convert a Name to a String
+   * Convert a Name to a String.
    *
    * @return The representation of this name as a (printable) String.
    */
@@ -634,7 +634,7 @@ public class Name implements Comparable<Name>, Serializable {
   }
 
   /**
-   * Convert the nth label in a Name to a String
+   * Convert the nth label in a Name to a String.
    *
    * @param n The label to be converted to a (printable) String. The first label is 0.
    */
@@ -646,10 +646,10 @@ public class Name implements Comparable<Name>, Serializable {
   }
 
   /**
-   * Emit a Name in DNS wire format
+   * Emit a Name in DNS wire format.
    *
    * @param out The output stream containing the DNS message.
-   * @param c The compression context, or null of no compression is desired.
+   * @param c The compression context, or {@code null} of no compression is desired.
    * @throws IllegalArgumentException The name is not absolute.
    */
   public void toWire(DNSOutput out, Compression c) {
@@ -689,7 +689,7 @@ public class Name implements Comparable<Name>, Serializable {
   }
 
   /**
-   * Emit a Name in DNS wire format
+   * Emit a Name in DNS wire format.
    *
    * @throws IllegalArgumentException The name is not absolute.
    */
@@ -700,7 +700,7 @@ public class Name implements Comparable<Name>, Serializable {
   }
 
   /**
-   * Emit a Name in canonical DNS wire format (all lowercase)
+   * Emit a Name in canonical DNS wire format (all lowercase).
    *
    * @param out The output stream to which the message is written.
    */
@@ -710,7 +710,7 @@ public class Name implements Comparable<Name>, Serializable {
   }
 
   /**
-   * Emit a Name in canonical DNS wire format (all lowercase)
+   * Emit a Name in canonical DNS wire format (all lowercase).
    *
    * @return The canonical form of the name.
    */
@@ -728,11 +728,11 @@ public class Name implements Comparable<Name>, Serializable {
   }
 
   /**
-   * Emit a Name in DNS wire format
+   * Emit a Name in DNS wire format.
    *
    * @param out The output stream containing the DNS message.
-   * @param c The compression context, or null of no compression is desired.
-   * @param canonical If true, emit the name in canonicalized form (all lowercase).
+   * @param c The compression context, or {@code null} of no compression is desired.
+   * @param canonical If {@code true}, emit the name in canonicalized form (all lowercase).
    * @throws IllegalArgumentException The name is not absolute.
    */
   public void toWire(DNSOutput out, Compression c, boolean canonical) {
@@ -785,7 +785,7 @@ public class Name implements Comparable<Name>, Serializable {
     return equals(other.nameBytes, 0);
   }
 
-  /** Computes a hashcode based on the value */
+  /** Computes a hash code based on the value. */
   @Override
   public int hashCode() {
     return hashcode;

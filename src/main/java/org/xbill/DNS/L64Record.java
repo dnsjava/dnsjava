@@ -19,8 +19,8 @@ public class L64Record extends ILNPRecord {
   /**
    * Creates an L64 record.
    *
-   * @param preference the relative preference
-   * @param locator the 64-bit locator
+   * @param preference the relative preference.
+   * @param locator the 64-bit locator.
    */
   public L64Record(Name name, int dclass, long ttl, int preference, long locator) {
     super(name, Type.L64, dclass, ttl, preference);

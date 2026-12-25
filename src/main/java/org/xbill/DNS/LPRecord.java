@@ -19,8 +19,8 @@ public class LPRecord extends ILNPRecord {
   /**
    * Creates an LP record.
    *
-   * @param preference the relative preference
-   * @param target the target name containing locator records
+   * @param preference the relative preference.
+   * @param target the target name containing locator records.
    */
   public LPRecord(Name name, int dclass, long ttl, int preference, Name target) {
     super(name, Type.LP, dclass, ttl, preference);

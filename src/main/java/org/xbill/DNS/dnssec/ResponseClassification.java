@@ -13,10 +13,10 @@ enum ResponseClassification {
   /** Not a recognized subtype. */
   UNKNOWN,
 
-  /** A postive, direct, response. */
+  /** A positive, direct response. */
   POSITIVE,
 
-  /** A postive response, with a CNAME/DNAME chain. */
+  /** A positive response, with a CNAME/DNAME chain. */
   CNAME,
 
   /** A NOERROR/NODATA response. */

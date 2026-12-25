@@ -17,7 +17,7 @@ public class DNSOutput {
   /**
    * Create a new DNSOutput with a specified size.
    *
-   * @param size The initial size
+   * @param size The initial size.
    */
   public DNSOutput(int size) {
     array = new byte[size];
@@ -25,7 +25,7 @@ public class DNSOutput {
     savedPos = -1;
   }
 
-  /** Create a new DNSOutput */
+  /** Create a new DNSOutput. */
   public DNSOutput() {
     this(32);
   }
@@ -93,7 +93,7 @@ public class DNSOutput {
   /**
    * Writes an unsigned 8 bit value to the stream.
    *
-   * @param val The value to be written
+   * @param val The value to be written.
    */
   public void writeU8(int val) {
     check(val, 8);
@@ -104,7 +104,7 @@ public class DNSOutput {
   /**
    * Writes an unsigned 16 bit value to the stream.
    *
-   * @param val The value to be written
+   * @param val The value to be written.
    */
   public void writeU16(int val) {
     check(val, 16);
@@ -116,7 +116,7 @@ public class DNSOutput {
   /**
    * Writes an unsigned 16 bit value to the specified position in the stream.
    *
-   * @param val The value to be written
+   * @param val The value to be written.
    * @param where The position to write the value.
    */
   public void writeU16At(int val, int where) {
@@ -131,7 +131,7 @@ public class DNSOutput {
   /**
    * Writes an unsigned 32 bit value to the stream.
    *
-   * @param val The value to be written
+   * @param val The value to be written.
    */
   public void writeU32(long val) {
     check(val, 32);

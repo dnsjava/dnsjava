@@ -29,7 +29,7 @@ public class ZoneMDRecord extends Record {
     /** Reserved. */
     public static final int RESERVED = 0;
 
-    /** Simple ZONEMD collation */
+    /** Simple ZONEMD collation. */
     public static final int SIMPLE = 1;
 
     private static final Mnemonic schemes = new Mnemonic("ZONEMD Schemes", Mnemonic.CASE_UPPER);
@@ -41,7 +41,7 @@ public class ZoneMDRecord extends Record {
       schemes.add(SIMPLE, "SIMPLE");
     }
 
-    /** Converts an algorithm into its textual representation */
+    /** Converts an algorithm into its textual representation. */
     public static String string(int alg) {
       return schemes.getText(alg);
     }
@@ -70,10 +70,10 @@ public class ZoneMDRecord extends Record {
     /** Reserved. */
     public static final int RESERVED = 0;
 
-    /** SHA-384 */
+    /** SHA-384. */
     public static final int SHA384 = 1;
 
-    /** SHA-512 */
+    /** SHA-512. */
     public static final int SHA512 = 2;
 
     private static final Mnemonic schemes =
@@ -90,7 +90,7 @@ public class ZoneMDRecord extends Record {
       hashLengths.put(SHA512, DigestLengths.SHA512);
     }
 
-    /** Converts an algorithm into its textual representation */
+    /** Converts an algorithm into its textual representation. */
     public static String string(int alg) {
       return schemes.getText(alg);
     }

@@ -407,8 +407,8 @@ public class Zone implements Serializable, Iterable<RRset> {
   /**
    * Looks up Records in the zone, finding exact matches only.
    *
-   * @param name The name to look up
-   * @param type The type to look up
+   * @param name The name to look up.
+   * @param type The type to look up.
    * @return The matching RRset or {@code null} if no exact match is found.
    * @throws IllegalArgumentException if {@code name} is {@code null}.
    * @throws InvalidTypeException if the specified {@code type} is invalid.
@@ -435,9 +435,9 @@ public class Zone implements Serializable, Iterable<RRset> {
    * Looks up Records in the zone. The answer can be a {@code CNAME} instead of the actual requested
    * type and wildcards are expanded.
    *
-   * @param name The name to look up
-   * @param type The type to look up
-   * @return A SetResponse object
+   * @param name The name to look up.
+   * @param type The type to look up.
+   * @return A SetResponse object.
    * @throws IllegalArgumentException if {@code name} is {@code null}.
    * @throws InvalidTypeException if the specified {@code type} is invalid.
    * @see SetResponse

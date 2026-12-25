@@ -27,15 +27,15 @@ public class SOARecord extends Record {
   SOARecord() {}
 
   /**
-   * Creates an SOA Record from the given data
+   * Creates an SOA Record from the given data.
    *
-   * @param host The primary name server for the zone
-   * @param admin The zone administrator's address
-   * @param serial The zone's serial number
-   * @param refresh The amount of time until a secondary checks for a new serial number
-   * @param retry The amount of time between a secondary's checks for a new serial number
-   * @param expire The amount of time until a secondary expires a zone
-   * @param minimum The minimum TTL for records in the zone
+   * @param host The primary name server for the zone.
+   * @param admin The zone administrator's address.
+   * @param serial The zone's serial number.
+   * @param refresh The amount of time until a secondary checks for a new serial number.
+   * @param retry The amount of time between a secondary's checks for a new serial number.
+   * @param expire The amount of time until a secondary expires a zone.
+   * @param minimum The minimum TTL for records in the zone.
    */
   public SOARecord(
       Name name,
@@ -80,7 +80,7 @@ public class SOARecord extends Record {
     minimum = st.getTTLLike();
   }
 
-  /** Convert to a String */
+  /** Convert to a String. */
   @Override
   protected String rrToString() {
     StringBuilder sb = new StringBuilder();
@@ -114,37 +114,37 @@ public class SOARecord extends Record {
     return sb.toString();
   }
 
-  /** Returns the primary name server */
+  /** Returns the primary name server. */
   public Name getHost() {
     return host;
   }
 
-  /** Returns the zone administrator's address */
+  /** Returns the zone administrator's address. */
   public Name getAdmin() {
     return admin;
   }
 
-  /** Returns the zone's serial number */
+  /** Returns the zone's serial number. */
   public long getSerial() {
     return serial;
   }
 
-  /** Returns the zone refresh interval */
+  /** Returns the zone refresh interval. */
   public long getRefresh() {
     return refresh;
   }
 
-  /** Returns the zone retry interval */
+  /** Returns the zone retry interval. */
   public long getRetry() {
     return retry;
   }
 
-  /** Returns the time until a secondary expires a zone */
+  /** Returns the time until a secondary expires a zone. */
   public long getExpire() {
     return expire;
   }
 
-  /** Returns the minimum TTL for records in the zone */
+  /** Returns the minimum TTL for records in the zone. */
   public long getMinimum() {
     return minimum;
   }

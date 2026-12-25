@@ -17,7 +17,7 @@ public class MBRecord extends SingleNameBase {
   MBRecord() {}
 
   /**
-   * Creates a new MB Record with the given data
+   * Creates a new MB Record with the given data.
    *
    * @param mailbox The host containing the mailbox for the domain.
    */
@@ -25,7 +25,7 @@ public class MBRecord extends SingleNameBase {
     super(name, Type.MB, dclass, ttl, mailbox, "mailbox");
   }
 
-  /** Gets the mailbox for the domain */
+  /** Gets the mailbox for the domain. */
   public Name getMailbox() {
     return getSingleName();
   }

@@ -7,7 +7,7 @@ import java.io.IOException;
 
 /**
  * Geographical Location - describes the physical location of a host. (withdrawn -- this was a
- * limited early version of {@link LOCRecord})
+ * limited early version of {@link LOCRecord}).
  *
  * <p>Latitude/Longitude are implemented as per RFC, without considering <a
  * href="https://errata.rfc-editor.org/eid541/">Errata-ID 541</a>. So Longitude comes first, and is
@@ -37,7 +37,7 @@ public class GPOSRecord extends Record {
   }
 
   /**
-   * Creates an GPOS Record from the given data
+   * Creates an GPOS Record from the given data.
    *
    * @param longitude The longitude component of the location.
    * @param latitude The latitude component of the location.
@@ -53,7 +53,7 @@ public class GPOSRecord extends Record {
   }
 
   /**
-   * Creates an GPOS Record from the given data
+   * Creates an GPOS Record from the given data.
    *
    * @param longitude The longitude component of the location.
    * @param latitude The latitude component of the location.
@@ -100,7 +100,7 @@ public class GPOSRecord extends Record {
     }
   }
 
-  /** Convert to a String */
+  /** Convert to a String. */
   @Override
   protected String rrToString() {
     StringBuilder sb = new StringBuilder();
@@ -112,13 +112,13 @@ public class GPOSRecord extends Record {
     return sb.toString();
   }
 
-  /** Returns the longitude as a string */
+  /** Returns the longitude as a string. */
   public String getLongitudeString() {
     return byteArrayToString(longitude, false);
   }
 
   /**
-   * Returns the longitude as a double
+   * Returns the longitude as a double.
    *
    * @throws NumberFormatException The string does not contain a valid numeric value.
    */
@@ -126,13 +126,13 @@ public class GPOSRecord extends Record {
     return Double.parseDouble(getLongitudeString());
   }
 
-  /** Returns the latitude as a string */
+  /** Returns the latitude as a string. */
   public String getLatitudeString() {
     return byteArrayToString(latitude, false);
   }
 
   /**
-   * Returns the latitude as a double
+   * Returns the latitude as a double.
    *
    * @throws NumberFormatException The string does not contain a valid numeric value.
    */
@@ -140,13 +140,13 @@ public class GPOSRecord extends Record {
     return Double.parseDouble(getLatitudeString());
   }
 
-  /** Returns the altitude as a string */
+  /** Returns the altitude as a string. */
   public String getAltitudeString() {
     return byteArrayToString(altitude, false);
   }
 
   /**
-   * Returns the altitude as a double
+   * Returns the altitude as a double.
    *
    * @throws NumberFormatException The string does not contain a valid numeric value.
    */

@@ -9,6 +9,10 @@
     <module name="MissingOverride"/>
     <module name="NeedBraces"/>
     <module name="OneTopLevelClass"/>
+    <module name="InvalidJavadocPosition"/>
+    <module name="JavadocMissingWhitespaceAfterAsterisk"/>
+    <module name="JavadocParagraph"/>
+    <module name="NonEmptyAtclauseDescription"/>
   </module>
   <module name="RegexpHeader">
     <property name="headerFile" value="checkstyle/header.template.txt"/>

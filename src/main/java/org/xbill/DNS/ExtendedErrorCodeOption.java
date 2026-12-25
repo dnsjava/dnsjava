@@ -82,7 +82,7 @@ public class ExtendedErrorCodeOption extends EDNSOption {
 
   /**
    * The resolver attempted to perform DNSSEC validation, but the requested data was missing and a
-   * covering {@link NSECRecord} or {@link NSEC3Record} was not provided
+   * covering {@link NSECRecord} or {@link NSEC3Record} was not provided.
    */
   public static final int NSEC_MISSING = 12;
 

@@ -17,7 +17,7 @@ public class RESINFORecord extends TXTBase {
   /**
    * Creates a RESINFO record from a list of strings.
    *
-   * @param strings the resolver information strings
+   * @param strings the resolver information strings.
    */
   public RESINFORecord(Name name, int dclass, long ttl, List<String> strings) {
     super(name, Type.RESINFO, dclass, ttl, strings);
@@ -26,7 +26,7 @@ public class RESINFORecord extends TXTBase {
   /**
    * Creates a RESINFO record from a string.
    *
-   * @param string the resolver information string
+   * @param string the resolver information string.
    */
   public RESINFORecord(Name name, int dclass, long ttl, String string) {
     super(name, Type.RESINFO, dclass, ttl, string);

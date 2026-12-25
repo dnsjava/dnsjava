@@ -29,20 +29,20 @@ public class RRset implements Serializable, Iterable<Record> {
   private short position;
   private long ttl;
 
-  /** Creates an empty RRset */
+  /** Creates an empty RRset. */
   public RRset() {
     rrs = new ArrayList<>(1);
     sigs = new ArrayList<>(0);
   }
 
-  /** Creates an RRset and sets its contents to the specified record */
+  /** Creates an RRset and sets its contents to the specified record. */
   public RRset(Record r) {
     this();
     addRRPrivate(r);
   }
 
   /**
-   * Creates an RRset and sets its contents to the specified record(s)
+   * Creates an RRset and sets its contents to the specified record(s).
    *
    * @param records The records to add to the set. See {@link #addRR(Record)} for restrictions.
    */
@@ -55,7 +55,7 @@ public class RRset implements Serializable, Iterable<Record> {
   }
 
   /**
-   * Creates an RRset and sets its contents to the specified record(s)
+   * Creates an RRset and sets its contents to the specified record(s).
    *
    * @param records The records to add to the set. See {@link #addRR(Record)} for restrictions.
    * @since 3.6
@@ -68,7 +68,7 @@ public class RRset implements Serializable, Iterable<Record> {
     }
   }
 
-  /** Creates an RRset with the contents of an existing RRset */
+  /** Creates an RRset with the contents of an existing RRset. */
   public RRset(RRset rrset) {
     rrs = new ArrayList<>(rrset.rrs);
     sigs = new ArrayList<>(rrset.sigs);
@@ -157,12 +157,12 @@ public class RRset implements Serializable, Iterable<Record> {
     }
   }
 
-  /** Deletes a signature from this RRset */
+  /** Deletes a signature from this RRset. */
   public void deleteRR(RRSIGRecord r) {
     sigs.remove(r);
   }
 
-  /** Deletes a record from this RRset */
+  /** Deletes a record from this RRset. */
   public void deleteRR(Record r) {
     if (r instanceof RRSIGRecord) {
       sigs.remove(r);
@@ -172,7 +172,7 @@ public class RRset implements Serializable, Iterable<Record> {
     rrs.remove(r);
   }
 
-  /** Deletes all records (including signatures) from this RRset */
+  /** Deletes all records (including signatures) from this RRset. */
   public void clear() {
     rrs.clear();
     sigs.clear();
@@ -181,8 +181,8 @@ public class RRset implements Serializable, Iterable<Record> {
   /**
    * Returns a list of all data records.
    *
-   * @param cycle If true, cycle through the records so that each list will start with a different
-   *     record.
+   * @param cycle If {@code true}, cycle through the records so that each list will start with a
+   *     different record.
    */
   public List<Record> rrs(boolean cycle) {
     if (!cycle || rrs.size() <= 1) {
@@ -237,7 +237,7 @@ public class RRset implements Serializable, Iterable<Record> {
   }
 
   /**
-   * Returns the name of the records
+   * Returns the name of the records.
    *
    * @see Name
    */
@@ -266,7 +266,7 @@ public class RRset implements Serializable, Iterable<Record> {
   }
 
   /**
-   * Returns the class of the records
+   * Returns the class of the records.
    *
    * @see DClass
    */
@@ -274,7 +274,7 @@ public class RRset implements Serializable, Iterable<Record> {
     return first().getDClass();
   }
 
-  /** Returns the ttl of the records */
+  /** Returns the ttl of the records. */
   public long getTTL() {
     return first().getTTL();
   }
@@ -282,7 +282,7 @@ public class RRset implements Serializable, Iterable<Record> {
   /**
    * Returns the first record in this RRset, either an RR or a signature.
    *
-   * @throws IllegalStateException if the RRset is empty
+   * @throws IllegalStateException if the RRset is empty.
    */
   public Record first() {
     if (!rrs.isEmpty()) {
@@ -307,7 +307,7 @@ public class RRset implements Serializable, Iterable<Record> {
     }
   }
 
-  /** Converts the RRset to a String */
+  /** Converts the RRset to a String. */
   @Override
   public String toString() {
     if (rrs.isEmpty() && sigs.isEmpty()) {

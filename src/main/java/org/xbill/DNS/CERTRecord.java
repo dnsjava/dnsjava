@@ -25,34 +25,34 @@ public class CERTRecord extends Record {
 
     private CertificateType() {}
 
-    /** PKIX (X.509v3) */
+    /** PKIX (X.509v3). */
     public static final int PKIX = 1;
 
-    /** Simple Public Key Infrastructure */
+    /** Simple Public Key Infrastructure. */
     public static final int SPKI = 2;
 
-    /** Pretty Good Privacy */
+    /** Pretty Good Privacy. */
     public static final int PGP = 3;
 
-    /** URL of an X.509 data object */
+    /** URL of an X.509 data object. */
     public static final int IPKIX = 4;
 
-    /** URL of an SPKI certificate */
+    /** URL of an SPKI certificate. */
     public static final int ISPKI = 5;
 
-    /** Fingerprint and URL of an OpenPGP packet */
+    /** Fingerprint and URL of an OpenPGP packet. */
     public static final int IPGP = 6;
 
-    /** Attribute Certificate */
+    /** Attribute Certificate. */
     public static final int ACPKIX = 7;
 
-    /** URL of an Attribute Certificate */
+    /** URL of an Attribute Certificate. */
     public static final int IACPKIX = 8;
 
-    /** Certificate format defined by URI */
+    /** Certificate format defined by URI. */
     public static final int URI = 253;
 
-    /** Certificate format defined by OID */
+    /** Certificate format defined by OID. */
     public static final int OID = 254;
 
     private static final Mnemonic types = new Mnemonic("Certificate type", Mnemonic.CASE_UPPER);
@@ -73,16 +73,16 @@ public class CERTRecord extends Record {
       types.add(OID, "OID");
     }
 
-    /** Converts a certificate type into its textual representation */
+    /** Converts a certificate type into its textual representation. */
     public static String string(int type) {
       return types.getText(type);
     }
 
     /**
-     * Converts a textual representation of an certificate type into its numeric code. Integers in
+     * Converts a textual representation of a certificate type into its numeric code. Integers in
      * the range 0..65535 are also accepted.
      *
-     * @param s The textual representation of the algorithm
+     * @param s The textual representation of the algorithm.
      * @return The algorithm code, or -1 on error.
      */
     public static int value(String s) {
@@ -90,19 +90,19 @@ public class CERTRecord extends Record {
     }
   }
 
-  /** PKIX (X.509v3) */
+  /** PKIX (X.509v3). */
   public static final int PKIX = CertificateType.PKIX;
 
-  /** Simple Public Key Infrastructure */
+  /** Simple Public Key Infrastructure. */
   public static final int SPKI = CertificateType.SPKI;
 
-  /** Pretty Good Privacy */
+  /** Pretty Good Privacy. */
   public static final int PGP = CertificateType.PGP;
 
-  /** Certificate format defined by URI */
+  /** Certificate format defined by URI. */
   public static final int URI = CertificateType.URI;
 
-  /** Certificate format defined by IOD */
+  /** Certificate format defined by IOD. */
   public static final int OID = CertificateType.OID;
 
   private int certType;
@@ -113,12 +113,12 @@ public class CERTRecord extends Record {
   CERTRecord() {}
 
   /**
-   * Creates a CERT Record from the given data
+   * Creates a CERT Record from the given data.
    *
-   * @param certType The type of certificate (see constants)
-   * @param keyTag The ID of the associated KEYRecord, if present
-   * @param alg The algorithm of the associated KEYRecord, if present
-   * @param cert Binary data representing the certificate
+   * @param certType The type of certificate (see constants).
+   * @param keyTag The ID of the associated KEYRecord, if present.
+   * @param alg The algorithm of the associated KEYRecord, if present.
+   * @param cert Binary data representing the certificate.
    */
   public CERTRecord(
       Name name, int dclass, long ttl, int certType, int keyTag, int alg, byte[] cert) {
@@ -162,7 +162,7 @@ public class CERTRecord extends Record {
     }
   }
 
-  /** Converts rdata to a String */
+  /** Converts rdata to a String. */
   @Override
   protected String rrToString() {
     StringBuilder sb = new StringBuilder();
@@ -183,22 +183,22 @@ public class CERTRecord extends Record {
     return sb.toString();
   }
 
-  /** Returns the type of certificate */
+  /** Returns the type of certificate. */
   public int getCertType() {
     return certType;
   }
 
-  /** Returns the ID of the associated KEYRecord, if present */
+  /** Returns the ID of the associated KEYRecord, if present. */
   public int getKeyTag() {
     return keyTag;
   }
 
-  /** Returns the algorithm of the associated KEYRecord, if present */
+  /** Returns the algorithm of the associated KEYRecord, if present. */
   public int getAlgorithm() {
     return alg;
   }
 
-  /** Returns the binary representation of the certificate */
+  /** Returns the binary representation of the certificate. */
   public byte[] getCert() {
     return cert;
   }

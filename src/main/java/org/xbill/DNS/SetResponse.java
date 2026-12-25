@@ -131,7 +131,7 @@ public class SetResponse {
     return type == SUCCESSFUL;
   }
 
-  /** If the query was successful, return the answers */
+  /** If the query was successful, return the answers. */
   public List<RRset> answers() {
     if (type != SUCCESSFUL) {
       return null;
@@ -154,7 +154,7 @@ public class SetResponse {
     return data != null ? data.get(0) : null;
   }
 
-  /** Prints the value of the SetResponse */
+  /** Prints the value of the SetResponse. */
   @Override
   public String toString() {
     return type + (type.isPrintRecords() ? ": " + data.get(0) : "");

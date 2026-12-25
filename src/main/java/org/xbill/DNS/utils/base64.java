@@ -23,21 +23,21 @@ public class base64 {
   private base64() {}
 
   /**
-   * Convert binary data to a base64-encoded String
+   * Convert binary data to a base64-encoded String.
    *
-   * @param b An array containing binary data
-   * @return A String containing the encoded data
+   * @param b An array containing binary data.
+   * @return A String containing the encoded data.
    */
   public static String toString(byte[] b) {
     return toString(b, false);
   }
 
   /**
-   * Convert binary data to a base64-encoded String
+   * Convert binary data to a base64-encoded String.
    *
-   * @param b An array containing binary data
-   * @param useUrl True to use Base64URL encoding (i.e. no trailing =, -_ instead of +/)
-   * @return A String containing the encoded data
+   * @param b An array containing binary data.
+   * @param useUrl {@code true} to use Base64URL encoding (i.e. no trailing =, -_ instead of +/).
+   * @return A String containing the encoded data.
    */
   public static String toString(byte[] b, boolean useUrl) {
     String base = useUrl ? BASE_64_URL : BASE_64;
@@ -79,13 +79,13 @@ public class base64 {
   }
 
   /**
-   * Formats data into a nicely formatted base64 encoded String
+   * Formats data into a nicely formatted base64 encoded String.
    *
-   * @param b An array containing binary data
-   * @param lineLength The number of characters per line
-   * @param prefix A string prefixing the characters on each line
-   * @param addClose Whether to add a close parenthesis or not
-   * @return A String representing the formatted output
+   * @param b An array containing binary data.
+   * @param lineLength The number of characters per line.
+   * @param prefix A string prefixing the characters on each line.
+   * @param addClose Whether to add a close parenthesis or not.
+   * @return A String representing the formatted output.
    */
   public static String formatString(byte[] b, int lineLength, String prefix, boolean addClose) {
     return BaseUtils.wrapLines(toString(b), lineLength, prefix, addClose);
@@ -95,19 +95,19 @@ public class base64 {
    * Convert a base64-encoded String to binary data. Assumes standard Base64 encoding, use {@link
    * #fromString(String, boolean)} for Base64 URL decoding.
    *
-   * @param str A String containing the encoded data
-   * @return An array containing the binary data, or null if the string is invalid
+   * @param str A String containing the encoded data.
+   * @return An array containing the binary data, or {@code null} if the string is invalid.
    */
   public static byte[] fromString(String str) {
     return fromString(str, false);
   }
 
   /**
-   * Convert a base64-encoded String to binary data
+   * Convert a base64-encoded String to binary data.
    *
-   * @param str A String containing the encoded data
-   * @param useUrl True to use Base64URL encoding (i.e. no trailing =, -_ instead of +/)
-   * @return An array containing the binary data, or null if the string is invalid
+   * @param str A String containing the encoded data.
+   * @param useUrl {@code true} to use Base64URL encoding (i.e. no trailing =, -_ instead of +/).
+   * @return An array containing the binary data, or {@code null} if the string is invalid.
    */
   public static byte[] fromString(String str, boolean useUrl) {
     String base = useUrl ? BASE_64_URL : BASE_64;

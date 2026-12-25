@@ -25,16 +25,16 @@ import java.util.concurrent.TimeoutException;
 public interface Resolver {
 
   /**
-   * Sets the port to communicate with on the server
+   * Sets the port to communicate with on the server.
    *
-   * @param port The port to send messages to
+   * @param port The port to send messages to.
    */
   void setPort(int port);
 
   /**
-   * Sets whether TCP connections will be used by default
+   * Sets whether TCP connections will be used by default.
    *
-   * @param flag Indicates whether TCP connections are made
+   * @param flag Indicates whether TCP connections are made.
    */
   void setTCP(boolean flag);
 
@@ -92,9 +92,9 @@ public interface Resolver {
   }
 
   /**
-   * Specifies the TSIG key that messages will be signed with
+   * Specifies the TSIG key that messages will be signed with.
    *
-   * @param key The key
+   * @param key The key.
    */
   void setTSIGKey(TSIG key);
 
@@ -103,7 +103,7 @@ public interface Resolver {
    *
    * @param secs The number of seconds to wait.
    * @param msecs The number of milliseconds to wait.
-   * @deprecated use {@link #setTimeout(Duration)}
+   * @deprecated use {@link #setTimeout(Duration)}.
    */
   @Deprecated
   default void setTimeout(int secs, int msecs) {
@@ -114,7 +114,7 @@ public interface Resolver {
    * Sets the amount of time to wait for a response before giving up.
    *
    * @param secs The number of seconds to wait.
-   * @deprecated use {@link #setTimeout(Duration)}
+   * @deprecated use {@link #setTimeout(Duration)}.
    */
   @Deprecated
   default void setTimeout(int secs) {
@@ -145,7 +145,7 @@ public interface Resolver {
    * #sendAsync(Message)} or {@link #sendAsync(Message, Executor)} instead.
    *
    * @param query The query to send.
-   * @return The response
+   * @return The response.
    * @throws IOException An error occurred while sending or receiving.
    */
   default Message send(Message query) throws IOException {
@@ -227,10 +227,10 @@ public interface Resolver {
    * <p>The default implementation calls {@link #sendAsync(Message)}. Implementors must override at
    * least one of the {@code sendAsync} methods or a stack overflow will occur.
    *
-   * @param query The query to send
+   * @param query The query to send.
    * @param listener The object containing the callbacks.
-   * @return An identifier, which is also a parameter in the callback
-   * @deprecated Use {@link #sendAsync(Message)}
+   * @return An identifier, which is also a parameter in the callback.
+   * @deprecated Use {@link #sendAsync(Message)}.
    */
   @Deprecated
   default Object sendAsync(Message query, ResolverListener listener) {

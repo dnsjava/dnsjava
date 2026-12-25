@@ -28,7 +28,7 @@ public class NAPTRRecord extends Record {
   NAPTRRecord() {}
 
   /**
-   * Creates an NAPTR Record from the given data
+   * Creates an NAPTR Record from the given data.
    *
    * @param order The order of this NAPTR. Records with lower order are preferred.
    * @param preference The preference, used to select between records at the same order.
@@ -37,7 +37,7 @@ public class NAPTRRecord extends Record {
    * @param regexp The regular/substitution expression.
    * @param replacement The domain-name to query for the next DNS resource record, depending on the
    *     value of the flags field.
-   * @throws IllegalArgumentException One of the strings has invalid escapes
+   * @throws IllegalArgumentException One of the strings has invalid escapes.
    */
   public NAPTRRecord(
       Name name,
@@ -86,7 +86,7 @@ public class NAPTRRecord extends Record {
     replacement = st.getName(origin);
   }
 
-  /** Converts rdata to a String */
+  /** Converts rdata to a String. */
   @Override
   protected String rrToString() {
     StringBuilder sb = new StringBuilder();
@@ -104,17 +104,17 @@ public class NAPTRRecord extends Record {
     return sb.toString();
   }
 
-  /** Returns the order */
+  /** Returns the order. */
   public int getOrder() {
     return order;
   }
 
-  /** Returns the preference */
+  /** Returns the preference. */
   public int getPreference() {
     return preference;
   }
 
-  /** Returns flags */
+  /** Returns flags. */
   public String getFlags() {
     return new String(flags, StandardCharsets.US_ASCII);
   }
@@ -122,21 +122,22 @@ public class NAPTRRecord extends Record {
   /**
    * Returns the service as a string.
    *
-   * @param escape if true, returns the RR textual representation of the underlying bytes. If false,
-   *     returns just the simple string using the UTF-8 charset with no additional escaping.
+   * @param escape if {@code true}, returns the RR textual representation of the underlying bytes.
+   *     If {@code false}, returns just the simple string using the UTF-8 charset with no additional
+   *     escaping.
    * @since 3.6.5
    */
   public String getService(boolean escape) {
     return escape ? byteArrayToString(service, false) : new String(service, StandardCharsets.UTF_8);
   }
 
-  /** Returns the service as a string, escaped for RR textual representation */
+  /** Returns the service as a string, escaped for RR textual representation. */
   public String getService() {
     return getService(true);
   }
 
   /**
-   * Returns the service as a raw byte-array
+   * Returns the service as a raw byte-array.
    *
    * @since 3.6.5
    */
@@ -147,21 +148,22 @@ public class NAPTRRecord extends Record {
   /**
    * Returns regexp as a string.
    *
-   * @param escape if true, returns the RR textual representation of the underlying bytes. If false,
-   *     returns just the simple string using the UTF-8 charset with no additional escaping.
+   * @param escape if {@code true}, returns the RR textual representation of the underlying bytes.
+   *     If {@code false}, returns just the simple string using the UTF-8 charset with no additional
+   *     escaping.
    * @since 3.6.5
    */
   public String getRegexp(boolean escape) {
     return escape ? byteArrayToString(regexp, false) : new String(regexp, StandardCharsets.UTF_8);
   }
 
-  /** Returns regexp as a string, escaped for RR textual representation */
+  /** Returns regexp as a string, escaped for RR textual representation. */
   public String getRegexp() {
     return getRegexp(true);
   }
 
   /**
-   * Returns regexp as a raw byte-array
+   * Returns regexp as a raw byte-array.
    *
    * @since 3.6.5
    */
@@ -169,7 +171,7 @@ public class NAPTRRecord extends Record {
     return regexp;
   }
 
-  /** Returns the replacement domain-name */
+  /** Returns the replacement domain-name. */
   public Name getReplacement() {
     return replacement;
   }

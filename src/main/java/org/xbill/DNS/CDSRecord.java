@@ -15,7 +15,7 @@ public class CDSRecord extends DSRecord {
   CDSRecord() {}
 
   /**
-   * Creates a CDS Record from the given data
+   * Creates a CDS Record from the given data.
    *
    * @param footprint The original KEY record's footprint (keyid).
    * @param alg The original key algorithm.
@@ -28,10 +28,10 @@ public class CDSRecord extends DSRecord {
   }
 
   /**
-   * Creates a CDS Record from the given data
+   * Creates a CDS Record from the given data.
    *
    * @param digestid The digest id code.
-   * @param key The key to digest
+   * @param key The key to digest.
    */
   public CDSRecord(Name name, int dclass, long ttl, int digestid, DNSKEYRecord key) {
     super(

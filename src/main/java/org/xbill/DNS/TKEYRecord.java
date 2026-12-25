@@ -28,19 +28,19 @@ public class TKEYRecord extends Record {
   private byte[] key;
   private byte[] other;
 
-  /** The key is assigned by the server (unimplemented) */
+  /** The key is assigned by the server (unimplemented). */
   public static final int SERVERASSIGNED = 1;
 
-  /** The key is computed using a Diffie-Hellman key exchange */
+  /** The key is computed using a Diffie-Hellman key exchange. */
   public static final int DIFFIEHELLMAN = 2;
 
-  /** The key is computed using GSS_API (unimplemented) */
+  /** The key is computed using GSS_API (unimplemented). */
   public static final int GSSAPI = 3;
 
-  /** The key is assigned by the resolver (unimplemented) */
+  /** The key is assigned by the resolver (unimplemented). */
   public static final int RESOLVERASSIGNED = 4;
 
-  /** The key should be deleted */
+  /** The key should be deleted. */
   public static final int DELETE = 5;
 
   TKEYRecord() {}
@@ -48,13 +48,13 @@ public class TKEYRecord extends Record {
   /**
    * Creates a TKEY Record from the given data.
    *
-   * @param alg The shared key's algorithm
+   * @param alg The shared key's algorithm.
    * @param timeInception The beginning of the validity period of the shared secret or keying
-   *     material
-   * @param timeExpire The end of the validity period of the shared secret or keying material
-   * @param mode The mode of key agreement
-   * @param error The extended error field. Should be 0 in queries
-   * @param key The shared secret
+   *     material.
+   * @param timeExpire The end of the validity period of the shared secret or keying material.
+   * @param mode The mode of key agreement.
+   * @param error The extended error field. Should be 0 in queries.
+   * @param key The shared secret.
    * @param other The other data field. Currently unused responses.
    */
   public TKEYRecord(
@@ -81,16 +81,16 @@ public class TKEYRecord extends Record {
   /**
    * Creates a TKEY Record from the given data.
    *
-   * @param alg The shared key's algorithm
+   * @param alg The shared key's algorithm.
    * @param timeInception The beginning of the validity period of the shared secret or keying
-   *     material
-   * @param timeExpire The end of the validity period of the shared secret or keying material
-   * @param mode The mode of key agreement
-   * @param error The extended error field. Should be 0 in queries
-   * @param key The shared secret
+   *     material.
+   * @param timeExpire The end of the validity period of the shared secret or keying material.
+   * @param mode The mode of key agreement.
+   * @param error The extended error field. Should be 0 in queries.
+   * @param key The shared secret.
    * @param other The other data field. Currently unused responses.
    * @deprecated use {@link #TKEYRecord(Name, int, long, Name, Instant, Instant, int, int, byte[],
-   *     byte[])}
+   *     byte[])}.
    */
   @Deprecated
   public TKEYRecord(
@@ -162,7 +162,7 @@ public class TKEYRecord extends Record {
     }
   }
 
-  /** Converts rdata to a String */
+  /** Converts rdata to a String. */
   @Override
   protected String rrToString() {
     StringBuilder sb = new StringBuilder();
@@ -201,37 +201,37 @@ public class TKEYRecord extends Record {
     return sb.toString();
   }
 
-  /** Returns the shared key's algorithm */
+  /** Returns the shared key's algorithm. */
   public Name getAlgorithm() {
     return alg;
   }
 
-  /** Returns the beginning of the validity period of the shared secret or keying material */
+  /** Returns the beginning of the validity period of the shared secret or keying material. */
   public Instant getTimeInception() {
     return timeInception;
   }
 
-  /** Returns the end of the validity period of the shared secret or keying material */
+  /** Returns the end of the validity period of the shared secret or keying material. */
   public Instant getTimeExpire() {
     return timeExpire;
   }
 
-  /** Returns the key agreement mode */
+  /** Returns the key agreement mode. */
   public int getMode() {
     return mode;
   }
 
-  /** Returns the extended error */
+  /** Returns the extended error. */
   public int getError() {
     return error;
   }
 
-  /** Returns the shared secret or keying material */
+  /** Returns the shared secret or keying material. */
   public byte[] getKey() {
     return key;
   }
 
-  /** Returns the other data */
+  /** Returns the other data. */
   public byte[] getOther() {
     return other;
   }

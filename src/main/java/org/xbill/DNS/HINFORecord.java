@@ -7,7 +7,7 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 
 /**
- * Host Information - describes the CPU and OS of a host
+ * Host Information - describes the CPU and OS of a host.
  *
  * <p>Status: Exotic (specialized or rarely deployed).
  *
@@ -23,11 +23,11 @@ public class HINFORecord extends Record {
   HINFORecord() {}
 
   /**
-   * Creates an HINFO Record from the given data
+   * Creates an HINFO Record from the given data.
    *
-   * @param cpu A string describing the host's CPU
-   * @param os A string describing the host's OS
-   * @throws IllegalArgumentException One of the strings has invalid escapes
+   * @param cpu A string describing the host's CPU.
+   * @param os A string describing the host's OS.
+   * @throws IllegalArgumentException One of the strings has invalid escapes.
    */
   public HINFORecord(Name name, int dclass, long ttl, String cpu, String os) {
     super(name, Type.HINFO, dclass, ttl);
@@ -58,21 +58,22 @@ public class HINFORecord extends Record {
   /**
    * Returns the host's CPU as a string.
    *
-   * @param escape if true, returns the RR textual representation of the underlying bytes. If false,
-   *     returns just the simple string using the UTF-8 charset with no additional escaping.
+   * @param escape if {@code true}, returns the RR textual representation of the underlying bytes.
+   *     If {@code false}, returns just the simple string using the UTF-8 charset with no additional
+   *     escaping.
    * @since 3.6.5
    */
   public String getCPU(boolean escape) {
     return escape ? byteArrayToString(cpu, false) : new String(cpu, StandardCharsets.UTF_8);
   }
 
-  /** Returns the host's CPU as a string, escaped for RR textual representation */
+  /** Returns the host's CPU as a string, escaped for RR textual representation. */
   public String getCPU() {
     return getCPU(true);
   }
 
   /**
-   * Returns the host's CPU as a raw byte-array
+   * Returns the host's CPU as a raw byte-array.
    *
    * @since 3.6.5
    */
@@ -83,21 +84,22 @@ public class HINFORecord extends Record {
   /**
    * Returns the host's OS as a string.
    *
-   * @param escape if true, returns the RR textual representation of the underlying bytes. If false,
-   *     returns just the simple string using the UTF-8 charset with no additional escaping.
+   * @param escape if {@code true}, returns the RR textual representation of the underlying bytes.
+   *     If {@code false}, returns just the simple string using the UTF-8 charset with no additional
+   *     escaping.
    * @since 3.6.5
    */
   public String getOS(boolean escape) {
     return escape ? byteArrayToString(os, false) : new String(os, StandardCharsets.UTF_8);
   }
 
-  /** Returns the host's OS as a string, escaped for RR textual representation */
+  /** Returns the host's OS as a string, escaped for RR textual representation. */
   public String getOS() {
     return getOS(true);
   }
 
   /**
-   * Returns the host's OS as a raw byte-array
+   * Returns the host's OS as a raw byte-array.
    *
    * @since 3.6.5
    */
@@ -111,7 +113,7 @@ public class HINFORecord extends Record {
     out.writeCountedString(os);
   }
 
-  /** Converts to a string */
+  /** Converts to a string. */
   @Override
   protected String rrToString() {
     StringBuilder sb = new StringBuilder();

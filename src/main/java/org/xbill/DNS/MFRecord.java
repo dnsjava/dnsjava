@@ -4,7 +4,7 @@
 package org.xbill.DNS;
 
 /**
- * Mail Forwarder Record - specifies a mail agent which forwards mail for a domain (obsolete)
+ * Mail Forwarder Record - specifies a mail agent which forwards mail for a domain (obsolete).
  *
  * <p>Status: Obsolete (obsolete, deprecated, superseded, or retained only for compatibility).
  *
@@ -17,7 +17,7 @@ public class MFRecord extends SingleNameBase {
   MFRecord() {}
 
   /**
-   * Creates a new MF Record with the given data
+   * Creates a new MF Record with the given data.
    *
    * @param mailAgent The mail agent that forwards mail for the domain.
    */
@@ -25,7 +25,7 @@ public class MFRecord extends SingleNameBase {
     super(name, Type.MF, dclass, ttl, mailAgent, "mail agent");
   }
 
-  /** Gets the mail agent for the domain */
+  /** Gets the mail agent for the domain. */
   public Name getMailAgent() {
     return getSingleName();
   }

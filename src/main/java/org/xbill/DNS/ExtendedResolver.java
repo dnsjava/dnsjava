@@ -195,7 +195,7 @@ public class ExtendedResolver implements Resolver {
    *
    * @param servers An array of server names or IP addresses for which {@link SimpleResolver}s are
    *     initialized.
-   * @exception UnknownHostException A server name could not be resolved
+   * @exception UnknownHostException A server name could not be resolved.
    */
   public ExtendedResolver(String[] servers) throws UnknownHostException {
     for (String server : servers) {
@@ -206,7 +206,7 @@ public class ExtendedResolver implements Resolver {
   }
 
   /**
-   * Creates a new Extended Resolver
+   * Creates a new Extended Resolver.
    *
    * @param resolvers An array of pre-initialized {@link Resolver}s.
    */
@@ -310,7 +310,7 @@ public class ExtendedResolver implements Resolver {
     return res.startAsync(executor);
   }
 
-  /** Returns the nth resolver used by this ExtendedResolver */
+  /** Returns the nth resolver used by this ExtendedResolver. */
   public Resolver getResolver(int n) {
     if (n < resolvers.size()) {
       return resolvers.get(n).resolver;
@@ -318,17 +318,17 @@ public class ExtendedResolver implements Resolver {
     return null;
   }
 
-  /** Returns all resolvers used by this ExtendedResolver */
+  /** Returns all resolvers used by this ExtendedResolver. */
   public Resolver[] getResolvers() {
     return resolvers.stream().map(re -> re.resolver).toArray(Resolver[]::new);
   }
 
-  /** Adds a new resolver to be used by this ExtendedResolver */
+  /** Adds a new resolver to be used by this ExtendedResolver. */
   public void addResolver(Resolver r) {
     resolvers.add(new ResolverEntry(r));
   }
 
-  /** Deletes a resolver used by this ExtendedResolver */
+  /** Deletes a resolver used by this ExtendedResolver. */
   public void deleteResolver(Resolver r) {
     resolvers.removeIf(re -> re.resolver == r);
   }
@@ -345,8 +345,8 @@ public class ExtendedResolver implements Resolver {
   /**
    * Sets whether the servers should be load balanced.
    *
-   * @param flag If true, servers will be tried in round-robin order. If false, servers will always
-   *     be queried in the same order.
+   * @param flag If {@code true}, servers will be tried in round-robin order. If {@code false},
+   *     servers will always be queried in the same order.
    */
   public void setLoadBalance(boolean flag) {
     loadBalance = flag;
@@ -361,7 +361,7 @@ public class ExtendedResolver implements Resolver {
     return retries;
   }
 
-  /** Sets the number of retries sent to each server per query */
+  /** Sets the number of retries sent to each server per query. */
   public void setRetries(int retries) {
     this.retries = retries;
   }

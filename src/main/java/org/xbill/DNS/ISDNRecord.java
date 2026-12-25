@@ -22,7 +22,7 @@ public class ISDNRecord extends Record {
   ISDNRecord() {}
 
   /**
-   * Creates an ISDN Record from the given data
+   * Creates an ISDN Record from the given data.
    *
    * @param address The ISDN number associated with the domain.
    * @param subAddress The subaddress, if any.
@@ -66,8 +66,9 @@ public class ISDNRecord extends Record {
   /**
    * Returns the ISDN number associated with the domain as a string.
    *
-   * @param escape if true, returns the RR textual representation of the underlying bytes. If false,
-   *     returns just the simple string using the UTF-8 charset with no additional escaping.
+   * @param escape if {@code true}, returns the RR textual representation of the underlying bytes.
+   *     If {@code false}, returns just the simple string using the UTF-8 charset with no additional
+   *     escaping.
    * @since 3.6.5
    */
   public String getAddress(boolean escape) {
@@ -76,14 +77,14 @@ public class ISDNRecord extends Record {
 
   /**
    * Returns the ISDN number associated with the domain as a string, escaped for RR textual
-   * representation
+   * representation.
    */
   public String getAddress() {
     return getAddress(true);
   }
 
   /**
-   * Returns the ISDN number associated with the domain as a raw byte-array
+   * Returns the ISDN number associated with the domain as a raw byte-array.
    *
    * @since 3.6.5
    */
@@ -92,10 +93,11 @@ public class ISDNRecord extends Record {
   }
 
   /**
-   * Returns the ISDN subaddress as a string, or null if there is none.
+   * Returns the ISDN subaddress as a string, or {@code null} if there is none.
    *
-   * @param escape if true, returns the RR textual representation of the underlying bytes. If false,
-   *     returns just the simple string using the UTF-8 charset with no additional escaping.
+   * @param escape if {@code true}, returns the RR textual representation of the underlying bytes.
+   *     If {@code false}, returns just the simple string using the UTF-8 charset with no additional
+   *     escaping.
    * @since 3.6.5
    */
   public String getSubAddress(boolean escape) {
@@ -108,15 +110,15 @@ public class ISDNRecord extends Record {
   }
 
   /**
-   * Returns the ISDN subaddress as a string, escaped for RR textual representation, or null if
-   * there is none.
+   * Returns the ISDN subaddress as a string, escaped for RR textual representation, or {@code null}
+   * if there is none.
    */
   public String getSubAddress() {
     return getSubAddress(true);
   }
 
   /**
-   * Returns the ISDN subaddress as a raw byte-array, or null if there is none.
+   * Returns the ISDN subaddress as a raw byte-array, or {@code null} if there is none.
    *
    * @since 3.6.5
    */

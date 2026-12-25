@@ -9,7 +9,7 @@ import java.util.StringTokenizer;
 
 /**
  * Key - contains a cryptographic public key. The data can be converted to objects implementing
- * java.security.interfaces.PublicKey
+ * java.security.interfaces.PublicKey.
  *
  * <p>Status: Obsolete (obsolete, deprecated, superseded, or retained only for compatibility).
  *
@@ -31,19 +31,19 @@ public class KEYRecord extends KEYBase {
     /** No defined protocol. */
     public static final int NONE = 0;
 
-    /** Transaction Level Security */
+    /** Transaction Level Security. */
     public static final int TLS = 1;
 
-    /** Email */
+    /** Email. */
     public static final int EMAIL = 2;
 
-    /** DNSSEC */
+    /** DNSSEC. */
     public static final int DNSSEC = 3;
 
-    /** IPSEC Control */
+    /** IPSEC Control. */
     public static final int IPSEC = 4;
 
-    /** Any protocol */
+    /** Any protocol. */
     public static final int ANY = 255;
 
     private static final Mnemonic protocols = new Mnemonic("KEY protocol", Mnemonic.CASE_UPPER);
@@ -60,7 +60,7 @@ public class KEYRecord extends KEYBase {
       protocols.add(ANY, "ANY");
     }
 
-    /** Converts an KEY protocol value into its textual representation */
+    /** Converts an KEY protocol value into its textual representation. */
     public static String string(int type) {
       return protocols.getText(type);
     }
@@ -69,7 +69,7 @@ public class KEYRecord extends KEYBase {
      * Converts a textual representation of a KEY protocol into its numeric code. Integers in the
      * range 0..255 are also accepted.
      *
-     * @param s The textual representation of the protocol
+     * @param s The textual representation of the protocol.
      * @return The protocol code, or -1 on error.
      */
     public static int value(String s) {
@@ -82,28 +82,28 @@ public class KEYRecord extends KEYBase {
 
     private Flags() {}
 
-    /** KEY cannot be used for confidentiality */
+    /** KEY cannot be used for confidentiality. */
     public static final int NOCONF = 0x4000;
 
-    /** KEY cannot be used for authentication */
+    /** KEY cannot be used for authentication. */
     public static final int NOAUTH = 0x8000;
 
-    /** No key present */
+    /** No key present. */
     public static final int NOKEY = 0xC000;
 
-    /** Bitmask of the use fields */
+    /** Bitmask of the use fields. */
     public static final int USE_MASK = 0xC000;
 
-    /** Flag 2 (unused) */
+    /** Flag 2 (unused). */
     public static final int FLAG2 = 0x2000;
 
-    /** Flags extension */
+    /** Flags extension. */
     public static final int EXTEND = 0x1000;
 
-    /** Flag 4 (unused) */
+    /** Flag 4 (unused). */
     public static final int FLAG4 = 0x0800;
 
-    /** Flag 5 (unused) */
+    /** Flag 5 (unused). */
     public static final int FLAG5 = 0x0400;
 
     /** Key is owned by a user. */
@@ -121,64 +121,64 @@ public class KEYRecord extends KEYBase {
     /** Key owner bitmask. */
     public static final int OWNER_MASK = 0x0300;
 
-    /** Flag 8 (unused) */
+    /** Flag 8 (unused). */
     public static final int FLAG8 = 0x0080;
 
-    /** Flag 9 (unused) */
+    /** Flag 9 (unused). */
     public static final int FLAG9 = 0x0040;
 
-    /** Flag 10 (unused) */
+    /** Flag 10 (unused). */
     public static final int FLAG10 = 0x0020;
 
-    /** Flag 11 (unused) */
+    /** Flag 11 (unused). */
     public static final int FLAG11 = 0x0010;
 
-    /** Signatory value 0 */
+    /** Signatory value 0. */
     public static final int SIG0 = 0;
 
-    /** Signatory value 1 */
+    /** Signatory value 1. */
     public static final int SIG1 = 1;
 
-    /** Signatory value 2 */
+    /** Signatory value 2. */
     public static final int SIG2 = 2;
 
-    /** Signatory value 3 */
+    /** Signatory value 3. */
     public static final int SIG3 = 3;
 
-    /** Signatory value 4 */
+    /** Signatory value 4. */
     public static final int SIG4 = 4;
 
-    /** Signatory value 5 */
+    /** Signatory value 5. */
     public static final int SIG5 = 5;
 
-    /** Signatory value 6 */
+    /** Signatory value 6. */
     public static final int SIG6 = 6;
 
-    /** Signatory value 7 */
+    /** Signatory value 7. */
     public static final int SIG7 = 7;
 
-    /** Signatory value 8 */
+    /** Signatory value 8. */
     public static final int SIG8 = 8;
 
-    /** Signatory value 9 */
+    /** Signatory value 9. */
     public static final int SIG9 = 9;
 
-    /** Signatory value 10 */
+    /** Signatory value 10. */
     public static final int SIG10 = 10;
 
-    /** Signatory value 11 */
+    /** Signatory value 11. */
     public static final int SIG11 = 11;
 
-    /** Signatory value 12 */
+    /** Signatory value 12. */
     public static final int SIG12 = 12;
 
-    /** Signatory value 13 */
+    /** Signatory value 13. */
     public static final int SIG13 = 13;
 
-    /** Signatory value 14 */
+    /** Signatory value 14. */
     public static final int SIG14 = 14;
 
-    /** Signatory value 15 */
+    /** Signatory value 15. */
     public static final int SIG15 = 15;
 
     private static final Mnemonic KEY_FLAGS = new Mnemonic("KEY flags", Mnemonic.CASE_UPPER);
@@ -224,7 +224,7 @@ public class KEYRecord extends KEYBase {
      * Converts a textual representation of KEY flags into its numeric code. Integers in the range
      * 0..65535 are also accepted.
      *
-     * @param s The textual representation of the protocol
+     * @param s The textual representation of the protocol.
      * @return The protocol code, or -1 on error.
      */
     public static int value(String s) {
@@ -252,61 +252,61 @@ public class KEYRecord extends KEYBase {
   }
 
   /* flags */
-  /** This key cannot be used for confidentiality (encryption) */
+  /** This key cannot be used for confidentiality (encryption). */
   public static final int FLAG_NOCONF = Flags.NOCONF;
 
-  /** This key cannot be used for authentication */
+  /** This key cannot be used for authentication. */
   public static final int FLAG_NOAUTH = Flags.NOAUTH;
 
-  /** This key cannot be used for authentication or confidentiality */
+  /** This key cannot be used for authentication or confidentiality. */
   public static final int FLAG_NOKEY = Flags.NOKEY;
 
-  /** A zone key */
+  /** A zone key. */
   public static final int OWNER_ZONE = Flags.ZONE;
 
-  /** A host/end entity key */
+  /** A host/end entity key. */
   public static final int OWNER_HOST = Flags.HOST;
 
-  /** A user key */
+  /** A user key. */
   public static final int OWNER_USER = Flags.USER;
 
   /* protocols */
-  /** Key was created for use with transaction level security */
+  /** Key was created for use with transaction level security. */
   public static final int PROTOCOL_TLS = Protocol.TLS;
 
-  /** Key was created for use with email */
+  /** Key was created for use with email. */
   public static final int PROTOCOL_EMAIL = Protocol.EMAIL;
 
-  /** Key was created for use with DNSSEC */
+  /** Key was created for use with DNSSEC. */
   public static final int PROTOCOL_DNSSEC = Protocol.DNSSEC;
 
-  /** Key was created for use with IPSEC */
+  /** Key was created for use with IPSEC. */
   public static final int PROTOCOL_IPSEC = Protocol.IPSEC;
 
-  /** Key was created for use with any protocol */
+  /** Key was created for use with any protocol. */
   public static final int PROTOCOL_ANY = Protocol.ANY;
 
   KEYRecord() {}
 
   /**
-   * Creates a KEY Record from the given data
+   * Creates a KEY Record from the given data.
    *
-   * @param flags Flags describing the key's properties
-   * @param proto The protocol that the key was created for
-   * @param alg The key's algorithm
-   * @param key Binary data representing the key
+   * @param flags Flags describing the key's properties.
+   * @param proto The protocol that the key was created for.
+   * @param alg The key's algorithm.
+   * @param key Binary data representing the key.
    */
   public KEYRecord(Name name, int dclass, long ttl, int flags, int proto, int alg, byte[] key) {
     super(name, Type.KEY, dclass, ttl, flags, proto, alg, key);
   }
 
   /**
-   * Creates a KEY Record from the given data
+   * Creates a KEY Record from the given data.
    *
-   * @param flags Flags describing the key's properties
-   * @param proto The protocol that the key was created for
-   * @param alg The key's algorithm
-   * @param key The key as a PublicKey
+   * @param flags Flags describing the key's properties.
+   * @param proto The protocol that the key was created for.
+   * @param alg The key's algorithm.
+   * @param key The key as a PublicKey.
    * @throws DNSSEC.DNSSECException The PublicKey could not be converted into DNS format.
    */
   public KEYRecord(Name name, int dclass, long ttl, int flags, int proto, int alg, PublicKey key)

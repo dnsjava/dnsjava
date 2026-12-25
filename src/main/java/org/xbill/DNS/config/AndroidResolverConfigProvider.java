@@ -22,7 +22,7 @@ import org.xbill.DNS.SimpleResolver;
 public class AndroidResolverConfigProvider extends BaseResolverConfigProvider {
   private static Context context = null;
 
-  /** Gets the current configuration */
+  /** Gets the current configuration. */
   public static void setContext(Context ctx) {
     context = ctx;
   }

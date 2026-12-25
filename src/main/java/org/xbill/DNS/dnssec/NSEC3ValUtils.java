@@ -175,7 +175,7 @@ final class NSEC3ValUtils {
    * @param zonename The name of the zone that the NSEC3s are from.
    * @param nsec3s A list of NSEC3Records from a given message.
    * @param state State to keep track of NSEC3 hashes and calculation count.
-   * @return The matching NSEC3Record if one is present, null otherwise.
+   * @return The matching NSEC3Record if one is present, {@code null} otherwise.
    */
   private NSEC3Record findMatchingNSEC3(
       Name name, Name zonename, List<SRRset> nsec3s, Nsec3ValidationState state) {
@@ -214,7 +214,7 @@ final class NSEC3ValUtils {
    * @param nsec3 The candidate NSEC3Record.
    * @param zonename The zone name.
    * @param hash The precalculated hash.
-   * @return True if the NSEC3Record covers the hash.
+   * @return {@code true} if the NSEC3Record covers the hash.
    */
   private boolean nsec3Covers(NSEC3Record nsec3, Name zonename, byte[] hash) {
     if (!new Name(nsec3.getName(), 1).equals(zonename)) {
@@ -246,7 +246,7 @@ final class NSEC3ValUtils {
    * @param zonename The name of the zone.
    * @param nsec3s The list of NSEC3s present in a message.
    * @param state State to keep track of NSEC3 hashes and calculation count.
-   * @return A covering NSEC3 if one is present, null otherwise.
+   * @return A covering NSEC3 if one is present, {@code null} otherwise.
    */
   private NSEC3Record findCoveringNSEC3(
       Name name, Name zonename, List<SRRset> nsec3s, Nsec3ValidationState state) {
@@ -285,7 +285,7 @@ final class NSEC3ValUtils {
    * @param nsec3s The list of NSEC3s.
    * @param state State to keep track of NSEC3 hashes and calculation count.
    * @return A CEResponse containing the closest encloser name and the NSEC3 RR that matched it, or
-   *     null if there wasn't one.
+   *     {@code null} if there wasn't one.
    */
   private CEResponse findClosestEncloser(
       Name name, Name zonename, List<SRRset> nsec3s, Nsec3ValidationState state) {
@@ -441,13 +441,13 @@ final class NSEC3ValUtils {
   }
 
   /**
-   * Determine if all of the NSEC3s in a response are legally ignoreable (i.e., their presence
-   * should lead to an INSECURE result). Currently, this is solely based on iterations.
+   * Determine if all of the NSEC3s in a response are legally ignorable (i.e., their presence should
+   * lead to an INSECURE result). Currently, this is solely based on iterations.
    *
    * @param nsec3s The list of NSEC3s. If there is more than one set of NSEC3 parameters present,
    *     this test will not be performed.
    * @param dnskeyRrset The set of validating DNSKEYs.
-   * @return true if all NSEC3s can be legally ignored, false if not.
+   * @return {@code true} if all NSEC3s can be legally ignored, {@code false} if not.
    */
   public boolean allNSEC3sIgnorable(List<SRRset> nsec3s, KeyCache dnskeyRrset) {
     Map<Name, NSEC3Record> foundNsecs = new HashMap<>();
@@ -550,18 +550,16 @@ final class NSEC3ValUtils {
    * Determine if the NSEC3s provided in a response prove the NOERROR/NODATA status. There are a
    * number of different variants to this:
    *
-   * <p>1) Normal NODATA -- qname is matched to an NSEC3 record, type is not present.
-   *
-   * <p>2) ENT NODATA -- because there must be NSEC3 record for empty-non-terminals, this is the
-   * same as #1.
-   *
-   * <p>3) NSEC3 ownername NODATA -- qname matched an existing, lone NSEC3 ownername, but qtype was
-   * not NSEC3. NOTE: as of nsec-05, this case no longer exists.
-   *
-   * <p>4) Wildcard NODATA -- A wildcard matched the name, but not the type.
-   *
-   * <p>5) Opt-In DS NODATA -- the qname is covered by an opt-in span and qtype == DS. (or maybe
-   * some future record with the same parent-side-only property)
+   * <ol>
+   *   <li><b>Normal NODATA</b>: qname is matched to an NSEC3 record, type is not present.
+   *   <li><b>ENT NODATA</b>: because there must be NSEC3 record for empty-non-terminals, this is
+   *       the same as #1.
+   *   <li><b>NSEC3 owner name NODATA</b>: qname matched an existing, lone NSEC3 owner name, but
+   *       qtype was not NSEC3. NOTE: as of nsec-05, this case no longer exists.
+   *   <li><b>Wildcard NODATA</b>: A wildcard matched the name, but not the type.
+   *   <li><b>Opt-In DS NODATA</b>: the qname is covered by an opt-in span and qtype == DS (or maybe
+   *       some future record with the same parent-side-only property).
+   * </ol>
    *
    * @param nsec3s The NSEC3Records to consider.
    * @param qname The qname in question.
@@ -713,7 +711,7 @@ final class NSEC3ValUtils {
    * Prove that a positive wildcard match was appropriate (no direct match RRset).
    *
    * @param nsec3s The NSEC3 records to work with.
-   * @param qname The qname that was matched to the wildard
+   * @param qname The qname that was matched to the wildcard.
    * @param zonename The name of the zone that the NSEC3s come from.
    * @param wildcard The purported wildcard that matched.
    * @param state State to keep track of NSEC3 hashes and calculation count.

@@ -8,7 +8,7 @@ import java.util.Random;
 import lombok.SneakyThrows;
 
 /**
- * A DNS message header
+ * A DNS message header.
  *
  * @see Message
  * @author Brian Wellington
@@ -27,7 +27,7 @@ public class Header implements Cloneable {
   /**
    * Create a new empty header.
    *
-   * @param id The message id
+   * @param id The message id.
    */
   public Header(int id) {
     if (!Utils.isUInt16(id)) {
@@ -38,7 +38,7 @@ public class Header implements Cloneable {
     this.id = id;
   }
 
-  /** Create a new empty header with a random message id */
+  /** Create a new empty header with a random message id. */
   public Header() {
     // The bound of nextInt is exclusive, thus +1 to include 0xffff as possible IDs
     this(random.nextInt(0xffff + 1));
@@ -54,7 +54,7 @@ public class Header implements Cloneable {
   }
 
   /**
-   * Creates a new Header from its DNS wire format representation
+   * Creates a new Header from its DNS wire format representation.
    *
    * @param b A byte array containing the DNS Header.
    */
@@ -105,7 +105,7 @@ public class Header implements Cloneable {
   }
 
   /**
-   * Sets a flag to the supplied value
+   * Sets a flag to the supplied value.
    *
    * @see Flags
    */
@@ -115,7 +115,7 @@ public class Header implements Cloneable {
   }
 
   /**
-   * Sets a flag to the supplied value
+   * Sets a flag to the supplied value.
    *
    * @see Flags
    */
@@ -125,7 +125,7 @@ public class Header implements Cloneable {
   }
 
   /**
-   * Retrieves a flag
+   * Retrieves a flag.
    *
    * @see Flags
    */
@@ -143,12 +143,12 @@ public class Header implements Cloneable {
     return array;
   }
 
-  /** Retrieves the message ID */
+  /** Retrieves the message ID. */
   public int getID() {
     return id;
   }
 
-  /** Sets the message ID */
+  /** Sets the message ID. */
   public void setID(int id) {
     if (!Utils.isUInt16(id)) {
       throw new IllegalArgumentException("DNS message ID " + id + " is out of range");
@@ -157,7 +157,7 @@ public class Header implements Cloneable {
   }
 
   /**
-   * Sets the message's rcode
+   * Sets the message's rcode.
    *
    * @see Rcode
    */
@@ -170,7 +170,7 @@ public class Header implements Cloneable {
   }
 
   /**
-   * Retrieves the mesasge's rcode
+   * Retrieves the message's rcode.
    *
    * @see Rcode
    */
@@ -179,7 +179,7 @@ public class Header implements Cloneable {
   }
 
   /**
-   * Sets the message's opcode
+   * Sets the message's opcode.
    *
    * @see Opcode
    */
@@ -192,7 +192,7 @@ public class Header implements Cloneable {
   }
 
   /**
-   * Retrieves the mesasge's opcode
+   * Retrieves the message's opcode.
    *
    * @see Opcode
    */
@@ -222,7 +222,7 @@ public class Header implements Cloneable {
   }
 
   /**
-   * Retrieves the record count for the given section
+   * Retrieves the record count for the given section.
    *
    * @see Section
    */
@@ -234,7 +234,7 @@ public class Header implements Cloneable {
     return flags;
   }
 
-  /** Converts the header's flags into a String */
+  /** Converts the header's flags into a String. */
   public String printFlags() {
     StringBuilder sb = new StringBuilder();
     printFlags(sb);
@@ -268,7 +268,7 @@ public class Header implements Cloneable {
     return sb.toString();
   }
 
-  /** Converts the header into a String */
+  /** Converts the header into a String. */
   @Override
   public String toString() {
     return toStringWithRcode(getRcode());
