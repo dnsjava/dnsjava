@@ -10,29 +10,30 @@ import lombok.extern.slf4j.Slf4j;
 
 /**
  * A representation of a domain name. It may either be absolute (fully qualified) or relative.
+ * Instances of this class are immutable and thread-safe. Subclasses are responsible for their own
+ * state and overridden methods.
  *
  * @author Brian Wellington
  */
 @Slf4j
 public class Name implements Comparable<Name>, Serializable {
-
-  private static final long serialVersionUID = -6036624806201621219L;
+  private static final long serialVersionUID = 4041325258487200956L;
 
   private static final int LABEL_NORMAL = 0;
   private static final int LABEL_COMPRESSION = 0xC0;
   private static final int LABEL_MASK = 0xC0;
 
   /* The name data */
-  private byte[] name;
+  private final byte[] nameBytes;
 
   /* Effectively an 8 byte array, where the bytes store per-label offsets. */
-  private long offsets;
+  private final long offsets;
 
   /* Precomputed hashcode. */
-  private transient int hashcode;
+  private final int hashcode;
 
   /* The number of labels in this name. */
-  private int labels;
+  private final int labels;
 
   private static final byte[] emptyLabel = {(byte) 0};
   private static final byte[] wildLabel = {(byte) 1, (byte) '*'};
@@ -55,9 +56,6 @@ public class Name implements Comparable<Name>, Serializable {
   /* Used to efficiently convert bytes to lowercase */
   private static final byte[] lowercase = new byte[256];
 
-  /* Used in wildcard names. */
-  private static final Name wild;
-
   static {
     for (int i = 0; i < lowercase.length; i++) {
       if (i < 'A' || i > 'Z') {
@@ -66,76 +64,66 @@ public class Name implements Comparable<Name>, Serializable {
         lowercase[i] = (byte) (i - 'A' + 'a');
       }
     }
-    root = new Name();
-    root.name = emptyLabel;
-    root.labels = 1;
-    empty = new Name();
-    empty.name = new byte[0];
-    wild = new Name();
-    wild.name = wildLabel;
-    wild.labels = 1;
+
+    root = new Name(emptyLabel, 1);
+    empty = new Name(emptyLabel, 0);
   }
 
-  private Name() {}
+  private Name(byte[] name, int labels) {
+    this.nameBytes = name;
+    this.labels = labels;
+    this.offsets = calculateOffsets(name, labels);
+    this.hashcode = calculateHash(name);
+  }
+
+  private Name(Name source) {
+    this.nameBytes = source.nameBytes;
+    this.labels = source.labels;
+    this.offsets = source.offsets;
+    this.hashcode = source.hashcode;
+  }
 
   private int offset(int n) {
     if (n == 0) {
       return 0;
     }
+
     if (n < 1 || n >= labels) {
       throw new IllegalArgumentException("label out of range");
     }
+
     if (n < MAXOFFSETS) {
       int shift = 8 * (n - 1);
       return (int) (offsets >>> shift) & 0xFF;
-    } else {
-      int pos = (int) (offsets >>> (8 * (MAXOFFSETS - 2))) & 0xFF;
-      for (int i = MAXOFFSETS - 1; i < n; i++) {
-        pos += name[pos] + 1;
-      }
-      return pos;
     }
+
+    int pos = (int) (offsets >>> (8 * (MAXOFFSETS - 2))) & 0xFF;
+    for (int i = MAXOFFSETS - 1; i < n; i++) {
+      pos += nameBytes[pos] + 1;
+    }
+
+    return pos;
   }
 
-  private static void copy(Name src, Name dst) {
-    dst.name = src.name;
-    dst.offsets = src.offsets;
-    dst.labels = src.labels;
-  }
-
-  private void append(byte[] array, int arrayOffset, int numLabels) throws NameTooLongException {
-    int length = name == null ? 0 : name.length;
-    int appendLength = 0;
-    for (int i = 0, pos = arrayOffset; i < numLabels; i++) {
-      // add one byte for the label length
-      int len = array[pos] + 1;
-      pos += len;
-      appendLength += len;
-    }
-    int newlength = length + appendLength;
-    if (newlength > MAXNAME) {
-      throw new NameTooLongException();
-    }
-    byte[] newname;
-    if (name != null) {
-      newname = Arrays.copyOf(name, newlength);
-    } else {
-      newname = new byte[newlength];
-    }
-    System.arraycopy(array, arrayOffset, newname, length, appendLength);
-    name = newname;
-    labels += numLabels;
-    initializeOffsets();
-  }
-
-  private void initializeOffsets() {
+  private static long calculateOffsets(byte[] name, int labels) {
     int offset = 0;
+    long offsets = 0;
     for (int n = 0; n < labels && n < MAXOFFSETS; n++) {
       int shift = 8 * (n - 1);
-      offsets &= ~(0xFFL << shift);
       offsets |= (long) offset << shift;
       offset += name[offset] + 1;
     }
+
+    return offsets;
+  }
+
+  private static int calculateHash(byte[] name) {
+    int code = 0;
+    for (byte b : name) {
+      code += (code << 3) + (lowercase[b & 0xFF] & 0xFF);
+    }
+
+    return code;
   }
 
   /**
@@ -147,28 +135,40 @@ public class Name implements Comparable<Name>, Serializable {
    * @throws TextParseException The name is invalid.
    */
   public Name(String s, Name origin) throws TextParseException {
+    this(fromString(s, origin));
+  }
+
+  /**
+   * Create a new name from a string and an origin. This does not automatically make the name
+   * absolute; it will be absolute if it has a trailing dot or an absolute origin is appended. This
+   * is identical to the constructor, except that it will avoid creating new objects in some cases.
+   *
+   * @param s The string to be converted
+   * @param origin If the name is not absolute, the origin to be appended.
+   * @throws TextParseException The name is invalid.
+   */
+  public static Name fromString(String s, Name origin) throws TextParseException {
+    if (s == null) {
+      throw new TextParseException("empty name");
+    }
+
     switch (s) {
       case "":
         throw new TextParseException("empty name");
       case "@":
-        if (origin == null) {
-          copy(empty, this);
-        } else {
-          copy(origin, this);
-        }
-        return;
+        return origin == null ? empty : origin;
       case ".": // full stop
-        copy(root, this);
-        return;
+        return root;
     }
 
     // Escapes can only shorten the wire representation
     int capacity = s.length() + 1;
     if (origin != null && !s.endsWith(".")) {
-      capacity += origin.name.length;
+      capacity += origin.nameBytes.length;
     }
-    name = new byte[Math.min(capacity, MAXNAME)];
-    labels = 1;
+
+    byte[] name = new byte[Math.min(capacity, MAXNAME)];
+    int labels = 1;
     int labelStart = 0;
     int labelLength = 0;
     boolean escaped = false;
@@ -179,6 +179,7 @@ public class Name implements Comparable<Name>, Serializable {
       if (c > 0xff) {
         throw new TextParseException(s, "Illegal character in name");
       }
+
       if (escaped) {
         if (c >= '0' && c <= '9') {
           digits++;
@@ -204,32 +205,38 @@ public class Name implements Comparable<Name>, Serializable {
         if (labelLength == 0) {
           throw new TextParseException(s, "invalid empty label");
         }
+
         name[labelStart] = (byte) labelLength;
         labelStart += 1 + labelLength;
         labelLength = 0;
         labels++;
         continue;
       }
+
       labelLength++;
       if (labelLength > MAXLABEL) {
         throw new TextParseException(s, "label too long");
       }
+
       if (labelStart + labelLength >= MAXNAME) {
         throw new TextParseException(s, "Name too long");
       }
       name[labelStart + labelLength] = (byte) c;
     }
+
     if (digits > 0 && digits < 3 || escaped) {
       throw new TextParseException(s, "bad escape");
     }
+
     boolean absolute = labelLength == 0;
     boolean appendOrigin = !absolute && origin != null;
     int prefixLength = labelStart + 1 + labelLength;
     int length = prefixLength;
     if (appendOrigin) {
-      length += origin.name.length;
+      length += origin.nameBytes.length;
       absolute = origin.isAbsolute();
     }
+
     // A relative name that is MAXNAME octets long is a strange and wonderful thing.
     // Not technically in violation, but it can not be used for queries as it needs
     // to be made absolute by appending at the very least the empty label at the
@@ -238,15 +245,18 @@ public class Name implements Comparable<Name>, Serializable {
     if (length > MAXNAME || length == MAXNAME && !absolute) {
       throw new TextParseException(s, "Name too long");
     }
+
     name[labelStart] = (byte) labelLength;
     if (length != name.length) {
       name = Arrays.copyOf(name, length);
     }
+
     if (appendOrigin) {
-      System.arraycopy(origin.name, 0, name, prefixLength, origin.name.length);
+      System.arraycopy(origin.nameBytes, 0, name, prefixLength, origin.nameBytes.length);
       labels += origin.labels;
     }
-    initializeOffsets();
+
+    return new Name(name, labels);
   }
 
   /**
@@ -258,25 +268,6 @@ public class Name implements Comparable<Name>, Serializable {
    */
   public Name(String s) throws TextParseException {
     this(s, null);
-  }
-
-  /**
-   * Create a new name from a string and an origin. This does not automatically make the name
-   * absolute; it will be absolute if it has a trailing dot or an absolute origin is appended. This
-   * is identical to the constructor, except that it will avoid creating new objects in some cases.
-   *
-   * @param s The string to be converted
-   * @param origin If the name is not absolute, the origin to be appended.
-   * @throws TextParseException The name is invalid.
-   */
-  public static Name fromString(String s, Name origin) throws TextParseException {
-    if (s.equals("@")) {
-      return origin != null ? origin : empty;
-    } else if (s.equals(".")) {
-      return root;
-    }
-
-    return new Name(s, origin);
   }
 
   /**
@@ -316,22 +307,29 @@ public class Name implements Comparable<Name>, Serializable {
     int len;
     int pos;
     boolean done = false;
-    byte[] label = new byte[MAXLABEL + 1];
+    byte[] name = new byte[MAXNAME];
+    int length = 0;
+    int parsedLabels = 0;
     boolean savedState = false;
 
     while (!done) {
       len = in.readU8();
       switch (len & LABEL_MASK) {
         case LABEL_NORMAL:
-          if (len == 0) {
-            append(emptyLabel, 0, 1);
-            done = true;
-          } else {
-            label[0] = (byte) len;
-            in.readByteArray(label, 1, len);
-            append(label, 0, 1);
+          if (length + len + 1 > MAXNAME) {
+            throw new NameTooLongException();
           }
+
+          if (len != 0) {
+            in.readByteArray(name, length + 1, len);
+          }
+
+          name[length++] = (byte) len;
+          length += len;
+          parsedLabels++;
+          done = len == 0;
           break;
+
         case LABEL_COMPRESSION:
           pos = in.readU8();
           pos += (len & ~LABEL_MASK) << 8;
@@ -340,13 +338,18 @@ public class Name implements Comparable<Name>, Serializable {
           if (pos >= in.current() - 2) {
             throw new WireParseException("bad compression");
           }
+
           if (!savedState) {
             in.save();
             savedState = true;
           }
+
           in.jump(pos);
           if (log.isTraceEnabled()) {
-            log.trace("current name '{}', seeking to {}", new Name(this, 0), pos);
+            log.trace(
+                "current name '{}', seeking to {}",
+                new Name(Arrays.copyOf(name, length), parsedLabels),
+                pos);
           }
 
           break;
@@ -354,9 +357,15 @@ public class Name implements Comparable<Name>, Serializable {
           throw new WireParseException("bad label type");
       }
     }
+
     if (savedState) {
       in.restore();
     }
+
+    this.nameBytes = name.length == length ? name : Arrays.copyOf(name, length);
+    this.labels = parsedLabels;
+    this.offsets = calculateOffsets(nameBytes, parsedLabels);
+    this.hashcode = calculateHash(nameBytes);
   }
 
   /**
@@ -375,17 +384,19 @@ public class Name implements Comparable<Name>, Serializable {
    * @param n The number of labels to remove from the beginning in the copy
    */
   public Name(Name src, int n) {
+    this(removeLabels(src, n));
+  }
+
+  private static Name removeLabels(Name src, int n) {
     if (n > src.labels) {
       throw new IllegalArgumentException("attempted to remove too many labels");
     }
     if (n == src.labels) {
-      copy(empty, this);
-      return;
+      return empty;
     }
 
-    labels = src.labels - n;
-    name = Arrays.copyOfRange(src.name, src.offset(n), src.name.length);
-    initializeOffsets();
+    return new Name(
+        Arrays.copyOfRange(src.nameBytes, src.offset(n), src.nameBytes.length), src.labels - n);
   }
 
   /**
@@ -401,10 +412,14 @@ public class Name implements Comparable<Name>, Serializable {
     if (prefix.isAbsolute()) {
       return prefix;
     }
-    Name newname = new Name();
-    newname.append(prefix.name, 0, prefix.labels);
-    newname.append(suffix.name, 0, suffix.labels);
-    return newname;
+    int prefixLength = prefix.nameBytes.length;
+    int length = prefixLength + suffix.nameBytes.length;
+    if (length > MAXNAME) {
+      throw new NameTooLongException();
+    }
+    byte[] name = Arrays.copyOf(prefix.nameBytes, length);
+    System.arraycopy(suffix.nameBytes, 0, name, prefixLength, suffix.nameBytes.length);
+    return new Name(name, prefix.labels + suffix.labels);
   }
 
   /**
@@ -418,13 +433,8 @@ public class Name implements Comparable<Name>, Serializable {
     if (origin == null || !subdomain(origin)) {
       return this;
     }
-    Name newname = new Name();
     int length = length() - origin.length();
-    newname.labels = labels - origin.labels;
-    newname.offsets = offsets;
-    newname.name = new byte[length];
-    System.arraycopy(name, 0, newname.name, 0, length);
-    return newname;
+    return new Name(Arrays.copyOf(nameBytes, length), labels - origin.labels);
   }
 
   /**
@@ -437,15 +447,11 @@ public class Name implements Comparable<Name>, Serializable {
     if (n < 1) {
       throw new IllegalArgumentException("must replace 1 or more labels");
     }
-    try {
-      Name newname = new Name();
-      copy(wild, newname);
-      newname.append(name, offset(n), labels - n);
-      return newname;
-    } catch (NameTooLongException e) {
-      // Impossible, the new name length is always at most equal
-      throw new IllegalStateException("Name.wild: concatenate failed");
-    }
+    int start = offset(n);
+    int suffixLength = nameBytes.length - start;
+    byte[] name = Arrays.copyOf(wildLabel, wildLabel.length + suffixLength);
+    System.arraycopy(nameBytes, start, name, wildLabel.length, suffixLength);
+    return new Name(name, 1 + labels - n);
   }
 
   /**
@@ -454,7 +460,7 @@ public class Name implements Comparable<Name>, Serializable {
    */
   public Name canonicalize() {
     boolean canonical = true;
-    for (byte b : name) {
+    for (byte b : nameBytes) {
       if (lowercase[b & 0xFF] != b) {
         canonical = false;
         break;
@@ -464,15 +470,11 @@ public class Name implements Comparable<Name>, Serializable {
       return this;
     }
 
-    Name newname = new Name();
-    newname.offsets = offsets;
-    newname.labels = labels;
-    newname.name = new byte[length()];
-    for (int i = 0; i < newname.name.length; i++) {
-      newname.name[i] = lowercase[name[i] & 0xFF];
+    byte[] canonicalName = new byte[length()];
+    for (int i = 0; i < canonicalName.length; i++) {
+      canonicalName[i] = lowercase[nameBytes[i] & 0xFF];
     }
-
-    return newname;
+    return new Name(canonicalName, labels);
   }
 
   /**
@@ -484,28 +486,28 @@ public class Name implements Comparable<Name>, Serializable {
    * @throws NameTooLongException The resulting name is too long.
    */
   public Name fromDNAME(DNAMERecord dname) throws NameTooLongException {
-    Name dnameowner = dname.getName();
-    Name dnametarget = dname.getTarget();
-    if (!subdomain(dnameowner)) {
+    Name dnameOwner = dname.getName();
+    Name dnameTarget = dname.getTarget();
+    if (!subdomain(dnameOwner)) {
       return null;
     }
 
-    int plabels = labels - dnameowner.labels;
-    int plength = length() - dnameowner.length();
-
-    int dlabels = dnametarget.labels;
-    int dlength = dnametarget.length();
+    int plabels = labels - dnameOwner.labels;
+    int plength = length() - dnameOwner.length();
+    int dlength = dnameTarget.length();
 
     if (plength + dlength > MAXNAME) {
       throw new NameTooLongException();
     }
 
-    Name newname = new Name();
-    newname.labels = plabels + dlabels;
-    newname.name = Arrays.copyOf(name, plength + dlength);
-    System.arraycopy(dnametarget.name, 0, newname.name, plength, dlength);
-    newname.initializeOffsets();
-    return newname;
+    if (plabels == 0 && plength == 0 && dlength == dnameTarget.nameBytes.length) {
+      return new Name(dnameTarget);
+    }
+
+    byte[] newName = new byte[plength + dlength];
+    System.arraycopy(nameBytes, 0, newName, 0, Math.min(plength, nameBytes.length));
+    System.arraycopy(dnameTarget.nameBytes, 0, newName, plength, dlength);
+    return new Name(newName, plabels + dnameTarget.labels);
   }
 
   /** Is this name a wildcard? */
@@ -513,7 +515,8 @@ public class Name implements Comparable<Name>, Serializable {
     if (labels == 0) {
       return false;
     }
-    return name[0] == (byte) 1 && name[1] == (byte) '*';
+
+    return nameBytes[0] == (byte) 1 && nameBytes[1] == (byte) '*';
   }
 
   /** Is this name absolute? */
@@ -521,7 +524,8 @@ public class Name implements Comparable<Name>, Serializable {
     if (labels == 0) {
       return false;
     }
-    return name[offset(labels - 1)] == 0;
+
+    return nameBytes[offset(labels - 1)] == 0;
   }
 
   /** The length of the name (in bytes). */
@@ -529,7 +533,8 @@ public class Name implements Comparable<Name>, Serializable {
     if (labels == 0) {
       return 0;
     }
-    return (short) (name.length);
+
+    return (short) nameBytes.length;
   }
 
   /** The number of labels in the name. */
@@ -543,16 +548,18 @@ public class Name implements Comparable<Name>, Serializable {
     if (dlabels > labels) {
       return false;
     }
+
     if (dlabels == labels) {
       return equals(domain);
     }
-    return domain.equals(name, offset(labels - dlabels));
+
+    return domain.equals(nameBytes, offset(labels - dlabels));
   }
 
   private void appendLabel(StringBuilder sb, int pos) {
-    int len = name[pos++];
+    int len = nameBytes[pos++];
     for (int i = pos; i < pos + len; i++) {
-      int b = name[i] & 0xFF;
+      int b = nameBytes[i] & 0xFF;
       if (b <= 0x20 || b >= 0x7f) {
         sb.append('\\');
         if (b < 10) {
@@ -580,12 +587,14 @@ public class Name implements Comparable<Name>, Serializable {
   public String toString(boolean omitFinalDot) {
     if (labels == 0) {
       return "@";
-    } else if (name[0] == 0) {
+    } else if (nameBytes[0] == 0) {
       return ".";
     }
-    StringBuilder sb = new StringBuilder(name.length - 1);
-    for (int label = 0, pos = 0; label < labels; label++) {
-      int len = name[pos];
+
+    StringBuilder sb = new StringBuilder(nameBytes.length - 1);
+    int pos = 0;
+    for (int label = 0; label < labels; label++) {
+      int len = nameBytes[pos];
       if (len == 0) {
         if (!omitFinalDot) {
           sb.append('.');
@@ -598,6 +607,7 @@ public class Name implements Comparable<Name>, Serializable {
       appendLabel(sb, pos);
       pos += 1 + len;
     }
+
     return sb.toString();
   }
 
@@ -619,8 +629,8 @@ public class Name implements Comparable<Name>, Serializable {
    */
   public byte[] getLabel(int n) {
     int pos = offset(n);
-    byte len = (byte) (name[pos] + 1);
-    return Arrays.copyOfRange(name, pos, pos + len);
+    byte len = (byte) (nameBytes[pos] + 1);
+    return Arrays.copyOfRange(nameBytes, pos, pos + len);
   }
 
   /**
@@ -630,7 +640,7 @@ public class Name implements Comparable<Name>, Serializable {
    */
   public String getLabelString(int n) {
     int pos = offset(n);
-    StringBuilder sb = new StringBuilder(name[pos]);
+    StringBuilder sb = new StringBuilder(nameBytes[pos]);
     appendLabel(sb, pos);
     return sb.toString();
   }
@@ -654,10 +664,12 @@ public class Name implements Comparable<Name>, Serializable {
       } else {
         tname = new Name(this, i);
       }
+
       int pos = -1;
       if (c != null) {
         pos = c.get(tname);
       }
+
       if (pos >= 0) {
         pos |= LABEL_MASK << 8;
         out.writeU16(pos);
@@ -666,10 +678,13 @@ public class Name implements Comparable<Name>, Serializable {
         if (c != null) {
           c.add(out.current(), tname);
         }
+
         int off = offset(i);
-        out.writeByteArray(name, off, name[off] + 1);
+        byte[] label = Arrays.copyOfRange(nameBytes, off, off + nameBytes[off] + 1);
+        out.writeByteArray(label, 0, label.length);
       }
     }
+
     out.writeU8(0);
   }
 
@@ -703,10 +718,12 @@ public class Name implements Comparable<Name>, Serializable {
     if (labels == 0) {
       return new byte[0];
     }
-    byte[] b = new byte[name.length];
-    for (int i = 0; i < name.length; i++) {
-      b[i] = lowercase[name[i] & 0xFF];
+
+    byte[] b = new byte[nameBytes.length];
+    for (int i = 0; i < nameBytes.length; i++) {
+      b[i] = lowercase[nameBytes[i] & 0xFF];
     }
+
     return b;
   }
 
@@ -727,18 +744,21 @@ public class Name implements Comparable<Name>, Serializable {
   }
 
   private boolean equals(byte[] b, int bpos) {
-    for (int i = 0, pos = 0; i < labels; i++) {
-      if (name[pos] != b[bpos]) {
+    int pos = 0;
+    for (int i = 0; i < labels; i++) {
+      if (nameBytes[pos] != b[bpos]) {
         return false;
       }
-      int len = name[pos++];
+
+      int len = nameBytes[pos++];
       bpos++;
       for (int j = 0; j < len; j++) {
-        if (lowercase[name[pos++] & 0xFF] != lowercase[b[bpos++] & 0xFF]) {
+        if (lowercase[nameBytes[pos++] & 0xFF] != lowercase[b[bpos++] & 0xFF]) {
           return false;
         }
       }
     }
+
     return true;
   }
 
@@ -748,30 +768,26 @@ public class Name implements Comparable<Name>, Serializable {
     if (arg == this) {
       return true;
     }
+
     if (!(arg instanceof Name)) {
       return false;
     }
+
     Name other = (Name) arg;
     if (other.labels != labels) {
       return false;
     }
+
     if (other.hashCode() != hashCode()) {
       return false;
     }
-    return equals(other.name, 0);
+
+    return equals(other.nameBytes, 0);
   }
 
   /** Computes a hashcode based on the value */
   @Override
   public int hashCode() {
-    if (hashcode != 0) {
-      return hashcode;
-    }
-    int code = 0;
-    for (int i = offset(0); i < name.length; i++) {
-      code += (code << 3) + (lowercase[name[i] & 0xFF] & 0xFF);
-    }
-    hashcode = code;
     return hashcode;
   }
 
@@ -796,20 +812,22 @@ public class Name implements Comparable<Name>, Serializable {
     for (int i = 1; i <= compares; i++) {
       int start = offset(labels - i);
       int astart = arg.offset(alabels - i);
-      int length = name[start];
-      int alength = arg.name[astart];
+      int length = nameBytes[start];
+      int alength = arg.nameBytes[astart];
       for (int j = 0; j < length && j < alength; j++) {
         int n =
-            (lowercase[name[j + start + 1] & 0xFF] & 0xFF)
-                - (lowercase[arg.name[j + astart + 1] & 0xFF] & 0xFF);
+            (lowercase[nameBytes[j + start + 1] & 0xFF] & 0xFF)
+                - (lowercase[arg.nameBytes[j + astart + 1] & 0xFF] & 0xFF);
         if (n != 0) {
           return n;
         }
       }
+
       if (length != alength) {
         return length - alength;
       }
     }
+
     return labels - alabels;
   }
 }

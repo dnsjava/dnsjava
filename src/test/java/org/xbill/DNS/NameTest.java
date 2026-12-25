@@ -40,19 +40,25 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 import static org.junit.jupiter.api.Assertions.assertNotSame;
 
+import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
 import java.io.IOException;
+import java.io.ObjectInputStream;
+import java.io.ObjectOutputStream;
+import java.nio.ByteBuffer;
 import java.util.Arrays;
+import java.util.HashSet;
+import java.util.Set;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.NullAndEmptySource;
 import org.junit.jupiter.params.provider.ValueSource;
 
 class NameTest {
-
   private static final String LABEL_A_63 =
       IntStream.range(0, 63).mapToObj(i -> "a").collect(Collectors.joining());
   private static final String LABEL_B_63 =
@@ -66,22 +72,192 @@ class NameTest {
   private static final String LABEL_D_63 =
       IntStream.range(0, 63).mapToObj(i -> "d").collect(Collectors.joining());
 
-  @Nested
-  class Test_String_init {
-    private final String m_abs = "WWW.DnsJava.org.";
-    private Name m_abs_origin;
-    private final String m_rel = "WWW.DnsJava";
-    private Name m_rel_origin;
+  private static class DerivedName extends Name {
+    private static final long serialVersionUID = 1L;
+    private final int extra = 42;
 
-    @BeforeEach
-    void setUp() throws TextParseException {
-      m_abs_origin = Name.fromString("Orig.");
-      m_rel_origin = Name.fromString("Orig");
+    DerivedName() throws TextParseException {
+      super("sub.example.");
+    }
+
+    @Override
+    public String toString() {
+      return super.toString();
+    }
+  }
+
+  @Nested
+  class Test_immutability {
+    @Test
+    void inputAndReturnedArraysDoNotChangeName() throws Exception {
+      byte[] input = {3, 'W', 'w', 'w', 3, 'c', 'o', 'm', 0};
+      Name name = new Name(input);
+      Name expected = new Name("www.com.");
+      Set<Name> names = new HashSet<>();
+      names.add(name);
+      int hash = name.hashCode();
+
+      Arrays.fill(input, (byte) 0);
+      Arrays.fill(name.getLabel(0), (byte) 0);
+      Arrays.fill(name.toWire(), (byte) 0);
+      Arrays.fill(name.toWireCanonical(), (byte) 0);
+
+      assertThat(name).hasToString("Www.com.").isEqualTo(expected);
+      assertThat(name.hashCode()).isEqualTo(hash);
+      assertThat(names).contains(expected);
     }
 
     @Test
-    void ctor_empty() {
-      assertThatExceptionOfType(TextParseException.class).isThrownBy(() -> new Name(""));
+    void dnsInputBufferChangesDoNotChangeName() throws Exception {
+      byte[] bytes = {3, 'w', 'w', 'w', 0};
+      DNSInput input = new DNSInput(ByteBuffer.wrap(bytes));
+      Name name = new Name(input);
+
+      Arrays.fill(bytes, (byte) 0);
+
+      assertThat(name).hasToString("www.").isEqualTo(new Name("www."));
+    }
+
+    @Test
+    void inputSubclassReadsEachLabelOnlyOnce() throws Exception {
+      class CountingInput extends DNSInput {
+        int reads;
+
+        CountingInput(byte[] bytes) {
+          super(bytes);
+        }
+
+        @Override
+        public int readU8() throws WireParseException {
+          reads++;
+          return super.readU8();
+        }
+      }
+
+      CountingInput input = new CountingInput(new byte[] {1, 'a', 1, 'b', 0});
+      assertThat(new Name(input)).hasToString("a.b.");
+      assertThat(input.reads).isEqualTo(3);
+    }
+
+    @Test
+    void overridableWireStreamsCannotRetainNameStorage() throws Exception {
+      class RetainingInput extends DNSInput {
+        byte[] retained;
+
+        RetainingInput(byte[] bytes) {
+          super(bytes);
+        }
+
+        @Override
+        public void readByteArray(byte[] bytes, int offset, int length) throws WireParseException {
+          super.readByteArray(bytes, offset, length);
+          retained = bytes;
+        }
+      }
+      class RetainingOutput extends DNSOutput {
+        byte[] retained;
+
+        @Override
+        public void writeByteArray(byte[] bytes, int offset, int length) {
+          super.writeByteArray(bytes, offset, length);
+          retained = bytes;
+          Arrays.fill(bytes, (byte) 0);
+        }
+      }
+
+      RetainingInput input = new RetainingInput(new byte[] {3, 'w', 'w', 'w', 0});
+      Name name = new Name(input);
+      Arrays.fill(input.retained, (byte) 0);
+      int hash = name.hashCode();
+      Compression compression = new Compression();
+      RetainingOutput output = new RetainingOutput();
+      name.toWire(output, compression);
+      Arrays.fill(output.retained, (byte) 1);
+
+      assertThat(output.toByteArray()).containsExactly(new byte[] {3, 'w', 'w', 'w', 0});
+      assertThat(name).hasToString("www.");
+      assertThat(name.hashCode()).isEqualTo(hash);
+      assertThat(compression.get(new Name("www."))).isZero();
+      assertThat(Name.root).hasToString(".");
+      assertThat(Name.empty).hasToString("@");
+    }
+
+    @Test
+    void derivedNamesDoNotChangeTheirInputs() throws Exception {
+      Name name = new Name("WWW.Example.");
+      Name origin = new Name("Example.");
+      Name suffix = new Name(name, 1);
+      Name relative = name.relativize(origin);
+      Name wildcard = name.wild(1);
+      Name canonical = name.canonicalize();
+      Name combined = Name.concatenate(relative, origin);
+      DNAMERecord dname = new DNAMERecord(origin, DClass.IN, 60, new Name("target."));
+      Name replaced = name.fromDNAME(dname);
+      for (Name value : Arrays.asList(suffix, relative, wildcard, canonical, combined, replaced)) {
+        Arrays.fill(value.getLabel(0), (byte) 0);
+      }
+      assertThat(name).hasToString("WWW.Example.");
+      assertThat(origin).hasToString("Example.");
+      assertThat(suffix).hasToString("Example.");
+      assertThat(relative).hasToString("WWW");
+      assertThat(wildcard).hasToString("*.Example.");
+      assertThat(canonical).hasToString("www.example.");
+      assertThat(combined).hasToString("WWW.Example.");
+      assertThat(replaced).hasToString("WWW.target.");
+    }
+
+    @Test
+    void allOctetsSurviveSerialization() throws Exception {
+      Name[] names = new Name[256];
+      for (int i = 0; i < names.length; i++) {
+        names[i] = new Name(new byte[] {1, (byte) i, 0});
+      }
+      ByteArrayOutputStream bytes = new ByteArrayOutputStream();
+      try (ObjectOutputStream output = new ObjectOutputStream(bytes)) {
+        output.writeObject(names);
+      }
+      try (ObjectInputStream input =
+          new ObjectInputStream(new ByteArrayInputStream(bytes.toByteArray()))) {
+        Name[] copies = (Name[]) input.readObject();
+        for (int i = 0; i < copies.length; i++) {
+          assertThat(copies[i].toWire()).containsExactly(new byte[] {1, (byte) i, 0});
+          assertThat(copies[i]).isEqualTo(names[i]);
+          assertThat(copies[i]).hasSameHashCodeAs(names[i]);
+        }
+      }
+    }
+
+    @Test
+    void subclassesAndIdentityReturningMethodsRemainSupported() throws Exception {
+      DerivedName derived = new DerivedName();
+      assertThat(Name.fromString("@", derived)).isSameAs(derived);
+      assertThat(Name.concatenate(derived, Name.root)).isSameAs(derived);
+
+      ByteArrayOutputStream bytes = new ByteArrayOutputStream();
+      try (ObjectOutputStream output = new ObjectOutputStream(bytes)) {
+        output.writeObject(derived);
+      }
+      try (ObjectInputStream input =
+          new ObjectInputStream(new ByteArrayInputStream(bytes.toByteArray()))) {
+        DerivedName copy = (DerivedName) input.readObject();
+        assertThat(copy.extra).isEqualTo(42);
+        assertThat(copy).isEqualTo(derived);
+      }
+    }
+  }
+
+  @SuppressWarnings("UnnecessaryUnicodeEscape")
+  @Nested
+  class Test_String_init {
+    private final String wwwDnsjavaOrgAbs = "WWW.DnsJava.org.";
+    private final String wwwDnsjavaOrgRel = "WWW.DnsJava";
+    private final Name originAbs = Name.fromConstantString("Orig.");
+    private final Name originRel = Name.fromConstantString("Orig");
+
+    @ParameterizedTest
+    @NullAndEmptySource
+    void ctor_empty(String input) {
+      assertThatExceptionOfType(TextParseException.class).isThrownBy(() -> new Name(input));
     }
 
     @Test
@@ -95,14 +271,14 @@ class NameTest {
 
     @Test
     void ctor_at_abs_origin() throws TextParseException {
-      Name n = new Name("@", m_abs_origin);
-      assertThat(n).isEqualTo(m_abs_origin);
+      Name n = new Name("@", originAbs);
+      assertThat(n).isEqualTo(originAbs);
     }
 
     @Test
     void ctor_at_rel_origin() throws TextParseException {
-      Name n = new Name("@", m_rel_origin);
-      assertThat(n).isEqualTo(m_rel_origin);
+      Name n = new Name("@", originRel);
+      assertThat(n).isEqualTo(originRel);
     }
 
     @Test
@@ -127,7 +303,7 @@ class NameTest {
 
     @Test
     void ctor_abs() throws TextParseException {
-      Name n = new Name(m_abs);
+      Name n = new Name(wwwDnsjavaOrgAbs);
       assertThat(n.isAbsolute()).isTrue();
       assertThat(n.isWild()).isFalse();
       assertThat(n.labels()).isEqualTo(4);
@@ -144,7 +320,7 @@ class NameTest {
 
     @Test
     void ctor_rel() throws TextParseException {
-      Name n = new Name(m_rel);
+      Name n = new Name(wwwDnsjavaOrgRel);
       assertThat(n.isAbsolute()).isFalse();
       assertThat(n.isWild()).isFalse();
       assertThat(n.labels()).isEqualTo(2);
@@ -242,7 +418,7 @@ class NameTest {
 
     @Test
     void ctor_abs_abs_origin() throws TextParseException {
-      Name n = new Name(m_abs, m_abs_origin);
+      Name n = new Name(wwwDnsjavaOrgAbs, originAbs);
       assertThat(n.isAbsolute()).isTrue();
       assertThat(n.isWild()).isFalse();
       assertThat(n.labels()).isEqualTo(4);
@@ -259,7 +435,7 @@ class NameTest {
 
     @Test
     void ctor_abs_rel_origin() throws TextParseException {
-      Name n = new Name(m_abs, m_rel_origin);
+      Name n = new Name(wwwDnsjavaOrgAbs, originRel);
       assertThat(n.isAbsolute()).isTrue();
       assertThat(n.isWild()).isFalse();
       assertThat(n.labels()).isEqualTo(4);
@@ -276,7 +452,7 @@ class NameTest {
 
     @Test
     void ctor_rel_abs_origin() throws TextParseException {
-      Name n = new Name(m_rel, m_abs_origin);
+      Name n = new Name(wwwDnsjavaOrgRel, originAbs);
       assertThat(n.isAbsolute()).isTrue();
       assertThat(n.isWild()).isFalse();
       assertThat(n.labels()).isEqualTo(4);
@@ -530,15 +706,15 @@ class NameTest {
 
     @Test
     void fromString() throws TextParseException {
-      Name n = new Name(m_rel, m_abs_origin);
-      Name n2 = Name.fromString(m_rel, m_abs_origin);
+      Name n = new Name(wwwDnsjavaOrgRel, originAbs);
+      Name n2 = Name.fromString(wwwDnsjavaOrgRel, originAbs);
       assertThat(n2).isEqualTo(n);
     }
 
     @Test
     void fromString_at() throws TextParseException {
-      Name n = Name.fromString("@", m_rel_origin);
-      assertThat(n).isSameAs(m_rel_origin);
+      Name n = Name.fromString("@", originRel);
+      assertThat(n).isSameAs(originRel);
     }
 
     @Test
@@ -566,8 +742,8 @@ class NameTest {
 
     @Test
     void fromConstantString() throws TextParseException {
-      Name n = new Name(m_abs);
-      Name n2 = Name.fromConstantString(m_abs);
+      Name n = new Name(wwwDnsjavaOrgAbs);
+      Name n2 = Name.fromConstantString(wwwDnsjavaOrgAbs);
       assertThat(n2).isEqualTo(n);
     }
 
@@ -678,6 +854,24 @@ class NameTest {
     }
 
     @Test
+    void oversizedLabelIsRejectedBeforeReadingItsBytes() throws Exception {
+      Name max = new Name(format("%s.%s.%s.%s.", LABEL_A_63, LABEL_B_63, LABEL_C_63, LABEL_D_61));
+      byte[] raw = Arrays.copyOf(max.toWire(), 319);
+      raw[192] = 62;
+      raw[254] = 'd';
+      raw[255] = 63;
+      Arrays.fill(raw, 256, raw.length, (byte) 'e');
+
+      DNSInput input = new DNSInput(raw);
+      assertThatExceptionOfType(NameTooLongException.class).isThrownBy(() -> new Name(input));
+      assertThat(input.current()).isEqualTo(256);
+
+      DNSInput truncated = new DNSInput(Arrays.copyOf(raw, 256));
+      assertThatExceptionOfType(NameTooLongException.class).isThrownBy(() -> new Name(truncated));
+      assertThat(truncated.current()).isEqualTo(256);
+    }
+
+    @Test
     void max_labels() throws TextParseException, WireParseException {
       byte[] raw = {
         1, 'a', 1, 'a', 1, 'a', 1, 'a', 1, 'a', 1, 'a', 1, 'a', 1, 'a', 1, 'a', 1, 'a', 1, 'a',
@@ -758,6 +952,66 @@ class NameTest {
     }
 
     @Test
+    void compressedMaximumNameRestoresActiveRegion() throws Exception {
+      Name expected =
+          new Name(
+              format(
+                  "p.%s.%s.%s.%s.",
+                  LABEL_A_63, LABEL_B_63, LABEL_C_63, LABEL_D_61.substring(0, 59)));
+      byte[] suffix = new Name(expected, 1).toWire();
+      byte[] raw = Arrays.copyOf(suffix, suffix.length + 5);
+      raw[suffix.length] = 1;
+      raw[suffix.length + 1] = 'p';
+      raw[suffix.length + 2] = (byte) 0xC0;
+      DNSInput input = new DNSInput(raw);
+      input.jump(suffix.length);
+      input.setActive(4);
+
+      assertThat(new Name(input)).isEqualTo(expected);
+      assertThat(input.current()).isEqualTo(suffix.length + 4);
+      assertThat(input.remaining()).isZero();
+    }
+
+    @Test
+    void compressedNameWithNonzeroBufferOffsetAndActiveRegion() throws Exception {
+      ByteBuffer bytes =
+          ByteBuffer.wrap(new byte[] {9, 9, 3, 'a', 'b', 'c', 0, 1, 'p', (byte) 0xC0, 0, 9});
+      bytes.position(2);
+      DNSInput input = new DNSInput(bytes.asReadOnlyBuffer());
+      input.jump(5);
+      input.setActive(4);
+
+      assertThat(new Name(input)).hasToString("p.abc.");
+      assertThat(input.current()).isEqualTo(9);
+      assertThat(input.remaining()).isZero();
+    }
+
+    @Test
+    void compressedNameCanReadBeyondOriginalActiveRegion() throws Exception {
+      byte[] raw = {6, 'a', 'b', 'c', 'd', (byte) 0xC0, 0, 0};
+      DNSInput input = new DNSInput(raw);
+      input.jump(5);
+      input.setActive(2);
+
+      assertThat(new Name(input).toWire()).containsExactly(raw);
+      assertThat(input.current()).isEqualTo(7);
+      assertThat(input.remaining()).isZero();
+    }
+
+    @Test
+    void uncompressedNamePreservesSavedInputState() throws Exception {
+      DNSInput input = new DNSInput(new byte[] {1, 'x', 0, 1, 'y', 0});
+      input.setActive(2);
+      input.save();
+      input.jump(3);
+
+      assertThat(new Name(input)).hasToString("y.");
+      input.restore();
+      assertThat(input.current()).isZero();
+      assertThat(input.remaining()).isEqualTo(2);
+    }
+
+    @Test
     void long_jump_compression() throws TextParseException, WireParseException {
       // pointer to name beginning at index 256
       byte[] raw = new byte[263];
@@ -778,6 +1032,13 @@ class NameTest {
     void bad_compression() {
       byte[] raw = {(byte) 0xC0, 2, 0};
       assertThatExceptionOfType(WireParseException.class)
+          .isThrownBy(() -> new Name(new DNSInput(raw)));
+    }
+
+    @Test
+    void compressionLoopExceedingMaximumLength() {
+      byte[] raw = {1, 'a', (byte) 0xC0, 0};
+      assertThatExceptionOfType(NameTooLongException.class)
           .isThrownBy(() -> new Name(new DNSInput(raw)));
     }
 
@@ -923,9 +1184,8 @@ class NameTest {
   @Test
   void relativize_null_origin() throws TextParseException {
     Name sub = Name.fromString("a.b.c.");
-    Name dom = null;
 
-    Name n = sub.relativize(dom);
+    Name n = sub.relativize(null);
     assertThat(n).isEqualTo(sub);
   }
 
@@ -973,7 +1233,7 @@ class NameTest {
   }
 
   @Test
-  void wild_toosmall() throws TextParseException {
+  void wild_too_small() throws TextParseException {
     Name sub = Name.fromString("a.b.c.");
     assertThatExceptionOfType(IllegalArgumentException.class).isThrownBy(() -> sub.wild(0));
   }
@@ -988,6 +1248,43 @@ class NameTest {
 
     Name n = sub.fromDNAME(dnr);
     assertThat(n).isEqualTo(exp);
+  }
+
+  @Test
+  void fromDNAMEOwnerReturnsIndependentBaseName() throws Exception {
+    Name owner = new Name("owner.");
+    Name target =
+        new Name("target.") {
+          @Override
+          public String toString() {
+            return "overridden";
+          }
+        };
+    DNAMERecord dname = new DNAMERecord(owner, DClass.IN, 0, target);
+
+    Name result = owner.fromDNAME(dname);
+    assertNotSame(target, result);
+    assertThat(result.getClass()).isEqualTo(Name.class);
+    assertThat(result).hasToString("target.");
+  }
+
+  @ParameterizedTest
+  @CsvSource({"old.owner., x., a.b.x.", "o., a.longer.target., a.b.a.longer.target."})
+  void fromDNAMEWithDifferentSuffixLengths(String owner, String target, String expected)
+      throws Exception {
+    DNAMERecord dname = new DNAMERecord(new Name(owner), DClass.IN, 0, new Name(target));
+    assertThat(new Name("a.b." + owner).fromDNAME(dname)).isEqualTo(new Name(expected));
+  }
+
+  @Test
+  void fromDNAMEAtMaximumLength() throws Exception {
+    String prefix = format("%s.%s.%s.", LABEL_A_63, LABEL_B_63, LABEL_C_63);
+    Name target = new Name(LABEL_D_61 + ".");
+    DNAMERecord dname = new DNAMERecord(new Name("old."), DClass.IN, 0, target);
+
+    Name result = new Name(prefix + "old.").fromDNAME(dname);
+    assertThat(result).isEqualTo(new Name(prefix + LABEL_D_61 + "."));
+    assertThat(result.length()).isEqualTo((short) 255);
   }
 
   @Test
@@ -1266,15 +1563,19 @@ class NameTest {
   @Nested
   class Test_equals {
     @Test
+    @SuppressWarnings("java:S5838")
     void same() throws TextParseException {
       Name n = new Name("A.Name.");
-      assertThat(n).isEqualTo(n);
+      //noinspection EqualsWithItself
+      assertThat(n.equals(n)).isTrue();
     }
 
     @Test
+    @SuppressWarnings("java:S5838")
     void test_null() throws TextParseException {
       Name n = new Name("A.Name.");
-      assertThat(n).isNotEqualTo(null);
+      //noinspection ConstantValue
+      assertThat(n.equals(null)).isFalse();
     }
 
     @Test
