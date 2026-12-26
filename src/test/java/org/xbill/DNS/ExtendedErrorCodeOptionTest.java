@@ -2,11 +2,36 @@
 package org.xbill.DNS;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import java.io.IOException;
 import org.junit.jupiter.api.Test;
 
 class ExtendedErrorCodeOptionTest {
+  @Test
+  void emptyExtraTextAndTruncation() throws IOException {
+    EDNSOption emptyText = EDNSOption.fromWire(new byte[] {0, 15, 0, 2, 0, 0});
+    ExtendedErrorCodeOption ede = (ExtendedErrorCodeOption) emptyText;
+    assertThat(ede.getText()).isNull();
+    assertThat(ede.optionToString()).isEqualTo("OTHER");
+    assertThat(ede.toWire()).containsExactly(0, 15, 0, 2, 0, 0);
+
+    assertThatThrownBy(() -> EDNSOption.fromWire(new byte[] {0, 15, 0, 1, 0}))
+        .isInstanceOf(WireParseException.class);
+  }
+
+  @Test
+  void textAccessorsAndTextMnemonicRoundTrip() {
+    assertThat(ExtendedErrorCodeOption.text(1)).isEqualTo("UNSUPPORTED_DNSKEY_ALGORITHM");
+    assertThat(ExtendedErrorCodeOption.code("UNSUPPORTED_DNSKEY_ALGORITHM")).isEqualTo(1);
+
+    ExtendedErrorCodeOption ede = new ExtendedErrorCodeOption(1, "");
+    assertThat(ede.getErrorCode()).isOne();
+    assertThat(ede.getText()).isEmpty();
+    assertThat(ede.optionToString()).isEqualTo("UNSUPPORTED_DNSKEY_ALGORITHM: ");
+    assertThat(ede.toWire()).containsExactly(0, 15, 0, 2, 0, 1);
+  }
+
   @Test
   void testCodeOnly() throws IOException {
     byte[] data = {

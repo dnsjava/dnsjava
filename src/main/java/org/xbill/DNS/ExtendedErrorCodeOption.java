@@ -3,12 +3,12 @@ package org.xbill.DNS;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
-import lombok.Getter;
 
 /**
  * EDNS option to provide additional information about the cause of DNS errors (RFC 8914).
  *
  * @since 3.4
+ * @see <a href="https://www.rfc-editor.org/rfc/rfc8914.html">RFC 8914</a>
  */
 public class ExtendedErrorCodeOption extends EDNSOption {
 
@@ -155,6 +155,8 @@ public class ExtendedErrorCodeOption extends EDNSOption {
   /**
    * The signature expired before it started to become valid.
    *
+   * <p>This can indicate that the resolver's clock or the server's signing configuration is wrong.
+   *
    * @since 3.6
    * @see <a href="https://github.com/NLnetLabs/unbound/pull/604#discussion_r802678343">Unbound
    *     PR#604</a>
@@ -164,6 +166,8 @@ public class ExtendedErrorCodeOption extends EDNSOption {
   /**
    * DNS over QUIC session resumption error.
    *
+   * <p>The resolver received a response while the transport session was in its early-data state.
+   *
    * @since 3.6
    * @see <a href="https://datatracker.ietf.org/doc/html/rfc9250#section-4.5-3">RFC 9250, 4.5</a>
    */
@@ -172,6 +176,8 @@ public class ExtendedErrorCodeOption extends EDNSOption {
   /**
    * The NSEC3 iterations value is not supported.
    *
+   * <p>The resolver cannot process the iteration count used to construct the NSEC3 chain.
+   *
    * @since 3.6
    * @see <a href="https://datatracker.ietf.org/doc/html/rfc9276#section-3.2">RFC 9276, 3.2</a>
    */
@@ -179,6 +185,8 @@ public class ExtendedErrorCodeOption extends EDNSOption {
 
   /**
    * Unable to conform to policy.
+   *
+   * <p>The server could not perform the request while satisfying a configured DNS policy.
    *
    * @since 3.6
    * @see <a
@@ -189,6 +197,9 @@ public class ExtendedErrorCodeOption extends EDNSOption {
   /**
    * Result synthesized from aggressive NSEC cache.
    *
+   * <p>The negative result was derived from cached NSEC or NSEC3 data rather than an authoritative
+   * answer.
+   *
    * @since 3.6
    * @see <a href="https://github.com/PowerDNS/pdns/pull/12334">PowerDNS PR#12334</a>
    * @see <a href="https://datatracker.ietf.org/doc/html/rfc8198">RFC 8198</a>
@@ -198,6 +209,8 @@ public class ExtendedErrorCodeOption extends EDNSOption {
   /**
    * Invalid Query Type.
    *
+   * <p>The server does not permit or cannot process the requested DNS query type.
+   *
    * @since 3.6.5
    * @see <a href="https://datatracker.ietf.org/doc/html/rfc9824">RFC 9824</a>
    */
@@ -205,6 +218,9 @@ public class ExtendedErrorCodeOption extends EDNSOption {
 
   /**
    * Rate Limited.
+   *
+   * <p>The server declined the query because the resolver or client exceeded a configured request
+   * rate.
    *
    * @since 3.7.0
    * @see <a
@@ -215,6 +231,8 @@ public class ExtendedErrorCodeOption extends EDNSOption {
   /**
    * Over Quota.
    *
+   * <p>The server declined the query because a configured usage or resource quota was exhausted.
+   *
    * @since 3.7.0
    * @see <a
    *     href="https://datatracker.ietf.org/doc/html/draft-muks-dns-ede-rate-limited-02">draft-muks-dns-ede-rate-limited-02</a>
@@ -223,6 +241,8 @@ public class ExtendedErrorCodeOption extends EDNSOption {
 
   /**
    * Negative Trust Anchor.
+   *
+   * <p>DNSSEC validation failed because the name was covered by a negative trust anchor.
    *
    * @since 3.7.0
    * @see <a
@@ -233,6 +253,9 @@ public class ExtendedErrorCodeOption extends EDNSOption {
   /**
    * New Delegation Only.
    *
+   * <p>The answer is restricted to newly delegated data and does not contain other available
+   * information.
+   *
    * @since 3.7.0
    * @see <a
    *     href="https://datatracker.ietf.org/doc/html/draft-ietf-deleg-12">draft-ietf-deleg-12</a>
@@ -242,14 +265,17 @@ public class ExtendedErrorCodeOption extends EDNSOption {
   /**
    * Blocked by Upstream DNS Server.
    *
+   * <p>A forwarding resolver blocked the query or answer based on a policy enforced by an upstream
+   * DNS server.
+   *
    * @since 3.7.0
    * @see <a
    *     href="https://datatracker.ietf.org/doc/html/draft-ietf-dnsop-structured-dns-error-27/">draft-ietf-dnsop-structured-dns-error-27/</a>
    */
   public static final int BLOCKED_BY_UPSTREAM_DNS_SERVER = 35;
 
-  @Getter private int errorCode;
-  @Getter private String text;
+  private int errorCode;
+  private String text;
 
   private static final Mnemonic codes =
       new Mnemonic("EDNS Extended Error Codes", Mnemonic.CASE_SENSITIVE);
@@ -337,6 +363,24 @@ public class ExtendedErrorCodeOption extends EDNSOption {
    */
   public ExtendedErrorCodeOption(int errorCode) {
     this(errorCode, null);
+  }
+
+  /**
+   * Returns the numeric extended DNS error code.
+   *
+   * @return the EDE code
+   */
+  public int getErrorCode() {
+    return errorCode;
+  }
+
+  /**
+   * Returns the optional human-readable EDE text.
+   *
+   * @return the extra error text, or {@code null} when none was supplied
+   */
+  public String getText() {
+    return text;
   }
 
   @Override
