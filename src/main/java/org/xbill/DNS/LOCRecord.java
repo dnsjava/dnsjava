@@ -4,8 +4,6 @@
 package org.xbill.DNS;
 
 import java.io.IOException;
-import java.text.DecimalFormat;
-import java.text.NumberFormat;
 
 /**
  * Location - describes the physical location of hosts, networks, subnets.
@@ -18,22 +16,14 @@ import java.text.NumberFormat;
  * @since 1.0.0
  */
 public class LOCRecord extends Record {
-  private static final NumberFormat w2;
-  private static final NumberFormat w3;
+  private static final String DECIMAL_2_DIGITS = "%02d";
+  private static final String DECIMAL_3_DIGITS = "%03d";
   private long size;
   private long hPrecision;
   private long vPrecision;
   private long latitude;
   private long longitude;
   private long altitude;
-
-  static {
-    w2 = new DecimalFormat();
-    w2.setMinimumIntegerDigits(2);
-
-    w3 = new DecimalFormat();
-    w3.setMinimumIntegerDigits(3);
-  }
 
   LOCRecord() {}
 
@@ -217,8 +207,7 @@ public class LOCRecord extends Record {
     vPrecision = parseDouble(st, "vertical precision", false, 0, 9000000000L, 1000);
   }
 
-  private void renderFixedPoint(
-      StringBuilder sb, NumberFormat formatter, long value, long divisor) {
+  private void renderFixedPoint(StringBuilder sb, String format, long value, long divisor) {
     if (value < 0) {
       // Print the sign of the integral part before taking the absolute value:
       // -1/100 is 0, so a negative value below one divisor would otherwise be
@@ -230,7 +219,7 @@ public class LOCRecord extends Record {
     value %= divisor;
     if (value != 0) {
       sb.append(".");
-      sb.append(formatter.format(value));
+      sb.append(String.format(format, value));
     }
   }
 
@@ -245,15 +234,15 @@ public class LOCRecord extends Record {
       direction = pos;
     }
 
-    sb.append(w2.format(temp / (3600 * 1000))); /* degrees */
+    sb.append(String.format(DECIMAL_2_DIGITS, temp / (3600 * 1000))); /* degrees */
     sb.append(' ');
 
     temp = temp % (3600 * 1000);
-    sb.append(w2.format(temp / (60 * 1000))); /* minutes */
+    sb.append(String.format(DECIMAL_2_DIGITS, temp / (60 * 1000))); /* minutes */
     sb.append(' ');
 
     temp = temp % (60 * 1000);
-    renderFixedPoint(sb, w3, temp, 1000); /* seconds */
+    renderFixedPoint(sb, DECIMAL_3_DIGITS, temp, 1000); /* seconds */
     sb.append(' ');
 
     sb.append(direction);
@@ -273,19 +262,19 @@ public class LOCRecord extends Record {
     sb.append(' ');
 
     /* Altitude */
-    renderFixedPoint(sb, w2, altitude - 10000000, 100);
+    renderFixedPoint(sb, DECIMAL_2_DIGITS, altitude - 10000000, 100);
     sb.append("m ");
 
     /* Size */
-    renderFixedPoint(sb, w2, size, 100);
+    renderFixedPoint(sb, DECIMAL_2_DIGITS, size, 100);
     sb.append("m ");
 
     /* Horizontal precision */
-    renderFixedPoint(sb, w2, hPrecision, 100);
+    renderFixedPoint(sb, DECIMAL_2_DIGITS, hPrecision, 100);
     sb.append("m ");
 
     /* Vertical precision */
-    renderFixedPoint(sb, w2, vPrecision, 100);
+    renderFixedPoint(sb, DECIMAL_2_DIGITS, vPrecision, 100);
     sb.append("m");
 
     return sb.toString();

@@ -7,7 +7,6 @@ import java.net.Inet4Address;
 import java.net.Inet6Address;
 import java.net.InetAddress;
 import java.net.UnknownHostException;
-import java.text.DecimalFormat;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.LinkedList;
@@ -456,12 +455,6 @@ public abstract class SVCBBase extends Record {
   public static class ParameterAlpn extends ParameterBase {
     private static final byte[] H2 = {'h', '2'};
     private static final byte[] H3 = {'h', '3'};
-
-    private static final DecimalFormat byteFormat = new DecimalFormat();
-
-    static {
-      byteFormat.setMinimumIntegerDigits(3);
-    }
 
     private final List<byte[]> values;
 

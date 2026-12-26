@@ -9,7 +9,6 @@ import java.io.InvalidObjectException;
 import java.io.ObjectInputStream;
 import java.io.ObjectStreamException;
 import java.io.Serializable;
-import java.text.DecimalFormat;
 import java.util.Arrays;
 import java.util.function.Supplier;
 import lombok.extern.slf4j.Slf4j;
@@ -23,16 +22,12 @@ import org.xbill.DNS.utils.base16;
  */
 @Slf4j
 public abstract class Record implements Cloneable, Comparable<Record>, Serializable {
+  private static final String DECIMAL_3_DIGITS = "%03d";
+
   protected Name name;
   protected int type;
   protected int dclass;
   protected long ttl;
-
-  private static final DecimalFormat byteFormat = new DecimalFormat();
-
-  static {
-    byteFormat.setMinimumIntegerDigits(3);
-  }
 
   private static class RecordSerializationProxy implements Serializable {
     private static final long serialVersionUID = 1434159920070152561L;
@@ -453,7 +448,7 @@ public abstract class Record implements Cloneable, Comparable<Record>, Serializa
         needsQuote = true;
       } else if (b < 0x21 || b >= 0x7f) {
         sb.append('\\');
-        sb.append(byteFormat.format(b));
+        sb.append(String.format(DECIMAL_3_DIGITS, b));
       } else if (b == '"' || b == '\\') {
         sb.append('\\');
         sb.append((char) b);
@@ -480,7 +475,7 @@ public abstract class Record implements Cloneable, Comparable<Record>, Serializa
       int b = value & 0xFF;
       if (b < 0x20 || b >= 0x7f) {
         sb.append('\\');
-        sb.append(byteFormat.format(b));
+        sb.append(String.format(DECIMAL_3_DIGITS, b));
       } else if (b == '"' || b == '\\') {
         sb.append('\\');
         sb.append((char) b);
