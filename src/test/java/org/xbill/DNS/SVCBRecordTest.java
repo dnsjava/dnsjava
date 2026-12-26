@@ -882,9 +882,7 @@ public class SVCBRecordTest {
 
   @ParameterizedTest
   @CsvSource({
-    "dohpath, 7",
     "ohttp, 8",
-    "tls-supported-groups, 9",
     "docpath, 10",
     "pvd, 11",
     "oots, 12",
@@ -896,6 +894,12 @@ public class SVCBRecordTest {
     byte[] expected = {0, 1, 0, (byte) (key >>> 8), (byte) key, 0, 0};
     assertThat(bytes).isEqualTo(expected);
     assertThat(wireToString(bytes)).isEqualTo(str);
+  }
+
+  @ParameterizedTest
+  @ValueSource(strings = {"dohpath", "tls-supported-groups"})
+  void implementedListAndTemplateKeysRejectBareValues(String keyName) {
+    assertThatThrownBy(() -> stringToWire("1 . " + keyName)).isInstanceOf(TextParseException.class);
   }
 
   @Test

@@ -118,9 +118,7 @@ public abstract class SVCBBase extends Record {
    * PvD configuration is available at the well-known path.
    *
    * @since 3.7.0
-   * @see <a
-   *     href="https://datatracker.ietf.org/doc/html/draft-ietf-intarea-proxy-config-14#section-2.1">RFC-ietf-intarea-proxy-config-14,
-   *     Section 2.1</a>
+   * @see <a href="https://www.rfc-editor.org/info/rfc9953#section-2.1">RFC 10088, Section 2.1</a>
    */
   public static final int PVD = 11;
 
@@ -218,21 +216,28 @@ public abstract class SVCBBase extends Record {
     parameters.add(IPV4HINT, "ipv4hint", ParameterIpv4Hint::new);
     parameters.add(ECH, "ech", ParameterEch::new);
     parameters.add(IPV6HINT, "ipv6hint", ParameterIpv6Hint::new);
-    parameters.add(DOHPATH, "dohpath", () -> new ParameterUnknown(DOHPATH));
-    parameters.add(OHTTP, "ohttp", () -> new ParameterUnknown(OHTTP));
+    parameters.add(DOHPATH, "dohpath", SvcbParameterDohPath::new);
+    parameters.add(OHTTP, "ohttp", SvcbParameterOhttp::new);
     parameters.add(
-        TLS_SUPPORTED_GROUPS,
-        "tls-supported-groups",
-        () -> new ParameterUnknown(TLS_SUPPORTED_GROUPS));
-    parameters.add(DOCPATH, "docpath", () -> new ParameterUnknown(DOCPATH));
-    parameters.add(PVD, "pvd", () -> new ParameterUnknown(PVD));
+        TLS_SUPPORTED_GROUPS, "tls-supported-groups", SvcbParameterTlsSupportedGroups::new);
+    parameters.add(DOCPATH, "docpath", SvcbParameterDocPath::new);
+    parameters.add(PVD, "pvd", SvcbParameterPvd::new);
     parameters.add(OOTS, "oots", () -> new ParameterUnknown(OOTS));
 
     // Support obsolete echconfig name as an alias for ech
     parameters.addAlias(ECH, "echconfig");
   }
 
+  /**
+   * Base class for SVCB and HTTPS SvcParam values.
+   *
+   * <p>It defines the key identifier and wire, text, and string conversion operations shared by
+   * individual parameter implementations.
+   *
+   * @see <a href="https://www.rfc-editor.org/rfc/rfc9460.html">RFC 9460</a>
+   */
   public abstract static class ParameterBase implements Serializable {
+    /** Creates an empty SvcParam value. */
     public ParameterBase() {}
 
     public abstract int getKey();
@@ -255,20 +260,106 @@ public abstract class SVCBBase extends Record {
     public static String[] splitStringWithEscapedCommas(String string) {
       return string.split("(?<!\\\\),");
     }
+
+    /**
+     * Parses an RFC 9460 Appendix A.1 comma-separated char-string list.
+     *
+     * @see <a href="https://www.rfc-editor.org/rfc/rfc9460.html#appendix-A.1">RFC 9460, Appendix
+     *     A.1</a>
+     */
+    protected static List<byte[]> parseCharStringList(String string) throws TextParseException {
+      if (string == null || string.isEmpty()) {
+        throw new TextParseException("Non-empty list must be specified for alpn");
+      }
+
+      List<byte[]> values = new ArrayList<>();
+      DNSOutput out = new DNSOutput();
+      int pos = 0;
+      int digits = 0;
+      int val = 0;
+      boolean charStringEscape = false;
+      boolean commaEscape = false;
+      while (pos < string.length()) {
+        char c = string.charAt(pos++);
+        byte b;
+        if (c == '\\' && !charStringEscape) {
+          charStringEscape = true;
+          digits = 0;
+          val = 0;
+          continue;
+        } else if (charStringEscape && c >= '0' && c <= '9' && digits < 3) {
+          val *= 10;
+          val += (c - '0');
+          if (++digits == 3) {
+            b = (byte) val;
+            charStringEscape = false;
+          } else {
+            continue;
+          }
+        } else {
+          b = (byte) c;
+          charStringEscape = false;
+        }
+
+        if (b == '\\' && !commaEscape) {
+          commaEscape = true;
+        } else if (commaEscape) {
+          if (b == ',' || b == '\\') {
+            out.writeU8(b);
+            commaEscape = false;
+          } else {
+            throw new TextParseException("bad escape");
+          }
+        } else if (b == ',') {
+          if (out.current() == 0) {
+            throw new TextParseException("empty identifier");
+          }
+          values.add(out.toByteArray());
+          out = new DNSOutput();
+        } else {
+          out.writeU8(b & 0xFF);
+        }
+      }
+
+      if (out.current() == 0) {
+        throw new TextParseException("empty identifier");
+      }
+      values.add(out.toByteArray());
+      return values;
+    }
   }
 
+  /**
+   * Mandatory SvcParam keys.
+   *
+   * <p>This parameter lists SvcParam keys that must be present and recognized before the SVCB or
+   * HTTPS record can be used.
+   *
+   * @see <a href="https://www.rfc-editor.org/rfc/rfc9460.html#section-8">RFC 9460, Section 8</a>
+   */
   public static class ParameterMandatory extends ParameterBase {
     private final List<Integer> values;
 
+    /** Creates an empty mandatory SvcParam for parsing. */
     public ParameterMandatory() {
       values = new ArrayList<>();
     }
 
+    /**
+     * Creates a mandatory SvcParam listing keys that must be recognized and present.
+     *
+     * @param values the numeric SvcParam keys
+     */
     public ParameterMandatory(List<Integer> values) {
       this.values = new ArrayList<>(values);
       this.values.sort(Integer::compareTo);
     }
 
+    /**
+     * Returns the SvcParam keys that must be present and recognized.
+     *
+     * @return the numeric mandatory key values
+     */
     public List<Integer> getValues() {
       return values;
     }
@@ -353,6 +444,15 @@ public abstract class SVCBBase extends Record {
     }
   }
 
+  /**
+   * Additional supported protocols.
+   *
+   * <p>This parameter contains the ordered list of application protocols and associated protocol
+   * identifiers supported at the service endpoint.
+   *
+   * @see <a href="https://www.rfc-editor.org/rfc/rfc9460.html#section-7.1">RFC 9460, Section
+   *     7.1</a>
+   */
   public static class ParameterAlpn extends ParameterBase {
     private static final byte[] H2 = {'h', '2'};
     private static final byte[] H3 = {'h', '3'};
@@ -365,10 +465,17 @@ public abstract class SVCBBase extends Record {
 
     private final List<byte[]> values;
 
+    /** Creates an empty alpn SvcParam for parsing. */
     public ParameterAlpn() {
       values = new ArrayList<>();
     }
 
+    /**
+     * Creates an alpn SvcParam from application protocol identifiers.
+     *
+     * @param values the protocol identifiers, such as {@code h2} or {@code h3}
+     * @throws TextParseException if a protocol identifier cannot be parsed
+     */
     public ParameterAlpn(List<String> values) throws TextParseException {
       this.values = new ArrayList<>();
       for (String str : values) {
@@ -376,6 +483,11 @@ public abstract class SVCBBase extends Record {
       }
     }
 
+    /**
+     * Returns the supported application protocol identifiers.
+     *
+     * @return the protocol identifiers in wire order
+     */
     public List<String> getValues() {
       List<String> result = new ArrayList<>();
       for (byte[] str : values) {
@@ -384,8 +496,7 @@ public abstract class SVCBBase extends Record {
           if (c >= ' ' && c <= '~') {
             sb.append((char) c);
           } else {
-            sb.append('\\');
-            sb.append(byteFormat.format(c & 0xFF));
+            sb.append(String.format("\\%03d", c & 0xFF));
           }
         }
 
@@ -395,6 +506,11 @@ public abstract class SVCBBase extends Record {
       return result;
     }
 
+    /**
+     * Returns the supported application protocol identifiers as raw octets.
+     *
+     * @return a new list of protocol identifier byte arrays
+     */
     public List<byte[]> getRawValues() {
       return new ArrayList<>(values);
     }
@@ -472,66 +588,7 @@ public abstract class SVCBBase extends Record {
     @Override
     public void fromString(String string) throws TextParseException {
       values.clear();
-      if (string == null || string.isEmpty()) {
-        throw new TextParseException("Non-empty list must be specified for alpn");
-      }
-
-      // Appendix A.1:
-      // Decode the value as a char-string first, then apply comma-separated list decoding
-      DNSOutput out = new DNSOutput();
-      int pos = 0;
-      int digits = 0;
-      int val = 0;
-      boolean charStringEscape = false;
-      boolean commaEscape = false;
-      while (pos < string.length()) {
-        char c = string.charAt(pos++);
-        byte b;
-        if (c == '\\' && !charStringEscape) {
-          charStringEscape = true;
-          digits = 0;
-          val = 0;
-          continue;
-        } else if (charStringEscape && c >= '0' && c <= '9' && digits < 3) {
-          val *= 10;
-          val += (c - '0');
-          if (++digits == 3) {
-            b = (byte) val;
-            charStringEscape = false;
-          } else {
-            continue;
-          }
-        } else {
-          b = (byte) c;
-          charStringEscape = false;
-        }
-
-        if (b == '\\' && !commaEscape) {
-          commaEscape = true;
-        } else if (commaEscape) {
-          if ((b == ',' || b == '\\')) {
-            out.writeU8(b);
-            commaEscape = false;
-          } else {
-            throw new TextParseException("bad escape");
-          }
-        } else if (b == ',') {
-          if (out.current() == 0) {
-            throw new TextParseException("empty identifier");
-          }
-
-          values.add(out.toByteArray());
-          out = new DNSOutput();
-        } else {
-          out.writeU8(b & 0xFF);
-        }
-      }
-
-      if (out.current() == 0) {
-        throw new TextParseException("empty identifier");
-      }
-
-      values.add(out.toByteArray());
+      values.addAll(parseCharStringList(string));
     }
 
     @Override
@@ -575,8 +632,7 @@ public abstract class SVCBBase extends Record {
             }
           } else {
             // Appendix-A: escaped dec-octet
-            sb.append('\\');
-            sb.append(byteFormat.format(c & 0xFF));
+            sb.append(String.format("\\%03d", c & 0xFF));
           }
         }
       }
@@ -589,7 +645,17 @@ public abstract class SVCBBase extends Record {
     }
   }
 
+  /**
+   * Marker indicating that the record has no default protocol.
+   *
+   * <p>Presence of this parameter indicates that the record does not imply support for a default
+   * application protocol.
+   *
+   * @see <a href="https://www.rfc-editor.org/rfc/rfc9460.html#section-7.1">RFC 9460, Section
+   *     7.1</a>
+   */
   public static class ParameterNoDefaultAlpn extends ParameterBase {
+    /** Creates an empty no-default-alpn marker parameter. */
     public ParameterNoDefaultAlpn() {
       super();
     }
@@ -624,15 +690,34 @@ public abstract class SVCBBase extends Record {
     }
   }
 
+  /**
+   * Port for an alternative endpoint.
+   *
+   * <p>This parameter specifies the TCP or UDP port to use instead of the transport's default port.
+   *
+   * @see <a href="https://www.rfc-editor.org/rfc/rfc9460.html#section-7.2">RFC 9460, Section
+   *     7.2</a>
+   */
   public static class ParameterPort extends ParameterBase {
     private int port;
 
+    /** Creates an empty port SvcParam for parsing. */
     public ParameterPort() {}
 
+    /**
+     * Creates a port SvcParam naming an alternative endpoint port.
+     *
+     * @param port the TCP or UDP port number
+     */
     public ParameterPort(int port) {
       this.port = checkU16("port", port);
     }
 
+    /**
+     * Returns the alternative endpoint port.
+     *
+     * @return the TCP or UDP port number
+     */
     public int getPort() {
       return port;
     }
@@ -684,20 +769,41 @@ public abstract class SVCBBase extends Record {
     }
   }
 
+  /**
+   * IPv4 address hints.
+   *
+   * <p>This parameter supplies one or more IPv4 addresses that clients can try for the target
+   * endpoint.
+   *
+   * @see <a href="https://www.rfc-editor.org/rfc/rfc9460.html#section-7.3">RFC 9460, Section
+   *     7.3</a>
+   */
   public static class ParameterIpv4Hint extends ParameterBase {
     private final List<byte[]> addresses;
 
+    /** Creates an empty ipv4hint SvcParam for parsing. */
     public ParameterIpv4Hint() {
       super();
       addresses = new ArrayList<>();
     }
 
+    /**
+     * Creates an ipv4hint SvcParam with endpoint address hints.
+     *
+     * @param addresses the IPv4 addresses that clients may try
+     */
     public ParameterIpv4Hint(List<Inet4Address> addresses) {
       super();
       this.addresses =
           addresses.stream().map(Inet4Address::getAddress).collect(Collectors.toList());
     }
 
+    /**
+     * Returns the IPv4 endpoint address hints.
+     *
+     * @return the IPv4 addresses in their advertised order
+     * @throws UnknownHostException if one of the stored address values is invalid
+     */
     public List<Inet4Address> getAddresses() throws UnknownHostException {
       List<Inet4Address> result = new LinkedList<>();
       for (byte[] bytes : addresses) {
@@ -763,11 +869,25 @@ public abstract class SVCBBase extends Record {
     }
   }
 
+  /**
+   * TLS Encrypted ClientHello configuration.
+   *
+   * <p>This parameter carries the base64-decoded ECH configuration list used to encrypt ClientHello
+   * data.
+   *
+   * @see <a href="https://www.rfc-editor.org/rfc/rfc9848.html">RFC 9848</a>
+   */
   public static class ParameterEch extends ParameterBase {
     private byte[] data;
 
+    /** Creates an empty ech SvcParam for parsing. */
     public ParameterEch() {}
 
+    /**
+     * Creates an ech SvcParam containing an ECH configuration list.
+     *
+     * @param data the encoded TLS ECH configuration data
+     */
     public ParameterEch(byte[] data) {
       this.data = data;
       if (data == null || data.length == 0) {
@@ -775,6 +895,11 @@ public abstract class SVCBBase extends Record {
       }
     }
 
+    /**
+     * Returns the encoded TLS ECH configuration list.
+     *
+     * @return the ECH configuration octets
+     */
     public byte[] getData() {
       return data;
     }
@@ -816,16 +941,26 @@ public abstract class SVCBBase extends Record {
   }
 
   /**
-   * Pre-RFC class for {@link ParameterEch}.
+   * Pre-RFC alias for {@link ParameterEch}.
    *
+   * <p>This deprecated parameter uses the obsolete echconfig key and otherwise carries the same ECH
+   * configuration data as {@link ParameterEch}.
+   *
+   * @see <a href="https://www.rfc-editor.org/rfc/rfc9848.html">RFC 9848</a>
    * @deprecated use {@link ParameterEch}.
    */
   @Deprecated
   public static class ParameterEchConfig extends ParameterBase {
     private byte[] data;
 
+    /** Creates an empty pre-RFC echconfig SvcParam for parsing. */
     public ParameterEchConfig() {}
 
+    /**
+     * Creates a pre-RFC echconfig SvcParam containing ECH configuration data.
+     *
+     * @param data the encoded TLS ECH configuration data
+     */
     public ParameterEchConfig(byte[] data) {
       this.data = data;
       if (data == null || data.length == 0) {
@@ -833,6 +968,11 @@ public abstract class SVCBBase extends Record {
       }
     }
 
+    /**
+     * Returns the encoded pre-RFC ECH configuration data.
+     *
+     * @return the echconfig configuration octets
+     */
     public byte[] getData() {
       return data;
     }
@@ -873,20 +1013,41 @@ public abstract class SVCBBase extends Record {
     }
   }
 
+  /**
+   * IPv6 address hints.
+   *
+   * <p>This parameter supplies one or more IPv6 addresses that clients can try for the target
+   * endpoint.
+   *
+   * @see <a href="https://www.rfc-editor.org/rfc/rfc9460.html#section-7.3">RFC 9460, Section
+   *     7.3</a>
+   */
   public static class ParameterIpv6Hint extends ParameterBase {
     private final List<byte[]> addresses;
 
+    /** Creates an empty ipv6hint SvcParam for parsing. */
     public ParameterIpv6Hint() {
       super();
       addresses = new ArrayList<>();
     }
 
+    /**
+     * Creates an ipv6hint SvcParam with endpoint address hints.
+     *
+     * @param addresses the IPv6 addresses that clients may try
+     */
     public ParameterIpv6Hint(List<Inet6Address> addresses) {
       super();
       this.addresses =
           addresses.stream().map(Inet6Address::getAddress).collect(Collectors.toList());
     }
 
+    /**
+     * Returns the IPv6 endpoint address hints.
+     *
+     * @return the IPv6 addresses in their advertised order
+     * @throws UnknownHostException if one of the stored address values is invalid
+     */
     public List<Inet6Address> getAddresses() throws UnknownHostException {
       List<Inet6Address> result = new LinkedList<>();
       for (byte[] bytes : addresses) {
@@ -958,22 +1119,48 @@ public abstract class SVCBBase extends Record {
     }
   }
 
+  /**
+   * Raw value for an unknown or private SvcParam key.
+   *
+   * <p>This parameter preserves an unrecognized key number and its opaque wire-format value for
+   * round-trip parsing.
+   *
+   * @see <a href="https://www.rfc-editor.org/rfc/rfc9460.html">RFC 9460</a>
+   * @see <a href="https://www.iana.org/assignments/dns-svcb/dns-svcb.xhtml">IANA DNS SVCB Parameter
+   *     Keys registry</a>
+   */
   public static class ParameterUnknown extends ParameterBase {
     private final int key;
     private byte[] value;
 
+    /**
+     * Creates an empty value for an unknown or private SvcParam key.
+     *
+     * @param key the numeric SvcParam key
+     */
     public ParameterUnknown(int key) {
       super();
       this.key = key;
       this.value = new byte[0];
     }
 
+    /**
+     * Creates an unknown or private SvcParam with an opaque wire value.
+     *
+     * @param key the numeric SvcParam key
+     * @param value the opaque SvcParam value
+     */
     public ParameterUnknown(int key, byte[] value) {
       super();
       this.key = key;
       this.value = value;
     }
 
+    /**
+     * Returns the opaque wire-format value of the unknown or private SvcParam.
+     *
+     * @return the raw SvcParam value bytes
+     */
     public byte[] getValue() {
       return value;
     }
