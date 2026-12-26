@@ -5,3 +5,9 @@ java.lang.Character#isDigit(int)
 @defaultMessage digit accepts non-ASCII digits
 java.lang.Character#digit(char,int)
 java.lang.Character#digit(int,int)
+
+@defaultMessage toLowerCase() without Locale produces unexpected results
+String.toLowerCase()
+
+@defaultMessage toUpperCase() without Locale produces unexpected results
+String.toUpperCase()
