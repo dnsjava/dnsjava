@@ -6,6 +6,9 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.List;
 import java.util.stream.IntStream;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -15,6 +18,20 @@ class CAARecordTest {
   Name n = Name.fromConstantString("my.name.");
 
   @Test
+  void mixedCaseTagRoundTripsAndPresentsLowercase() throws IOException {
+    CAARecord caa = new CAARecord(n, DClass.IN, 3600, 0, "IsSuE", "example");
+    assertThat(caa.getTag()).isEqualTo("issue");
+    assertThat(caa.rrToString()).contains(" issue ");
+
+    DNSOutput out = new DNSOutput();
+    caa.rrToWire(out, null, false);
+    CAARecord parsed = new CAARecord();
+    parsed.rrFromWire(new DNSInput(out.toByteArray()));
+    assertThat(parsed.getTag()).isEqualTo("issue");
+  }
+
+  @SuppressWarnings("deprecation")
+  @Test
   void ctor_6arg() {
     CAARecord caa = new CAARecord(n, DClass.IN, 0, CAARecord.Flags.IssuerCritical, "1", "");
     assertThat(caa.getFlags()).isEqualTo(CAARecord.Flags.IssuerCritical);
@@ -23,6 +40,75 @@ class CAARecordTest {
     assertThat(caa.getValueAsByteArray()).isEmpty();
   }
 
+  @Test
+  void flagNamesAndValues() {
+    assertThat(CAARecord.Flags.string(0)).isEqualTo("IssuerCritical");
+    assertThat(CAARecord.Flags.string(7)).isEqualTo("7");
+    assertThat(CAARecord.Flags.value("IssuerCritical")).isZero();
+    assertThat(CAARecord.Flags.value("7")).isEqualTo(7);
+    assertThat(CAARecord.Flags.value("unknown")).isEqualTo(-1);
+    CAARecord.Flags.check(7);
+    assertThatThrownBy(() -> CAARecord.Flags.check(8)).isInstanceOf(IllegalArgumentException.class);
+  }
+
+  @Test
+  void flagListConstructor() {
+    CAARecord caa =
+        new CAARecord(
+            n,
+            DClass.IN,
+            3600,
+            Arrays.asList(CAARecord.Flags.ISSUER_CRITICAL, 7),
+            "ISSUE",
+            "example");
+    assertThat(caa.getFlags()).isEqualTo(129);
+    assertThat(caa.getFlag(0)).isTrue();
+    assertThat(caa.getFlag(1)).isFalse();
+    assertThat(caa.getFlag(7)).isTrue();
+    assertThat(caa.getTag()).isEqualTo("issue");
+    assertThat(caa.getValue()).isEqualTo("example");
+
+    assertThat(new CAARecord(n, DClass.IN, 0, null, "issue", "").getFlags()).isZero();
+    assertThat(new CAARecord(n, DClass.IN, 0, Collections.emptyList(), "issue", "").getFlags())
+        .isZero();
+
+    List<Integer> listOfNineInts = Collections.nCopies(9, 0);
+    assertThatThrownBy(() -> new CAARecord(n, DClass.IN, 0, listOfNineInts, "issue", ""))
+        .isInstanceOf(IllegalArgumentException.class)
+        .hasMessage("Number of flags exceeds allowed size of 8");
+
+    List<Integer> nullListEntry = Arrays.asList(0, null);
+    assertThatThrownBy(() -> new CAARecord(n, DClass.IN, 0, nullListEntry, "issue", ""))
+        .isInstanceOf(IllegalArgumentException.class)
+        .hasMessage("Flag value must not be null");
+
+    assertThatThrownBy(
+            () -> new CAARecord(n, DClass.IN, 0, Collections.singletonList(9), "issue", ""))
+        .isInstanceOf(IllegalArgumentException.class);
+  }
+
+  @Test
+  void constructorsRejectBadValueEscapes() {
+    assertThatThrownBy(() -> new CAARecord(n, DClass.IN, 0, 0, "issue", "\\256"))
+        .isInstanceOf(IllegalArgumentException.class)
+        .hasCauseInstanceOf(TextParseException.class);
+    assertThatThrownBy(
+            () -> new CAARecord(n, DClass.IN, 0, Collections.emptyList(), "issue", "\\256"))
+        .isInstanceOf(IllegalArgumentException.class)
+        .hasCauseInstanceOf(TextParseException.class);
+  }
+
+  @Test
+  void nullAndBoundaryTags() {
+    assertThatThrownBy(() -> new CAARecord(n, DClass.IN, 0, 0, null, ""))
+        .isInstanceOf(IllegalArgumentException.class)
+        .hasMessage("invalid tag");
+    String tag = String.join("", Collections.nCopies(255, "a"));
+    assertThat(new CAARecord(n, DClass.IN, 0, 0, tag, "").getTag()).isEqualTo(tag);
+    assertThat(new CAARecord(n, DClass.IN, 0, 0, "09AZaz", "").getTag()).isEqualTo("09azaz");
+  }
+
+  @SuppressWarnings("deprecation")
   @ParameterizedTest
   @ValueSource(
       ints = {
@@ -36,10 +122,11 @@ class CAARecordTest {
         .hasMessage("invalid tag");
   }
 
+  @SuppressWarnings("deprecation")
   @ParameterizedTest
   @ValueSource(
       strings = {
-        ",", " ", "AZ", "1aZ", "~",
+        ",", " ", "~",
       })
   void validateTagCharacters(String tag) {
     assertThatThrownBy(
@@ -96,10 +183,11 @@ class CAARecordTest {
   @ValueSource(ints = {0, 256, 300})
   void validateValueLengths(int valueLength) {
     String value = new String(new char[valueLength]);
-    CAARecord caa = new CAARecord(n, DClass.IN, 3600, CAARecord.Flags.IssuerCritical, "1", value);
+    CAARecord caa = new CAARecord(n, DClass.IN, 3600, CAARecord.Flags.ISSUER_CRITICAL, "1", value);
     assertThat(caa.getValueAsByteArray()).hasSize(valueLength);
   }
 
+  @SuppressWarnings("deprecation")
   @Test
   void rdataFromString() throws IOException {
     Tokenizer t = new Tokenizer(CAARecord.Flags.IssuerCritical + " issue entrust.net");
@@ -134,7 +222,7 @@ class CAARecordTest {
                   }
                   return "d";
                 })
-            .reduce("http://", (a, b) -> a + b);
+            .reduce("https://", (a, b) -> a + b);
     CAARecord caa = new CAARecord(n, DClass.IN, 3600, 1, "1", value);
 
     CAARecord caa2 = new CAARecord();
