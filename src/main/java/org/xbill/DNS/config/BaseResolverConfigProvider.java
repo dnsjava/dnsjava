@@ -51,13 +51,20 @@ public abstract class BaseResolverConfigProvider implements ResolverConfigProvid
     }
 
     try {
-      Name n = Name.fromString(searchPath, Name.root);
-      if (!searchlist.contains(n)) {
-        searchlist.add(n);
-        log.debug("Added {} to search paths", n);
-      }
+      addSearchPath(Name.fromString(searchPath, Name.root));
     } catch (TextParseException e) {
       log.warn("Could not parse search path {} as a dns name, ignoring", searchPath);
+    }
+  }
+
+  void addSearchPath(Name searchPath) {
+    if (searchPath == null || !searchPath.isAbsolute()) {
+      return;
+    }
+
+    if (!searchlist.contains(searchPath)) {
+      searchlist.add(searchPath);
+      log.debug("Added {} to search paths", searchPath);
     }
   }
 
