@@ -41,17 +41,20 @@ import lombok.Getter;
  * @see RRset
  */
 public class DNSSEC {
-  /** Domain Name System Security (DNSSEC) Algorithm Numbers. */
+  /**
+   * Domain Name System Security (DNSSEC) Algorithm Numbers.
+   *
+   * @see <a href="https://www.iana.org/assignments/dns-sec-alg-numbers">Domain Name System Security
+   *     (DNSSEC) Algorithm Numbers</a>
+   */
   public static class Algorithm {
     private Algorithm() {}
 
     /**
      * Delete DS record in parent zone.
      *
-     * @see <a href="https://datatracker.ietf.org/doc/html/rfc8078/">RFC 8078</a>
-     * @see <a href="https://www.iana.org/assignments/dns-sec-alg-numbers>Domain Name System
-     *     Security (DNSSEC) Algorithm Numbers</a>
      * @since 3.5
+     * @see <a href="https://datatracker.ietf.org/doc/html/rfc8078/">RFC 8078</a>
      */
     public static final int DELETE = 0;
 
