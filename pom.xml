@@ -501,7 +501,9 @@
                             <include>src/main/java/**/*.java</include>
                             <include>src/main/java11/**/*.java</include>
                             <include>src/main/java18/**/*.java</include>
+                            <include>src/main/java22/**/*.java</include>
                             <include>src/test/java/**/*.java</include>
+                            <include>src/test/java22/**/*.java</include>
                         </includes>
                         <googleJavaFormat>
                             <version>${google-java-format.version}</version>
@@ -1125,6 +1127,135 @@
                                 <configuration>
                                     <sources>
                                         <source>src/main/java18</source>
+                                    </sources>
+                                </configuration>
+                            </execution>
+                        </executions>
+                    </plugin>
+                </plugins>
+            </build>
+        </profile>
+
+        <profile>
+            <id>java22</id>
+            <activation>
+                <jdk>[22,)</jdk>
+            </activation>
+
+            <build>
+                <plugins>
+                    <plugin>
+                        <groupId>org.codehaus.mojo</groupId>
+                        <artifactId>build-helper-maven-plugin</artifactId>
+                        <executions>
+                            <execution>
+                                <id>add-java22-test-source</id>
+                                <phase>generate-test-sources</phase>
+                                <goals>
+                                    <goal>add-test-source</goal>
+                                </goals>
+                                <configuration>
+                                    <sources>
+                                        <source>src/test/java22</source>
+                                    </sources>
+                                </configuration>
+                            </execution>
+                        </executions>
+                    </plugin>
+                    <plugin>
+                        <groupId>org.apache.maven.plugins</groupId>
+                        <artifactId>maven-compiler-plugin</artifactId>
+                        <executions>
+                            <!-- Compile Java 22+ stuff (Foreign Function and Memory API) -->
+                            <execution>
+                                <id>compile-java22</id>
+                                <goals>
+                                    <goal>compile</goal>
+                                </goals>
+                                <configuration>
+                                    <release>22</release>
+                                    <multiReleaseOutput>true</multiReleaseOutput>
+                                    <compileSourceRoots>
+                                        <compileSourceRoot>${project.basedir}/src/main/java22</compileSourceRoot>
+                                    </compileSourceRoots>
+                                </configuration>
+                            </execution>
+                            <execution>
+                                <id>default-testCompile</id>
+                                <configuration>
+                                    <release>22</release>
+                                </configuration>
+                            </execution>
+                        </executions>
+                    </plugin>
+
+                    <plugin>
+                        <groupId>org.apache.maven.plugins</groupId>
+                        <artifactId>maven-surefire-plugin</artifactId>
+                        <configuration>
+                            <argLine>
+                                @{argLine}
+                                -Dfile.encoding=${project.build.sourceEncoding}
+                                -Djava.util.logging.config.file=${project.build.testOutputDirectory}/logging.properties
+                                --enable-native-access=ALL-UNNAMED
+                                --add-opens java.base/sun.net.dns=ALL-UNNAMED
+                                -javaagent:${net.bytebuddy:byte-buddy-agent:jar}
+                                -javaagent:${org.mockito:mockito-core:jar}
+                            </argLine>
+
+                            <useModulePath>false</useModulePath>
+                            <classesDirectory>${project.build.outputDirectory}/META-INF/versions/22</classesDirectory>
+                            <additionalClasspathElements>
+                                <additionalClasspathElement>${project.build.outputDirectory}/META-INF/versions/18</additionalClasspathElement>
+                                <additionalClasspathElement>${project.build.outputDirectory}/META-INF/versions/11</additionalClasspathElement>
+                                <additionalClasspathElement>${project.build.outputDirectory}</additionalClasspathElement>
+                            </additionalClasspathElements>
+                        </configuration>
+                    </plugin>
+
+                    <plugin>
+                        <groupId>org.jacoco</groupId>
+                        <artifactId>jacoco-maven-plugin</artifactId>
+                        <configuration>
+                            <excludes>
+                                <exclude>org/xbill/DNS/AsyncSemaphore*</exclude>
+                                <exclude>org/xbill/DNS/DohResolver*</exclude>
+                                <exclude>org/xbill/DNS/config/WindowsResolverConfigProvider*</exclude>
+                            </excludes>
+                        </configuration>
+                    </plugin>
+                </plugins>
+            </build>
+        </profile>
+
+        <profile>
+            <!--
+              Required only for maven-source-plugin, but needs to be hidden from IntelliJ
+              https://github.com/apache/maven-source-plugin/issues/215
+            -->
+            <id>java22-not-idea</id>
+            <activation>
+                <activeByDefault>false</activeByDefault>
+                <jdk>[22,)</jdk>
+                <property>
+                    <name>!idea.version</name>
+                </property>
+            </activation>
+            <build>
+                <plugins>
+                    <plugin>
+                        <groupId>org.codehaus.mojo</groupId>
+                        <artifactId>build-helper-maven-plugin</artifactId>
+                        <executions>
+                            <execution>
+                                <id>add-java22-source</id>
+                                <phase>generate-sources</phase>
+                                <goals>
+                                    <goal>add-source</goal>
+                                </goals>
+                                <configuration>
+                                    <sources>
+                                        <source>src/main/java22</source>
                                     </sources>
                                 </configuration>
                             </execution>
