@@ -63,9 +63,6 @@ final class ValUtils {
 
   /** Creates a new instance of this class. */
   public ValUtils() {
-    hasGost = Security.getProviders("MessageDigest.GOST3411") != null;
-    hasEd25519 = Security.getProviders("KeyFactory.Ed25519") != null;
-    hasEd448 = Security.getProviders("KeyFactory.Ed448") != null;
     this.verifier = new DnsSecVerifier(this);
   }
 
