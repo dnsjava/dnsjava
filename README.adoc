@@ -71,6 +71,13 @@ Can be IPv4/IPv6 addresses or hostnames (which are resolved using Java's built i
 |false
 |true
 
+.2+|dnsjava.configprovider.windows.allowed_jni
+3+|Controls the native implementation used by the Windows resolver configuration provider on Java 22 and newer (older versions ignore this property).
+Supported values are `jna`, `ffm`, `jna,ffm`, and `ffm,jna`. See <<_limitations>>
+|String
+|ffm,jna
+|jna
+
 .2+|dnsjava.udp.ephemeral.start
 3+|First ephemeral port for UDP-based DNS queries.
 |Integer
@@ -376,7 +383,7 @@ The functionality to load a DNS SPI was https://bugs.openjdk.java.net/browse/JDK
 ==== Java 18+
 
 https://bugs.openjdk.java.net/browse/JDK-8263693[JEP 418: Internet-Address Resolution SPI] reintroduces a DNS SPI.
-See https://github.com/dnsjava/dnsjava/issues/245[#245] for the support status in dnsjava.
+dnsjava supports it via the multi-release jar.
 
 === Build
 
@@ -400,7 +407,10 @@ dnsjava attempts several methods until one succeeds.
 - The properties `dns.server` and `dns.search` (comma delimited lists) are checked.
 The servers can either be IP addresses or hostnames (which are resolved using Java's built in DNS support).
 - On Unix/Solaris, `/etc/resolv.conf` is parsed.
-- On Windows, if https://github.com/java-native-access/jna[JNA] is available on the classpath, the `GetAdaptersAddresses` API is used.
+- On Windows
+  * On Java 22 and newer, the `GetAdaptersAddresses` API is used via FFM, if enabled. This requires using `--enable-native-access=ALL-UNNAMED` on the classpath or `--enable-native-access=org.dnsjava` on the module path. Without the flag, it attempts to fall back to JNA.
+  * On older Java versions or if FFM is disabled, the `GetAdaptersAddresses` API is used via https://github.com/java-native-access/jna[JNA] if it is available on the classpath or module path.
+  * The property `dnsjava.configprovider.windows.allowed_jni` can be used to control the allowed implementations (see the table above).
 - On Android the `ConnectivityManager` is used (requires initialization using `org.xbill.DNS.config.AndroidResolverConfigProvider.setContext`).
 - The `sun.net.dns.ResolverConfiguration` class is queried if enabled.
 As of Java 16 the JVM flag `--add-opens java.base/sun.net.dns=ALL-UNNAMED` (classpath) or `--add-opens java.base/sun.net.dns=org.dnsjava` (modules) is also required.
