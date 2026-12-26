@@ -42,6 +42,14 @@ public class TLSARecord extends Record {
      * @see <a href="https://datatracker.ietf.org/doc/html/rfc5280">RFC 5280</a>
      */
     public static final int SUBJECT_PUBLIC_KEY_INFO = 1;
+
+    /**
+     * C509 certificate binary structure.
+     *
+     * @see <a href="https://datatracker.ietf.org/doc/draft-ietf-tls-certificate-structure/">C509
+     *     Certificate draft</a>
+     */
+    public static final int C509 = 2;
   }
 
   public static class MatchingType {

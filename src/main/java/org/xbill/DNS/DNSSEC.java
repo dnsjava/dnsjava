@@ -49,6 +49,8 @@ public class DNSSEC {
      * Delete DS record in parent zone.
      *
      * @see <a href="https://datatracker.ietf.org/doc/html/rfc8078/">RFC 8078</a>
+     * @see <a href="https://www.iana.org/assignments/dns-sec-alg-numbers>Domain Name System
+     *     Security (DNSSEC) Algorithm Numbers</a>
      * @since 3.5
      */
     public static final int DELETE = 0;
@@ -103,11 +105,32 @@ public class DNSSEC {
     /**
      * SM2 signing algorithm with SM3 hashing algorithm.
      *
-     * @see <a
-     *     href="https://datatracker.ietf.org/doc/draft-cuiling-dnsop-sm2-alg/15/">draft-cuiling-dnsop-sm2-alg-15</a>
+     * @see <a href="https://datatracker.ietf.org/doc/html/rfc9563">RFC 9563</a>
      * @since 3.6
      */
     public static final int SM2SM3 = 17;
+
+    /**
+     * ML-DSA-44 signing algorithm.
+     *
+     * <p>Draft-backed registration: no operational signing or verification support is provided.
+     *
+     * @see <a
+     *     href="https://datatracker.ietf.org/doc/html/draft-westerbaan-dnssec-mldsa-05">Module-Lattice
+     *     Digital Signature Algorithm for DNSSEC</a>
+     */
+    public static final int ML_DSA_44 = 18;
+
+    /**
+     * ML-DSA-44 with Merkle Tree labels.
+     *
+     * <p>Draft-backed registration: no operational signing or verification support is provided.
+     *
+     * @see <a
+     *     href="https://datatracker.ietf.org/doc/html/draft-kaizer-dnsop-ml-dsa-mtl-dnssec-07">Module-Lattice-Based
+     *     Signatures with Merkle Tree Ladders (MTL-ML-DSA) for DNSSEC</a>
+     */
+    public static final int MTL_ML_DSA_44 = 19;
 
     /**
      * GOST R 34.10-2012.
@@ -147,6 +170,8 @@ public class DNSSEC {
       algs.add(ED25519, "ED25519");
       algs.add(ED448, "ED448");
       algs.add(SM2SM3, "SM2SM3");
+      algs.add(ML_DSA_44, "MLDSA44");
+      algs.add(MTL_ML_DSA_44, "MTLMLDSA44");
       algs.add(ECC_GOST12, "ECC-GOST12");
       algs.add(INDIRECT, "INDIRECT");
       algs.add(PRIVATEDNS, "PRIVATEDNS");
