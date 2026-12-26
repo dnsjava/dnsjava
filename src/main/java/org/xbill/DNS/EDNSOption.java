@@ -33,8 +33,7 @@ public abstract class EDNSOption implements Serializable {
     /**
      * Dynamic DNS Update Leases.
      *
-     * @see <a
-     *     href="https://datatracker.ietf.org/doc/html/draft-sekar-dns-ul-03">draft-sekar-dns-ul-03</a>
+     * @see <a href="https://datatracker.ietf.org/doc/html/rfc9664">RFC 9664</a>
      */
     public static final int UL = 2;
 
@@ -364,6 +363,31 @@ public abstract class EDNSOption implements Serializable {
         break;
       case Code.TCP_KEEPALIVE:
         option = new TcpKeepaliveOption();
+        break;
+      case Code.UL:
+        option = new EdnsUpdateLeaseOption();
+        break;
+      case Code.EDNS_EXPIRE:
+        option = new EdnsExpireOption();
+        break;
+      case Code.PADDING:
+        option = new EdnsPaddingOption();
+        break;
+      case Code.CHAIN:
+        option = new EdnsChainOption();
+        break;
+      case Code.EDNS_KEY_TAG:
+        option = new EdnsKeyTagOption();
+        break;
+      case Code.REPORT_CHANNEL:
+        option = new EdnsReportChannelOption();
+        break;
+      case Code.ZONEVERSION:
+        option = new EdnsZoneVersionOption();
+        break;
+      case Code.MQTYPE_QUERY:
+      case Code.MQTYPE_RESPONSE:
+        option = new EdnsMqTypeOption(code);
         break;
       case Code.EDNS_EXTENDED_ERROR:
         option = new ExtendedErrorCodeOption();
