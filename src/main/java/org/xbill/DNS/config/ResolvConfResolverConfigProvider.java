@@ -50,46 +50,7 @@ public class ResolvConfResolverConfigProvider extends BaseResolverConfigProvider
           continue;
         }
 
-        switch (st.nextToken()) {
-          case "nameserver":
-            if (!st.hasMoreTokens()) {
-              continue;
-            }
-
-            addNameserver(new InetSocketAddress(st.nextToken(), SimpleResolver.DEFAULT_PORT));
-            break;
-
-          case "domain":
-            // man resolv.conf:
-            // The domain and search keywords are mutually exclusive. If more than one instance of
-            // these keywords is present, the last instance wins.
-            searchlist.clear();
-            if (!st.hasMoreTokens()) {
-              continue;
-            }
-
-            addSearchPath(st.nextToken());
-            break;
-
-          case "search":
-            // man resolv.conf:
-            // The domain and search keywords are mutually exclusive. If more than one instance of
-            // these keywords is present, the last instance wins.
-            searchlist.clear();
-            while (st.hasMoreTokens()) {
-              addSearchPath(st.nextToken());
-            }
-            break;
-
-          case "options":
-            while (st.hasMoreTokens()) {
-              String token = st.nextToken();
-              if (token.startsWith("ndots:")) {
-                ndots = parseNdots(token.substring(6));
-              }
-            }
-            break;
-        }
+        parseResolvConfLine(st);
       }
     }
 
@@ -115,6 +76,54 @@ public class ResolvConfResolverConfigProvider extends BaseResolverConfigProvider
           ndots = parseNdots(token.substring(6));
         }
       }
+    }
+  }
+
+  private void parseResolvConfLine(StringTokenizer st) {
+    String token = st.nextToken();
+    switch (token) {
+      case "nameserver":
+        if (!st.hasMoreTokens()) {
+          return;
+        }
+
+        addNameserver(new InetSocketAddress(st.nextToken(), SimpleResolver.DEFAULT_PORT));
+        break;
+
+      case "domain":
+        // man resolv.conf:
+        // The domain and search keywords are mutually exclusive. If more than one instance of
+        // these keywords is present, the last instance wins.
+        searchlist.clear();
+        if (!st.hasMoreTokens()) {
+          return;
+        }
+
+        addSearchPath(st.nextToken());
+        break;
+
+      case "search":
+        // man resolv.conf:
+        // The domain and search keywords are mutually exclusive. If more than one instance of
+        // these keywords is present, the last instance wins.
+        searchlist.clear();
+        while (st.hasMoreTokens()) {
+          addSearchPath(st.nextToken());
+        }
+        break;
+
+      case "options":
+        while (st.hasMoreTokens()) {
+          token = st.nextToken();
+          if (token.startsWith("ndots:")) {
+            ndots = parseNdots(token.substring(6));
+          }
+        }
+        break;
+
+      default:
+        log.debug("Ignoring unknown resolv.conf entry: {}", token);
+        break;
     }
   }
 
