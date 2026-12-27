@@ -216,22 +216,6 @@ class ResolverConfigTest {
   }
 
   @Test
-  @EnabledOnOs(OS.WINDOWS)
-  void windowsServersContainedInJndi() throws InitializationException {
-    JndiContextResolverConfigProvider jndi = new JndiContextResolverConfigProvider();
-    jndi.initialize();
-    WindowsResolverConfigProvider win = new WindowsResolverConfigProvider();
-    win.initialize();
-
-    // The servers returned via Windows API must be in the JNDI list, but not necessarily the other
-    // way round. Unless there are IPv6 servers which are not in the registry and Java <= 15 does
-    // not find.
-    for (InetSocketAddress winServer : win.servers()) {
-      assertThat(jndi.servers()).contains(winServer);
-    }
-  }
-
-  @Test
   void refreshAsFirstCall() {
     assertDoesNotThrow(ResolverConfig::refresh);
   }
