@@ -53,7 +53,7 @@ public class LPRecord extends ILNPRecord {
 
   @Override
   protected void rrToWireData(DNSOutput out, Compression c, boolean canonical) {
-    target.toWire(out, null, canonical);
+    target.toWire(out, null, false);
   }
 
   /** Returns the target name. */

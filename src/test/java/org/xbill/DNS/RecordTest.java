@@ -51,6 +51,7 @@ import java.time.Instant;
 import java.util.function.Supplier;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
 class RecordTest {
@@ -360,6 +361,32 @@ class RecordTest {
     after = out.toByteArray();
 
     assertThat(after).containsExactly(exp);
+  }
+
+  @ParameterizedTest
+  @CsvSource({
+    "SRV, 1 2 443, true",
+    "SVCB, 1, false",
+    "HTTPS, 1, false",
+    "HIP, 2 200100107B1A74DF365639CC39F1D578 AQID, false",
+    "IPSECKEY, 10 3 0, false",
+    "LP, 10, false",
+    "AMTRELAY, 10 0 3, false",
+    "DSYNC, CDS NOTIFY 5359, false"
+  })
+  void rdataToWireCanonicalNameCase(String type, String rdata, boolean lowercase)
+      throws IOException {
+    Name owner = Name.fromString("my.name.");
+    int t = Type.value(type);
+    Record upper = Record.fromString(owner, t, DClass.IN, 0, rdata + " WWW.Target.", Name.root);
+    Record lower = Record.fromString(owner, t, DClass.IN, 0, rdata + " www.target.", Name.root);
+
+    // RFC 3597, section 7: no downcasing for types defined after that RFC
+    if (lowercase) {
+      assertThat(upper.rdataToWireCanonical()).isEqualTo(lower.rdataToWireCanonical());
+    } else {
+      assertThat(upper.rdataToWireCanonical()).isNotEqualTo(lower.rdataToWireCanonical());
+    }
   }
 
   @Test

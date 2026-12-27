@@ -262,7 +262,7 @@ public class IPSECKEYRecord extends Record {
         break;
       case Gateway.Name:
         Name gatewayName = (Name) gateway;
-        gatewayName.toWire(out, null, canonical);
+        gatewayName.toWire(out, null, false);
         break;
       default:
         throw new IllegalStateException("Unknown gateway format");

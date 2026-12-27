@@ -100,7 +100,7 @@ public class DSYNCRecord extends Record {
     out.writeU16(rrType);
     out.writeU8(scheme);
     out.writeU16(port);
-    target.toWire(out, null, canonical);
+    target.toWire(out, null, false);
   }
 
   /** Returns the synchronized RR type. */

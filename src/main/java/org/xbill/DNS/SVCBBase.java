@@ -1312,7 +1312,7 @@ public abstract class SVCBBase extends Record {
   @Override
   protected void rrToWire(DNSOutput out, Compression c, boolean canonical) {
     out.writeU16(svcPriority);
-    targetName.toWire(out, null, canonical);
+    targetName.toWire(out, null, false);
     for (Map.Entry<Integer, ParameterBase> entry : svcParams.entrySet()) {
       out.writeU16(entry.getKey());
       ParameterBase param = entry.getValue();
