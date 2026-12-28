@@ -881,6 +881,27 @@ public class SVCBRecordTest {
   }
 
   @ParameterizedTest
+  @ValueSource(strings = {"::ffff:192.0.2.1", "2001:db8::1,::ffff:192.0.2.1"})
+  void ipv6HintKeepsMappedAddresses(String value) throws IOException {
+    SVCBBase.ParameterIpv6Hint hint = new SVCBBase.ParameterIpv6Hint();
+    hint.fromString(value);
+    List<Inet6Address> addresses = hint.getAddresses();
+    String[] expected = value.split(",");
+    assertThat(addresses).hasSize(expected.length);
+    for (int i = 0; i < expected.length; i++) {
+      assertThat(addresses.get(i).getAddress())
+          .isEqualTo(Address.toByteArray(expected[i], Address.IPv6));
+    }
+  }
+
+  @ParameterizedTest
+  @ValueSource(strings = {"::ffff:192.0.2.1", "2001:db8::1,::ffff:192.0.2.1"})
+  void ipv6HintMappedAddressRoundTrip(String value) throws IOException {
+    byte[] wire = stringToWire("1 . ipv6hint=" + value);
+    assertThat(stringToWire(wireToString(wire))).isEqualTo(wire);
+  }
+
+  @ParameterizedTest
   @CsvSource({
     "ohttp, 8",
     "docpath, 10",

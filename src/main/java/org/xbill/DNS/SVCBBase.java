@@ -1044,10 +1044,7 @@ public abstract class SVCBBase extends Record {
     public List<Inet6Address> getAddresses() throws UnknownHostException {
       List<Inet6Address> result = new LinkedList<>();
       for (byte[] bytes : addresses) {
-        InetAddress address = InetAddress.getByAddress(bytes);
-        if (address instanceof Inet6Address) {
-          result.add((Inet6Address) address);
-        }
+        result.add(Inet6Address.getByAddress(null, bytes, -1));
       }
       return result;
     }
@@ -1101,8 +1098,7 @@ public abstract class SVCBBase extends Record {
           sb.append(",");
         }
         try {
-          InetAddress addr = InetAddress.getByAddress(null, b);
-          sb.append(addr.getHostAddress());
+          sb.append(Inet6Address.getByAddress(null, b, -1).getHostAddress());
         } catch (UnknownHostException e) {
           // should not happen, but returning null and throwing is bad
           return e.getMessage();
