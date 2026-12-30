@@ -13,8 +13,11 @@ import org.junit.jupiter.params.provider.ValueSource;
 import org.xbill.DNS.ARecord;
 import org.xbill.DNS.CNAMERecord;
 import org.xbill.DNS.DClass;
+import org.xbill.DNS.Message;
 import org.xbill.DNS.Name;
 import org.xbill.DNS.Record;
+import org.xbill.DNS.Section;
+import org.xbill.DNS.Type;
 
 class LookupResultTest {
   private static final LookupResult PREVIOUS = new LookupResult(false);
@@ -54,6 +57,68 @@ class LookupResultTest {
     assertThat(lookupResult.getRecords()).hasSize(1);
     assertThat(lookupResult.getQueryResponsePairs()).hasSize(1);
     assertThat(lookupResult.getQueryResponsePairs().get(A_RECORD)).isNull();
+  }
+
+  @ParameterizedTest
+  @ValueSource(booleans = {false, true})
+  void ctor_recordsAliasesAndAuthentication(boolean isAuthenticated) {
+    LookupResult lookupResult =
+        new LookupResult(singletonList(A_RECORD), Collections.emptyList(), isAuthenticated);
+
+    assertThat(lookupResult.getRecords()).containsExactly(A_RECORD);
+    assertThat(lookupResult.getAliases()).isEmpty();
+    assertThat(lookupResult.isAuthenticated()).isEqualTo(isAuthenticated);
+    assertThat(lookupResult.getQueryResponsePairs()).isEmpty();
+  }
+
+  @ParameterizedTest
+  @ValueSource(booleans = {false, true})
+  void ctor_recordsNoAliasesAndAuthentication(boolean isAuthenticated) {
+    LookupResult lookupResult = new LookupResult(singletonList(A_RECORD), null, isAuthenticated);
+
+    assertThat(lookupResult.getRecords()).containsExactly(A_RECORD);
+    assertThat(lookupResult.getAliases()).isEmpty();
+    assertThat(lookupResult.isAuthenticated()).isEqualTo(isAuthenticated);
+    assertThat(lookupResult.getQueryResponsePairs()).isEmpty();
+  }
+
+  @Test
+  @SuppressWarnings("deprecation")
+  void ctor_recordsAliases() {
+    LookupResult result = new LookupResult(Collections.emptyList(), Collections.emptyList());
+    assertThat(result.getRecords()).isEmpty();
+    assertThat(result.getAliases()).isEmpty();
+    assertThat(result.isAuthenticated()).isFalse();
+  }
+
+  @Test
+  @SuppressWarnings("deprecation")
+  void ctor_recordsNoAliases() {
+    LookupResult result = new LookupResult(Collections.emptyList(), null);
+    assertThat(result.getRecords()).isEmpty();
+    assertThat(result.getAliases()).isEmpty();
+    assertThat(result.isAuthenticated()).isFalse();
+  }
+
+  @ParameterizedTest
+  @ValueSource(booleans = {false, true})
+  void ctor_copyAliases(boolean authenticated) {
+    Record query = Record.newRecord(Name.fromConstantString("query."), Type.A, DClass.IN);
+    Record aRecord =
+        new ARecord(Name.fromConstantString("c."), DClass.IN, 0, InetAddress.getLoopbackAddress());
+    Message response = new Message();
+    response.addRecord(query, Section.QUESTION);
+    response.addRecord(aRecord, Section.ANSWER);
+    LookupResult lookupResult = new LookupResult(query, authenticated, aRecord);
+
+    Name name = Name.fromConstantString("b.");
+    LookupResult copy =
+        new LookupResult(
+            lookupResult, Collections.singletonList(A_RECORD), Collections.singletonList(name));
+    assertThat(copy.isAuthenticated()).isEqualTo(authenticated);
+    assertThat(copy.getQueryResponsePairs()).isSameAs(lookupResult.getQueryResponsePairs());
+    assertThat(copy.getRecords()).containsExactly(A_RECORD);
+    assertThat(copy.getAliases()).containsExactly(name);
   }
 
   @Test

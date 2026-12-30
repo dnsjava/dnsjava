@@ -1,8 +1,6 @@
 // SPDX-License-Identifier: BSD-3-Clause
 package org.xbill.DNS.lookup;
 
-import lombok.AccessLevel;
-import lombok.Getter;
 import org.xbill.DNS.Name;
 import org.xbill.DNS.Type;
 
@@ -15,7 +13,6 @@ public class LookupFailedException extends RuntimeException {
   private final Name name;
   private final int type;
 
-  @Getter(AccessLevel.PACKAGE)
   private final boolean isAuthenticated;
 
   public LookupFailedException() {
@@ -69,5 +66,24 @@ public class LookupFailedException extends RuntimeException {
   /** Gets the {@link org.xbill.DNS.Type} being looked up when this failure occurred. */
   public int getType() {
     return type;
+  }
+
+  /**
+   * Gets an indication whether the DNS response or cached entry causing this failure was
+   * authenticated, e.g. by using {@link org.xbill.DNS.dnssec.ValidatingResolver} or when the
+   * upstream resolver has set the {@link org.xbill.DNS.Flags#AD} flag.
+   *
+   * <p><b>IMPORTANT</b>: Note that in the latter case, the flag cannot be trusted unless the {@link
+   * org.xbill.DNS.Resolver} used by the {@link LookupSession} that created this result:
+   *
+   * <ul>
+   *   <li>has TSIG enabled
+   *   <li>uses an externally secured transport, e.g. with IPSec or DNS over TLS.
+   * </ul>
+   *
+   * @since 3.7.2
+   */
+  public boolean isAuthenticated() {
+    return isAuthenticated;
   }
 }

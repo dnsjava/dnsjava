@@ -30,6 +30,7 @@ import org.xbill.DNS.DNAMERecord;
 import org.xbill.DNS.EDNSOption;
 import org.xbill.DNS.ExtendedErrorCodeOption;
 import org.xbill.DNS.ExtendedResolver;
+import org.xbill.DNS.Flags;
 import org.xbill.DNS.Lookup;
 import org.xbill.DNS.Message;
 import org.xbill.DNS.Name;
@@ -67,6 +68,7 @@ public class LookupSession {
   private final boolean cycleResults;
   private final Map<Integer, Cache> caches;
   private final HostsFileParser hostsFileParser;
+  private final boolean hostsFileAuthenticated;
   private final Executor executor;
   private final IrrelevantRecordMode irrelevantRecordMode;
 
@@ -78,6 +80,7 @@ public class LookupSession {
       boolean cycleResults,
       List<Cache> caches,
       HostsFileParser hostsFileParser,
+      boolean hostsFileAuthenticated,
       Executor executor,
       IrrelevantRecordMode irrelevantRecordMode) {
     this.resolver = resolver;
@@ -90,6 +93,7 @@ public class LookupSession {
             ? Collections.emptyMap()
             : caches.stream().collect(Collectors.toMap(Cache::getDClass, e -> e));
     this.hostsFileParser = hostsFileParser;
+    this.hostsFileAuthenticated = hostsFileAuthenticated;
     this.executor = executor == null ? ForkJoinPool.commonPool() : executor;
     this.irrelevantRecordMode = irrelevantRecordMode;
   }
@@ -110,6 +114,7 @@ public class LookupSession {
     private boolean cycleResults;
     private List<Cache> caches;
     private HostsFileParser hostsFileParser;
+    private boolean hostsFileAuthenticated = true;
     private Executor executor;
     private IrrelevantRecordMode irrelevantRecordMode = IrrelevantRecordMode.REMOVE;
 
@@ -205,6 +210,20 @@ public class LookupSession {
      */
     public LookupSessionBuilder hostsFileParser(HostsFileParser hostsFileParser) {
       this.hostsFileParser = hostsFileParser;
+      return this;
+    }
+
+    /**
+     * Configures whether hosts-file results are reported as authenticated. The default is {@code
+     * true}, which treats the local hosts file as trusted. Set this to {@code false} if the hosts
+     * file should not be treated as authenticated.
+     *
+     * @param hostsFileAuthenticated whether to report hosts-file results as authenticated.
+     * @return {@code this}.
+     * @since 3.7.2
+     */
+    public LookupSessionBuilder hostsFileAuthenticated(boolean hostsFileAuthenticated) {
+      this.hostsFileAuthenticated = hostsFileAuthenticated;
       return this;
     }
 
@@ -341,6 +360,7 @@ public class LookupSession {
           cycleResults,
           caches,
           hostsFileParser,
+          hostsFileAuthenticated,
           executor,
           irrelevantRecordMode);
     }
@@ -365,7 +385,8 @@ public class LookupSession {
    *       DNS servers as determined by {@link org.xbill.DNS.ResolverConfig}.
    *   <li>ndots: as determined by {@link org.xbill.DNS.ResolverConfig}.
    *   <li>Cache: A cache for the {@code IN} class is installed.
-   *   <li>Hosts: The local host database file is used.
+   *   <li>Hosts: The local host database file is used and its results are reported as
+   *       authenticated.
    * </ul>
    */
   public static LookupSessionBuilder defaultBuilder() {
@@ -475,7 +496,8 @@ public class LookupSession {
               r = new AAAARecord(name, DClass.IN, 0, result.get());
             }
 
-            return new LookupResult(Record.newRecord(name, type, DClass.IN), true, r);
+            return new LookupResult(
+                Record.newRecord(name, type, DClass.IN), hostsFileAuthenticated, r);
           }
         }
       } else if (type == Type.PTR) {
@@ -483,7 +505,8 @@ public class LookupSession {
           Optional<Name> result = hostsFileParser.getNameForReverseLookup(name);
           if (result.isPresent()) {
             Record r = new PTRRecord(name, DClass.IN, 0, result.get());
-            return new LookupResult(Record.newRecord(name, type, DClass.IN), true, r);
+            return new LookupResult(
+                Record.newRecord(name, type, DClass.IN), hostsFileAuthenticated, r);
           }
         }
       }
@@ -497,8 +520,10 @@ public class LookupSession {
   private CompletionStage<LookupResult> lookupUntilSuccess(
       Iterator<Name> names, int type, int dclass) {
 
+    // Start with an empty, but authenticated result so that new responses later chained to it start
+    // valid
     Record query = Record.newRecord(names.next(), type, dclass);
-    return lookupWithCache(query, null)
+    return lookupWithCache(query, Collections.emptyList(), new LookupResult(true))
         .thenCompose(answer -> resolveRedirects(answer, query))
         .handle(
             (result, ex) -> {
@@ -518,7 +543,8 @@ public class LookupSession {
         .thenCompose(Function.identity());
   }
 
-  private CompletionStage<LookupResult> lookupWithCache(Record queryRecord, List<Name> aliases) {
+  private CompletionStage<LookupResult> lookupWithCache(
+      Record queryRecord, List<Name> aliases, LookupResult previous) {
     return Optional.ofNullable(caches.get(queryRecord.getDClass()))
         .map(
             c -> {
@@ -530,11 +556,12 @@ public class LookupSession {
               return c.lookupRecords(
                   queryRecord.getName(), queryRecord.getType(), Credibility.NORMAL);
             })
-        .map(setResponse -> setResponseToMessageFuture(setResponse, queryRecord, aliases))
-        .orElseGet(() -> lookupWithResolver(queryRecord, aliases));
+        .map(setResponse -> setResponseToMessageFuture(setResponse, queryRecord, aliases, previous))
+        .orElseGet(() -> lookupWithResolver(queryRecord, aliases, previous));
   }
 
-  private CompletionStage<LookupResult> lookupWithResolver(Record queryRecord, List<Name> aliases) {
+  private CompletionStage<LookupResult> lookupWithResolver(
+      Record queryRecord, List<Name> aliases, LookupResult previous) {
     Message query = Message.newQuery(queryRecord);
     log.debug(
         "Asking {} for <{}/{}/{}>",
@@ -569,7 +596,7 @@ public class LookupSession {
               }
             })
         .thenApply(this::maybeAddToCache)
-        .thenApply(answer -> buildResult(answer, aliases, queryRecord));
+        .thenApply(answer -> buildResult(answer, aliases, queryRecord, previous));
   }
 
   private Message maybeAddToCache(Message message) {
@@ -583,31 +610,50 @@ public class LookupSession {
     return message;
   }
 
-  @SuppressWarnings("deprecation")
   private CompletionStage<LookupResult> setResponseToMessageFuture(
-      SetResponse setResponse, Record queryRecord, List<Name> aliases) {
+      SetResponse setResponse, Record queryRecord, List<Name> aliases, LookupResult previous) {
+    boolean isAuthenticated = setResponse.isAuthenticated();
     if (setResponse.isNXDOMAIN()) {
       return completeExceptionally(
-          new NoSuchDomainException(queryRecord.getName(), queryRecord.getType()));
+          new NoSuchDomainException(
+              queryRecord.getName(),
+              queryRecord.getType(),
+              previous.isAuthenticated() && isAuthenticated));
     }
 
     if (setResponse.isNXRRSET()) {
       return completeExceptionally(
-          new NoSuchRRSetException(queryRecord.getName(), queryRecord.getType()));
+          new NoSuchRRSetException(
+              queryRecord.getName(),
+              queryRecord.getType(),
+              previous.isAuthenticated() && isAuthenticated));
     }
 
     if (setResponse.isCNAME()) {
       return CompletableFuture.completedFuture(
-          new LookupResult(Collections.singletonList(setResponse.getCNAME()), aliases));
+          new LookupResult(
+              previous,
+              queryRecord,
+              null,
+              isAuthenticated,
+              Collections.singletonList(setResponse.getCNAME()),
+              aliases));
     } else if (setResponse.isDNAME()) {
       return CompletableFuture.completedFuture(
-          new LookupResult(Collections.singletonList(setResponse.getDNAME()), aliases));
+          new LookupResult(
+              previous,
+              queryRecord,
+              null,
+              isAuthenticated,
+              Collections.singletonList(setResponse.getDNAME()),
+              aliases));
     } else if (setResponse.isSuccessful()) {
       List<Record> records =
           setResponse.answers().stream()
               .flatMap(rrset -> rrset.rrs(cycleResults).stream())
               .collect(Collectors.toList());
-      return CompletableFuture.completedFuture(new LookupResult(records, aliases));
+      return CompletableFuture.completedFuture(
+          new LookupResult(previous, queryRecord, null, isAuthenticated, records, aliases));
     }
 
     return null;
@@ -639,7 +685,6 @@ public class LookupSession {
     }
   }
 
-  @SuppressWarnings("deprecation")
   private CompletionStage<LookupResult> maybeFollowRedirectsInAnswer(
       LookupResult response, Record query, int redirectCount) {
     List<Name> aliases = new ArrayList<>(response.getAliases());
@@ -679,7 +724,7 @@ public class LookupSession {
     }
 
     if (!results.isEmpty()) {
-      return CompletableFuture.completedFuture(new LookupResult(results, aliases));
+      return CompletableFuture.completedFuture(new LookupResult(response, results, aliases));
     }
 
     // Abort with a dedicated exception for loops instead of simply trying until reaching the max
@@ -694,7 +739,7 @@ public class LookupSession {
 
     int finalRedirectCount = redirectCount;
     Record redirectQuery = Record.newRecord(current, query.getType(), query.getDClass());
-    return lookupWithCache(redirectQuery, aliases)
+    return lookupWithCache(redirectQuery, aliases, response)
         .thenCompose(
             responseFromCache ->
                 maybeFollowRedirect(responseFromCache, redirectQuery, finalRedirectCount));
@@ -703,16 +748,19 @@ public class LookupSession {
   /**
    * Returns a LookupResult if this response was a non-exceptional empty result, throws otherwise.
    */
-  @SuppressWarnings("deprecation")
-  private static LookupResult buildResult(Message answer, List<Name> aliases, Record query) {
+  private static LookupResult buildResult(
+      Message answer, List<Name> aliases, Record query, LookupResult previous) {
     int rcode = answer.getRcode();
+    boolean isAuthenticated = answer.getHeader().getFlag(Flags.AD);
     List<Record> answerRecords = answer.getSection(Section.ANSWER);
     if (answerRecords.isEmpty() && rcode != Rcode.NOERROR) {
       switch (rcode) {
         case Rcode.NXDOMAIN:
-          throw new NoSuchDomainException(query.getName(), query.getType());
+          throw new NoSuchDomainException(
+              query.getName(), query.getType(), previous.isAuthenticated() && isAuthenticated);
         case Rcode.NXRRSET:
-          throw new NoSuchRRSetException(query.getName(), query.getType());
+          throw new NoSuchRRSetException(
+              query.getName(), query.getType(), previous.isAuthenticated() && isAuthenticated);
         case Rcode.SERVFAIL:
           if (answer.getOPT() != null) {
             List<EDNSOption> options =
@@ -729,6 +777,6 @@ public class LookupSession {
               String.format("Unknown non-success error code %s", Rcode.string(rcode)));
       }
     }
-    return new LookupResult(answerRecords, aliases);
+    return new LookupResult(previous, query, answer, isAuthenticated, answerRecords, aliases);
   }
 }
