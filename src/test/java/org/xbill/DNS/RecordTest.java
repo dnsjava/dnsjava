@@ -48,13 +48,22 @@ import java.io.ObjectOutputStream;
 import java.net.InetAddress;
 import java.net.UnknownHostException;
 import java.time.Instant;
+import java.util.Arrays;
+import java.util.List;
+import java.util.Set;
+import java.util.TreeSet;
 import java.util.function.Supplier;
+import java.util.stream.Collectors;
+import java.util.stream.IntStream;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
 class RecordTest {
+  private static final String SHA256 =
+      "000102030405060708090A0B0C0D0E0F101112131415161718191A1B1C1D1E1F";
+
   private static class SubRecord extends Record {
     SubRecord() {}
 
@@ -366,6 +375,7 @@ class RecordTest {
   @ParameterizedTest
   @CsvSource({
     "SRV, 1 2 443, true",
+    "NSAP-PTR, '', true",
     "SVCB, 1, false",
     "HTTPS, 1, false",
     "HIP, 2 200100107B1A74DF365639CC39F1D578 AQID, false",
@@ -387,6 +397,110 @@ class RecordTest {
     } else {
       assertThat(upper.rdataToWireCanonical()).isNotEqualTo(lower.rdataToWireCanonical());
     }
+  }
+
+  // The types with names that are downcased in canonical form: RFC 4034, section 6.2, erratum 1062
+  // (NSAP-PTR) and RFC 6840, section 5.1 (not NSEC)
+  private static final List<Integer> DOWNCASED_TYPES =
+      Arrays.asList(
+          Type.NS,
+          Type.MD,
+          Type.MF,
+          Type.CNAME,
+          Type.SOA,
+          Type.MB,
+          Type.MG,
+          Type.MR,
+          Type.PTR,
+          Type.MINFO,
+          Type.MX,
+          Type.RP,
+          Type.AFSDB,
+          Type.RT,
+          Type.NSAP_PTR,
+          Type.SIG,
+          Type.PX,
+          Type.NXT,
+          Type.SRV,
+          Type.NAPTR,
+          Type.KX,
+          Type.A6,
+          Type.DNAME,
+          Type.RRSIG);
+
+  // One record for each of the other types, with an uppercase name if the type has one
+  private static final String[] OTHER_TYPES = {
+    "A 192.0.2.1",
+    "NULL \\# 1 41",
+    "WKS 192.0.2.1 6 80",
+    "HINFO CPU OS",
+    "TXT Text",
+    "X25 311061700956",
+    "ISDN 150862028003217",
+    "NSAP 0x47.0005.80",
+    "KEY 256 3 13 AQID",
+    "GPOS 10.0 20.0 30.0",
+    "AAAA 2001:db8::1",
+    "LOC 42 21 54 N 71 6 18 W 24m",
+    "CERT PGP 0 0 AQID",
+    "OPT \\# 0",
+    "APL 1:192.0.2.0/24",
+    "DS 1 13 2 " + SHA256,
+    "SSHFP 4 2 " + SHA256,
+    "IPSECKEY 10 3 0 WWW.Target.",
+    "NSEC WWW.Target. A",
+    "DNSKEY 256 3 13 AQID",
+    "DHCID AQID",
+    "NSEC3 1 0 0 - 2T7B4G4VSA5SMI47K61MV5BV1A22BOJR A",
+    "NSEC3PARAM 1 0 0 -",
+    "TLSA 3 1 1 " + SHA256,
+    "SMIMEA 3 1 1 " + SHA256,
+    "HIP 2 200100107B1A74DF365639CC39F1D578 AQID WWW.Target.",
+    "CDS 1 13 2 " + SHA256,
+    "CDNSKEY 256 3 13 AQID",
+    "OPENPGPKEY AQID",
+    "CSYNC 1 0 A",
+    "ZONEMD 1 1 1 " + SHA256 + SHA256.substring(0, 32),
+    "SVCB 1 WWW.Target.",
+    "HTTPS 1 WWW.Target.",
+    "DSYNC CDS NOTIFY 5359 WWW.Target.",
+    "HHIT AQID",
+    "BRID AQID",
+    "SPF Text",
+    "NID 10 0014:4fff:ff20:ee64",
+    "L32 10 192.0.2.1",
+    "L64 10 2001:0db8:1140:1000",
+    "LP 10 WWW.Target.",
+    "EUI48 00-00-5e-00-53-2a",
+    "EUI64 00-00-5e-ef-10-00-00-2a",
+    "TKEY \\# 22 04484D41430000000000000000000000000000000000",
+    "TSIG \\# 22 04484D41430000000000000000000000000000000000",
+    "URI 10 1 \"https://WWW.Target/\"",
+    "CAA 0 issue \"CA.Target\"",
+    "AMTRELAY 10 0 3 WWW.Target.",
+    "RESINFO Text",
+    "DLV 1 13 2 " + SHA256,
+  };
+
+  @Test
+  void toWireCanonicalOnlyDowncasesListedTypes() throws IOException {
+    Name owner = Name.fromString("my.name.");
+    Set<Integer> tested = new TreeSet<>(DOWNCASED_TYPES);
+    for (String typeAndRdata : OTHER_TYPES) {
+      String[] parts = typeAndRdata.split(" ", 2);
+      int type = Type.value(parts[0]);
+      Record r = Record.fromString(owner, type, DClass.IN, 0, parts[1], Name.root);
+      assertThat(r.toWireCanonical()).as(parts[0]).isEqualTo(r.toWire(Section.ANSWER));
+      tested.add(type);
+    }
+
+    // A new type must be added to one of the two lists
+    Set<Integer> implemented =
+        IntStream.rangeClosed(1, 0xFFFF)
+            .filter(type -> Type.getFactory(type) != null)
+            .boxed()
+            .collect(Collectors.toCollection(TreeSet::new));
+    assertThat(tested).isEqualTo(implemented);
   }
 
   @Test
