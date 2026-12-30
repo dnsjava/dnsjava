@@ -9,13 +9,13 @@ import java.io.IOException;
  *
  * @since 3.7.2
  */
-public class ZoneConsistencyException extends IOException {
+public final class ZoneConsistencyException extends IOException {
   /**
    * Creates a zone loading exception.
    *
    * @param message The detail message.
    */
-  public ZoneConsistencyException(String message) {
+  ZoneConsistencyException(String message) {
     super(message);
   }
 
@@ -25,7 +25,7 @@ public class ZoneConsistencyException extends IOException {
    * @param message The detail message.
    * @param cause The cause.
    */
-  public ZoneConsistencyException(String message, Throwable cause) {
+  ZoneConsistencyException(String message, Throwable cause) {
     super(message, cause);
   }
 }
