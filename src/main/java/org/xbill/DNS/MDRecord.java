@@ -29,9 +29,4 @@ public class MDRecord extends SingleNameBase {
   public Name getMailAgent() {
     return getSingleName();
   }
-
-  @Override
-  public Name getAdditionalName() {
-    return getSingleName();
-  }
 }

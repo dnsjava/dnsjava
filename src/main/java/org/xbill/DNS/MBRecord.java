@@ -29,9 +29,4 @@ public class MBRecord extends SingleNameBase {
   public Name getMailbox() {
     return getSingleName();
   }
-
-  @Override
-  public Name getAdditionalName() {
-    return getSingleName();
-  }
 }

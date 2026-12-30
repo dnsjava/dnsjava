@@ -45,6 +45,11 @@ abstract class SingleNameBase extends Record {
   }
 
   @Override
+  public Name getAdditionalName() {
+    return singleName;
+  }
+
+  @Override
   protected void rrToWire(DNSOutput out, Compression c, boolean canonical) {
     singleName.toWire(out, null, canonical);
   }

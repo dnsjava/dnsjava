@@ -29,9 +29,4 @@ public class NSRecord extends SingleCompressedNameBase {
   public Name getTarget() {
     return getSingleName();
   }
-
-  @Override
-  public Name getAdditionalName() {
-    return getSingleName();
-  }
 }
