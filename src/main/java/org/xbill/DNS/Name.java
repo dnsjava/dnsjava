@@ -53,6 +53,10 @@ public class Name implements Comparable<Name>, Serializable {
   /** The maximum number of cached offsets, the first offset (always zero) is not stored. */
   private static final int MAXOFFSETS = 9;
 
+  // Chosen by modeling allocations for distinct names from Cisco Umbrella and Tranco top-1m lists.
+  private static final int INITIAL_WIRE_CAPACITY = 32;
+  private static final int LONG_FIRST_LABEL_THRESHOLD = 56;
+
   /* Used to efficiently convert bytes to lowercase */
   private static final byte[] lowercase = new byte[256];
 
@@ -307,7 +311,7 @@ public class Name implements Comparable<Name>, Serializable {
     int len;
     int pos;
     boolean done = false;
-    byte[] name = new byte[MAXNAME];
+    byte[] name = Utils.EMPTY_BYTES;
     int length = 0;
     int parsedLabels = 0;
     boolean savedState = false;
@@ -318,6 +322,19 @@ public class Name implements Comparable<Name>, Serializable {
         case LABEL_NORMAL:
           if (length + len + 1 > MAXNAME) {
             throw new NameTooLongException();
+          }
+
+          if (length + len + 1 > name.length) {
+            // A very long first label makes further growth likely.
+            int initialWireCapacity =
+                len >= LONG_FIRST_LABEL_THRESHOLD
+                    ? MAXNAME
+                    : Math.max(INITIAL_WIRE_CAPACITY, len + 1);
+            int capacity =
+                name.length == 0
+                    ? initialWireCapacity
+                    : Math.min(MAXNAME, Math.max(name.length * 2, length + len + 1));
+            name = Arrays.copyOf(name, capacity);
           }
 
           if (len != 0) {
@@ -362,7 +379,11 @@ public class Name implements Comparable<Name>, Serializable {
       in.restore();
     }
 
-    this.nameBytes = name.length == length ? name : Arrays.copyOf(name, length);
+    // An overridden readByteArray can retain the array it receives
+    this.nameBytes =
+        name.length == length && in.getClass() == DNSInput.class
+            ? name
+            : Arrays.copyOf(name, length);
     this.labels = parsedLabels;
     this.offsets = calculateOffsets(nameBytes, parsedLabels);
     this.hashcode = calculateHash(nameBytes);

@@ -118,6 +118,42 @@ class NameTest {
       assertThat(name).hasToString("www.").isEqualTo(new Name("www."));
     }
 
+    @ParameterizedTest
+    @ValueSource(ints = {32, 64, 128, 255})
+    void inputSubclassCannotRetainExactSizeNameStorage(int size) throws Exception {
+      class RetainingInput extends DNSInput {
+        byte[] retained;
+
+        RetainingInput(byte[] bytes) {
+          super(bytes);
+        }
+
+        @Override
+        public void readByteArray(byte[] bytes, int offset, int length) throws WireParseException {
+          super.readByteArray(bytes, offset, length);
+          retained = bytes;
+        }
+      }
+
+      byte[] raw = new byte[size];
+      int offset = 0;
+      while (offset < size - 1) {
+        int labelLength = Math.min(16, size - offset - 2);
+        raw[offset++] = (byte) labelLength;
+        Arrays.fill(raw, offset, offset + labelLength, (byte) 'a');
+        offset += labelLength;
+      }
+      RetainingInput input = new RetainingInput(raw);
+      Name name = new Name(input);
+      int hash = name.hashCode();
+
+      Arrays.fill(input.retained, (byte) 0);
+
+      assertThat(name.toWire()).containsExactly(raw);
+      assertThat(name.hashCode()).isEqualTo(hash);
+      assertThat(input.remaining()).isZero();
+    }
+
     @Test
     void inputSubclassReadsEachLabelOnlyOnce() throws Exception {
       class CountingInput extends DNSInput {
@@ -756,6 +792,18 @@ class NameTest {
 
   @Nested
   class Test_DNSInput_init {
+    @ParameterizedTest
+    @ValueSource(ints = {27, 28, 34, 39, 40, 63})
+    void firstLabelNearBufferBoundaries(int length) throws WireParseException {
+      byte[] raw = new byte[length + 2];
+      raw[0] = (byte) length;
+      Arrays.fill(raw, 1, length + 1, (byte) 'a');
+      DNSInput input = new DNSInput(raw);
+
+      assertThat(new Name(input).toWire()).containsExactly(raw);
+      assertThat(input.remaining()).isZero();
+    }
+
     @Test
     void basic() throws IOException {
 
