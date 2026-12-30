@@ -32,12 +32,12 @@ to be executed. Running 'help' lists all other commands.
 jnamed
 ------
 A basic authoritative only (non-caching, non-recursive) server. It's
-not very good, but it's also a whole lot better than it used to be.
+not very good, but it's also better than it used to be.
 
 The config file (`jnamed.conf` by default) supports the following
 directives:
 
-	primary <zonename> <masterfile>
+	primary <zonename> <zonefile>
 	secondary <zonename> <IP address>
 	cache <hintfile>
 	key [algorithm] <name> <base 64 encoded secret>
@@ -62,7 +62,7 @@ To run:
 	jnamed [config_file]
 
 jnamed should not be used for production, and should probably
-not be used for testing.  If the above documentation is not enough,
+not be used for testing. If the above documentation is not enough,
 please do not ask for more, because it really should not be used.
 
 lookup

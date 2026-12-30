@@ -1,0 +1,4 @@
+$ORIGIN example.net.
+ipa1.ams1 IN 3600 CNAME s5-0-0-4-0.ipa1.ams1
+$ORIGIN ipa1.ams1.example.net.
+s5-0-0-1-0 IN 3600 A 192.168.10.12

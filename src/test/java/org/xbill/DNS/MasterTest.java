@@ -33,9 +33,9 @@ class MasterTest {
   void testRootZoneFile() throws IOException, DNSSECException {
     List<Record> records = new ArrayList<>(26000);
     Map<String, RRset> rrSets = new HashMap<>(13000);
-    try (Master master = new Master(MasterTest.class.getResourceAsStream("/root.zone"))) {
+    try (Master zone = new Master(MasterTest.class.getResourceAsStream("/root.zone"))) {
       Record r;
-      while ((r = master.nextRecord()) != null) {
+      while ((r = zone.nextRecord()) != null) {
         records.add(r);
         String key =
             r.getName()
@@ -75,57 +75,140 @@ class MasterTest {
   @Test
   void nextRecord() throws IOException {
     Name exampleComName = Name.fromConstantString("example.com.");
-    try (Master master = new Master(MasterTest.class.getResourceAsStream("/zonefileEx1"))) {
-      master.expandGenerate(false);
-      Record rr = master.nextRecord();
+    try (Master zone = new Master(MasterTest.class.getResourceAsStream("/zonefileEx1"))) {
+      zone.expandGenerate(false);
+      Record rr = zone.nextRecord();
       assertThat(rr.getType()).isEqualTo(Type.SOA);
-      rr = master.nextRecord();
+      rr = zone.nextRecord();
       assertThat(rr.getType()).isEqualTo(Type.NS);
-      rr = master.nextRecord();
+      rr = zone.nextRecord();
       assertThat(rr.getType()).isEqualTo(Type.MX);
 
-      rr = master.nextRecord();
+      rr = zone.nextRecord();
       // test special '@' resolves name correctly
       assertThat(rr.getName()).isEqualTo(exampleComName);
 
-      rr = master.nextRecord();
+      rr = zone.nextRecord();
       // test relative host become absolute
       assertThat(rr.getAdditionalName()).isEqualTo(Name.fromConstantString("mail3.example.com."));
 
-      rr = master.nextRecord();
+      rr = zone.nextRecord();
       assertThat(rr.getType()).isEqualTo(Type.A);
 
-      rr = master.nextRecord();
+      rr = zone.nextRecord();
       assertThat(rr.getType()).isEqualTo(Type.AAAA);
 
-      rr = master.nextRecord();
+      rr = zone.nextRecord();
       assertThat(rr.getType()).isEqualTo(Type.CNAME);
 
-      rr = master.nextRecord();
+      rr = zone.nextRecord();
       assertThat(rr).isNull();
       // $GENERATE directive is last in zonefile
-      assertThat(master.generators().hasNext()).isTrue();
+      assertThat(zone.generators().hasNext()).isTrue();
+    }
+  }
+
+  @Test
+  void nextEntry() throws IOException {
+    Name exampleComName = Name.fromConstantString("example.com.");
+    try (Master zone = new Master(MasterTest.class.getResourceAsStream("/zonefileEx1"))) {
+      zone.expandGenerate(false);
+
+      Master.ZoneFileEntry zfe = zone.nextEntry();
+      assertThat(zfe.getRecord().getType()).isEqualTo(Type.SOA);
+      assertThat(zfe.getOrigin()).isEqualTo(exampleComName);
+
+      zfe = zone.nextEntry();
+      assertThat(zfe.getRecord().getType()).isEqualTo(Type.NS);
+      assertThat(zfe.getRecord().getName()).isEqualTo(exampleComName);
+      assertThat(zfe.getRecord().getAdditionalName()).isEqualTo(new Name("ns", exampleComName));
+      assertThat(zfe.getOrigin()).isEqualTo(exampleComName);
+
+      zfe = zone.nextEntry();
+      assertThat(zfe.getRecord().getType()).isEqualTo(Type.MX);
+      assertThat(zfe.getRecord().getName()).isEqualTo(exampleComName);
+      assertThat(zfe.getRecord().getAdditionalName()).isEqualTo(new Name("mail", exampleComName));
+      assertThat(zfe.getOrigin()).isEqualTo(exampleComName);
+
+      // test special '@' resolves name correctly
+      zfe = zone.nextEntry();
+      assertThat(zfe.getRecord().getType()).isEqualTo(Type.MX);
+      assertThat(zfe.getRecord().getName()).isEqualTo(exampleComName);
+      assertThat(zfe.getRecord().getAdditionalName()).isEqualTo(new Name("mail2", exampleComName));
+      assertThat(zfe.getOrigin()).isEqualTo(exampleComName);
+
+      // test relative host become absolute
+      zfe = zone.nextEntry();
+      assertThat(zfe.getRecord().getType()).isEqualTo(Type.MX);
+      assertThat(zfe.getRecord().getName()).isEqualTo(exampleComName);
+      assertThat(zfe.getRecord().getAdditionalName())
+          .isEqualTo((new Name("mail3", exampleComName)));
+      assertThat(zfe.getOrigin()).isEqualTo(exampleComName);
+
+      zfe = zone.nextEntry();
+      assertThat(zfe.getRecord().getType()).isEqualTo(Type.A);
+      assertThat(zfe.getRecord().getName()).isEqualTo(exampleComName);
+      assertThat(zfe.getOrigin()).isEqualTo(exampleComName);
+
+      zfe = zone.nextEntry();
+      assertThat(zfe.getRecord().getType()).isEqualTo(Type.AAAA);
+      assertThat(zfe.getRecord().getName()).isEqualTo(exampleComName);
+      assertThat(zfe.getOrigin()).isEqualTo(exampleComName);
+
+      zfe = zone.nextEntry();
+      assertThat(zfe.getRecord().getType()).isEqualTo(Type.CNAME);
+      assertThat(zfe.getRecord().getName()).isEqualTo(new Name("www", exampleComName));
+      assertThat(zfe.getRecord().getAdditionalName()).isEqualTo(exampleComName);
+      assertThat(zfe.getOrigin()).isEqualTo(exampleComName);
+
+      zfe = zone.nextEntry();
+      assertThat(zfe).isNull();
+      // $GENERATE directive is last in zonefile
+      assertThat(zone.generators().hasNext()).isTrue();
+    }
+  }
+
+  @Test
+  void nextEntryTwoOrigins() throws IOException {
+    Name origin1ExampleNet = Name.fromConstantString("example.net.");
+    Name origin2IpaAmsExampleNet = Name.fromConstantString("ipa1.ams1.example.net.");
+    try (Master zone = new Master(MasterTest.class.getResourceAsStream("/zonefileEx4"))) {
+      Master.ZoneFileEntry zfe = zone.nextEntry();
+      assertThat(zfe.getRecord().getType()).isEqualTo(Type.CNAME);
+      assertThat(zfe.getRecord().getName()).isEqualTo(new Name("ipa1.ams1", origin1ExampleNet));
+      assertThat(zfe.getRecord().getAdditionalName())
+          .isEqualTo(new Name("s5-0-0-4-0.ipa1.ams1", origin1ExampleNet));
+      assertThat(zfe.getOrigin()).isEqualTo(origin1ExampleNet);
+
+      zfe = zone.nextEntry();
+      assertThat(zfe.getRecord().getType()).isEqualTo(Type.A);
+      assertThat(zfe.getRecord().getName())
+          .isEqualTo(new Name("s5-0-0-1-0", origin2IpaAmsExampleNet));
+      assertThat(zfe.getOrigin()).isEqualTo(origin2IpaAmsExampleNet);
+
+      zfe = zone.nextEntry();
+      assertThat(zfe).isNull();
     }
   }
 
   @Test
   void includeDirective() throws IOException, URISyntaxException {
-    try (Master master =
+    try (Master zone =
         new Master(
             Paths.get(MasterTest.class.getResource("/zonefileIncludeDirective").toURI())
                 .toString())) {
-      Record rr = master.nextRecord();
+      Record rr = zone.nextRecord();
       assertThat(rr.getType()).isEqualTo(Type.SOA);
     }
   }
 
   @Test
   void includeDirectiveComment() throws IOException, URISyntaxException {
-    try (Master master =
+    try (Master zone =
         new Master(
             Paths.get(MasterTest.class.getResource("/zonefileIncludeDirectiveComment").toURI())
                 .toString())) {
-      Record rr = master.nextRecord();
+      Record rr = zone.nextRecord();
       assertThat(rr.getType()).isEqualTo(Type.SOA);
     }
   }
@@ -159,10 +242,11 @@ class MasterTest {
   void relativeIncludeOrigin(@TempDir Path dir) throws IOException {
     Files.write(
         dir.resolve("included"), "a 3600 IN A 192.0.2.1\n".getBytes(StandardCharsets.US_ASCII));
-    Path zone = dir.resolve("zone");
-    Files.write(zone, "$INCLUDE included sub\n".getBytes(StandardCharsets.US_ASCII));
-    try (Master master = new Master(zone.toString(), Name.fromConstantString("example.com."))) {
-      assertThat(master.nextRecord().getName())
+    Path zoneFilePath = dir.resolve("zone");
+    Files.write(zoneFilePath, "$INCLUDE included sub\n".getBytes(StandardCharsets.US_ASCII));
+    try (Master zone =
+        new Master(zoneFilePath.toString(), Name.fromConstantString("example.com."))) {
+      assertThat(zone.nextRecord().getName())
           .isEqualTo(Name.fromConstantString("a.sub.example.com."));
     }
   }
@@ -196,12 +280,12 @@ class MasterTest {
 
   @Test
   void expandGenerated() throws IOException {
-    try (Master master = new Master(MasterTest.class.getResourceAsStream("/zonefileEx1"))) {
-      master.expandGenerate(true);
+    try (Master zone = new Master(MasterTest.class.getResourceAsStream("/zonefileEx1"))) {
+      zone.expandGenerate(true);
       // until we get to the generator directive, it's empty
-      assertThat(master.generators().hasNext()).isFalse();
-      Record rr = skipTo(master, Type.PTR);
-      assertThat(master.generators().hasNext()).isTrue();
+      assertThat(zone.generators().hasNext()).isFalse();
+      Record rr = skipTo(zone, Type.PTR);
+      assertThat(zone.generators().hasNext()).isTrue();
       assertThat(rr.getType()).isEqualTo(Type.PTR);
       assertThat(((PTRRecord) rr).getTarget())
           .isEqualTo(Name.fromConstantString("host-1.dsl.example.com."));
@@ -210,81 +294,66 @@ class MasterTest {
 
   @Test
   void invalidGenRange() {
-    try (Master master = new Master(new ByteArrayInputStream("$GENERATE 3-1".getBytes()))) {
+    try (Master zone = new Master(new ByteArrayInputStream("$GENERATE 3-1".getBytes()))) {
       TextParseException thrown =
-          assertThatExceptionOfType(TextParseException.class)
-              .isThrownBy(master::nextRecord)
-              .actual();
+          assertThatExceptionOfType(TextParseException.class).isThrownBy(zone::nextRecord).actual();
       assertThat(thrown.getMessage()).contains("Invalid $GENERATE range specifier: 3-1");
     }
   }
 
   @Test
   void invalidGenType() {
-    try (Master master =
+    try (Master zone =
         new Master(
             new ByteArrayInputStream(
                 "$TTL 1h\n$GENERATE 1-3 example.com. MX 10 mail.example.com.".getBytes()))) {
       TextParseException thrown =
-          assertThatExceptionOfType(TextParseException.class)
-              .isThrownBy(master::nextRecord)
-              .actual();
+          assertThatExceptionOfType(TextParseException.class).isThrownBy(zone::nextRecord).actual();
       assertThat(thrown.getMessage()).contains("$GENERATE does not support MX records");
     }
   }
 
   @Test
   void invalidGenerateRangeSpecifier() {
-    try (Master master = new Master(new ByteArrayInputStream("$GENERATE 1to20".getBytes()))) {
+    try (Master zone = new Master(new ByteArrayInputStream("$GENERATE 1to20".getBytes()))) {
       TextParseException thrown =
-          assertThatExceptionOfType(TextParseException.class)
-              .isThrownBy(master::nextRecord)
-              .actual();
+          assertThatExceptionOfType(TextParseException.class).isThrownBy(zone::nextRecord).actual();
       assertThat(thrown.getMessage()).contains("Invalid $GENERATE range specifier");
     }
   }
 
   @Test
   void invalidDirective() {
-    try (Master master = new Master(new ByteArrayInputStream("$INVALID".getBytes()))) {
+    try (Master zone = new Master(new ByteArrayInputStream("$INVALID".getBytes()))) {
       TextParseException thrown =
-          assertThatExceptionOfType(TextParseException.class)
-              .isThrownBy(master::nextRecord)
-              .actual();
+          assertThatExceptionOfType(TextParseException.class).isThrownBy(zone::nextRecord).actual();
       assertThat(thrown.getMessage()).contains("Invalid directive: $INVALID");
     }
   }
 
   @Test
   void missingTTL() {
-    try (Master master = new Master(new ByteArrayInputStream("example.com. IN NS ns".getBytes()))) {
+    try (Master zone = new Master(new ByteArrayInputStream("example.com. IN NS ns".getBytes()))) {
       TextParseException thrown =
-          assertThatExceptionOfType(TextParseException.class)
-              .isThrownBy(master::nextRecord)
-              .actual();
+          assertThatExceptionOfType(TextParseException.class).isThrownBy(zone::nextRecord).actual();
       assertThat(thrown.getMessage()).contains("missing TTL");
     }
   }
 
   @Test
   void invalidType() {
-    try (Master master =
-        new Master(new ByteArrayInputStream("example.com. IN INVALID".getBytes()))) {
+    try (Master zone = new Master(new ByteArrayInputStream("example.com. IN INVALID".getBytes()))) {
       TextParseException thrown =
-          assertThatExceptionOfType(TextParseException.class)
-              .isThrownBy(master::nextRecord)
-              .actual();
+          assertThatExceptionOfType(TextParseException.class).isThrownBy(zone::nextRecord).actual();
       assertThat(thrown.getMessage()).contains("Invalid type");
     }
   }
 
   @Test
   void noOwner() {
-    try (Master master = new Master(new ByteArrayInputStream(" \n ^".getBytes()))) {
+    try (Master zone = new Master(new ByteArrayInputStream(" \n ^".getBytes()))) {
       TextParseException thrown =
-          assertThatExceptionOfType(TextParseException.class)
-              .isThrownBy(master::nextRecord)
-              .actual();
+          assertThatExceptionOfType(TextParseException.class).isThrownBy(zone::nextRecord).actual();
       assertThat(thrown.getMessage()).contains("no owner");
     }
   }

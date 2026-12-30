@@ -198,7 +198,7 @@ e.g. dnsjava.dnssec.nsec3.iterations.1024=200
 
 .2+|dnsjava.dnssec.trust_anchor_file
 3+|The file from which the trust anchor should be loaded.
-The file must be formatted like a DNS zone master file.
+The file must be formatted like a DNS zone file.
 It can only contain DS or DNSKEY records.
 |String
 |-

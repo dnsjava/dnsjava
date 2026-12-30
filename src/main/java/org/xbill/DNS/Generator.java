@@ -9,7 +9,7 @@ import java.util.List;
 import java.util.Locale;
 
 /**
- * A representation of a $GENERATE statement in a master file.
+ * A representation of a $GENERATE statement in a zone file.
  *
  * @author Brian Wellington
  */
@@ -60,7 +60,7 @@ public class Generator {
   }
 
   /**
-   * Creates a specification for generating records, as a $GENERATE statement in a master file.
+   * Creates a specification for generating records, as a $GENERATE statement in a zone file.
    *
    * @param start The start of the range (inclusive).
    * @param end The end of the range (inclusive).
@@ -238,17 +238,38 @@ public class Generator {
   /**
    * Constructs and returns the next record in the expansion.
    *
+   * <p>Note that the iterator behind this method is linked with {@link #nextEntry()}.
+   *
    * @throws IOException The name or rdata was invalid after substitutions were performed.
    */
   public Record nextRecord() throws IOException {
+    Master.ZoneFileEntry next = nextEntry();
+    if (next == null) {
+      return null;
+    }
+
+    return next.getRecord();
+  }
+
+  /**
+   * Constructs and returns the next entry in the expansion.
+   *
+   * <p>Note that the iterator behind this method is linked with {@link #nextRecord()}.
+   *
+   * @throws IOException The name or rdata was invalid after substitutions were performed.
+   * @since 3.7.2
+   */
+  public Master.ZoneFileEntry nextEntry() throws IOException {
     if (current > end) {
       return null;
     }
+
     String namestr = substitute(namePattern, current, Name.MAXNAME);
     Name name = Name.fromString(namestr, origin);
     String rdata = substitute(rdataPattern, current, -1);
     current += step;
-    return Record.fromString(name, type, dclass, ttl, rdata, origin);
+    return new Master.ZoneFileEntry(
+        origin, Record.fromString(name, type, dclass, ttl, rdata, origin));
   }
 
   /**

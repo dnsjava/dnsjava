@@ -70,10 +70,10 @@ public class Zone implements Serializable, Iterable<RRset> {
   // ------------- Constructors
 
   /**
-   * Creates a zone from the records in the specified master file.
+   * Creates a zone from the records in the specified zone file.
    *
    * @param zone The name of the zone.
-   * @param input The master file to read from.
+   * @param input The zone file to read from.
    * @throws IllegalArgumentException if {@code zone} or {@code file} is {@code null}.
    * @throws IOException if the zone file does not contain a {@link SOARecord} or no {@link
    *     NSRecord}s.
@@ -94,10 +94,10 @@ public class Zone implements Serializable, Iterable<RRset> {
   }
 
   /**
-   * Creates a zone from the records in the specified master file.
+   * Creates a zone from the records in the specified zone file.
    *
    * @param zone The name of the zone.
-   * @param file The master file to read from.
+   * @param file The zone file to read from.
    * @throws IllegalArgumentException if {@code zone} or {@code file} is {@code null}.
    * @throws IOException if the zone file does not contain a {@link SOARecord} or no {@link
    *     NSRecord}s.

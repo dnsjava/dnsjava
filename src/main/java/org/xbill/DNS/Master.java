@@ -11,10 +11,14 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Iterator;
 import java.util.List;
+import lombok.AccessLevel;
+import lombok.EqualsAndHashCode;
+import lombok.RequiredArgsConstructor;
+import lombok.ToString;
 
 /**
- * A DNS master file parser. This incrementally parses the file, returning one record at a time.
- * When directives are seen, they are added to the state and used when parsing future records.
+ * A DNS zone file parser. This incrementally parses the file, returning one record at a time. When
+ * directives are seen, they are added to the state and used when parsing future records.
  *
  * @author Brian Wellington
  */
@@ -22,7 +26,7 @@ public class Master implements AutoCloseable {
 
   private Name origin;
   private File file;
-  private Record last = null;
+  private ZoneFileEntry last = null;
   private long defaultTTL;
   private Master included = null;
   private final Tokenizer st;
@@ -48,42 +52,42 @@ public class Master implements AutoCloseable {
   }
 
   /**
-   * Initializes the master file reader and opens the specified master file.
+   * Initializes the zone file reader and opens the specified zone file.
    *
-   * @param filename The master file.
+   * @param filename The zone file.
    * @param origin The initial origin to append to relative names.
    * @param ttl The initial default TTL.
-   * @throws IOException The master file could not be opened.
+   * @throws IOException The zone file could not be opened.
    */
   public Master(String filename, Name origin, long ttl) throws IOException {
     this(new File(filename), origin, ttl);
   }
 
   /**
-   * Initializes the master file reader and opens the specified master file.
+   * Initializes the zone file reader and opens the specified zone file.
    *
-   * @param filename The master file.
+   * @param filename The zone file.
    * @param origin The initial origin to append to relative names.
-   * @throws IOException The master file could not be opened.
+   * @throws IOException The zone file could not be opened.
    */
   public Master(String filename, Name origin) throws IOException {
     this(new File(filename), origin, -1);
   }
 
   /**
-   * Initializes the master file reader and opens the specified master file.
+   * Initializes the zone file reader and opens the specified zone file.
    *
-   * @param filename The master file.
-   * @throws IOException The master file could not be opened.
+   * @param filename The zone file.
+   * @throws IOException The zone file could not be opened.
    */
   public Master(String filename) throws IOException {
     this(new File(filename), null, -1);
   }
 
   /**
-   * Initializes the master file reader.
+   * Initializes the zone file reader.
    *
-   * @param in The input stream containing a master file.
+   * @param in The input stream containing a zone file.
    * @param origin The initial origin to append to relative names.
    * @param ttl The initial default TTL.
    */
@@ -97,9 +101,9 @@ public class Master implements AutoCloseable {
   }
 
   /**
-   * Initializes the master file reader.
+   * Initializes the zone file reader.
    *
-   * @param in The input stream containing a master file.
+   * @param in The input stream containing a zone file.
    * @param origin The initial origin to append to relative names.
    */
   public Master(InputStream in, Name origin) {
@@ -107,9 +111,9 @@ public class Master implements AutoCloseable {
   }
 
   /**
-   * Initializes the master file reader.
+   * Initializes the zone file reader.
    *
-   * @param in The input stream containing a master file.
+   * @param in The input stream containing a zone file.
    */
   public Master(InputStream in) {
     this(in, null, -1);
@@ -148,7 +152,7 @@ public class Master implements AutoCloseable {
       if (defaultTTL >= 0) {
         currentTTL = defaultTTL;
       } else if (last != null) {
-        currentTTL = last.getTTL();
+        currentTTL = last.r.getTTL();
       }
     }
 
@@ -258,39 +262,43 @@ public class Master implements AutoCloseable {
     generator = null;
   }
 
-  private Record nextGenerated() throws IOException {
+  private ZoneFileEntry nextGenerated() throws IOException {
     try {
-      return generator.nextRecord();
+      return generator.nextEntry();
     } catch (TextParseException e) {
       throw st.exception("Parsing $GENERATE: " + e.getMessage());
     }
   }
 
   /**
-   * Returns the next record in the master file. This will process any directives before the next
+   * Returns the next record in the zone file. This will process any directives before the next
    * record.
    *
    * @return The next record.
-   * @throws IOException The master file could not be read, or was syntactically invalid.
+   * @throws IOException The zone file could not be read, or was syntactically invalid.
    */
-  private Record nextRecordInternal() throws IOException {
+  private ZoneFileEntry nextRecordInternal() throws IOException {
     Tokenizer.Token token;
     String s;
 
     if (included != null) {
-      Record rec = included.nextRecord();
+      ZoneFileEntry rec = included.nextEntry();
       if (rec != null) {
         return rec;
       }
+
       closeIncluded();
     }
+
     if (generator != null) {
-      Record rec = nextGenerated();
+      ZoneFileEntry rec = nextGenerated();
       if (rec != null) {
         return rec;
       }
+
       endGenerate();
     }
+
     while (true) {
       Name name;
 
@@ -304,10 +312,12 @@ public class Master implements AutoCloseable {
         } else {
           st.unget();
         }
+
         if (last == null) {
           throw st.exception("no owner");
         }
-        name = last.getName();
+
+        name = last.r.getName();
       } else if (token.type() == Tokenizer.EOL) {
         continue;
       } else if (token.type() == Tokenizer.EOF) {
@@ -328,6 +338,7 @@ public class Master implements AutoCloseable {
             if (includeThrowsException) {
               throw st.exception("$INCLUDE encountered, but processing disabled in strict mode");
             }
+
             st.getString();
             st.getEOL();
             continue;
@@ -351,20 +362,20 @@ public class Master implements AutoCloseable {
           }
           included =
               new Master(Files.newInputStream(includeFile.toPath()), includeOrigin, defaultTTL);
-          /*
-           * If we continued, we wouldn't be looking in
-           * the new file.  Recursing works better.
-           */
-          return nextRecord();
+
+          // If we continued, we wouldn't be looking in the new file. Recursing works better.
+          return nextEntry();
         } else if (s.equalsIgnoreCase("$GENERATE")) {
           if (generator != null) {
             throw new IllegalStateException("cannot nest $GENERATE");
           }
+
           startGenerate();
           if (noExpandGenerate) {
             endGenerate();
             continue;
           }
+
           return nextGenerated();
         } else {
           throw st.exception("Invalid directive: " + s);
@@ -372,32 +383,56 @@ public class Master implements AutoCloseable {
       } else {
         s = token.value();
         name = parseName(s, origin);
-        if (last != null && name.equals(last.getName())) {
-          name = last.getName();
+        if (last != null && name.equals(last.r.getName())) {
+          name = last.r.getName();
         }
       }
 
       parseTTLClassAndType();
-      last = Record.fromString(name, currentType, currentDClass, currentTTL, st, origin);
+      last =
+          new ZoneFileEntry(
+              origin, Record.fromString(name, currentType, currentDClass, currentTTL, st, origin));
       if (needSOATTL) {
-        long ttl = ((SOARecord) last).getMinimum();
-        last.setTTL(ttl);
+        long ttl = ((SOARecord) last.r).getMinimum();
+        last.r.setTTL(ttl);
         defaultTTL = ttl;
         needSOATTL = false;
       }
+
       return last;
     }
   }
 
   /**
-   * Returns the next record in the master file. This will process any directives before the next
+   * Returns the next record in the zone file. This will process any directives before the next
    * record.
    *
-   * @return The next record.
-   * @throws IOException The master file could not be read, or was syntactically invalid.
+   * <p>Note that the iterator behind this method is linked with {@link #nextEntry()}.
+   *
+   * @return The next record, or {@code null} if the last record was already returned.
+   * @throws IOException The zone file could not be read, or was syntactically invalid.
    */
   public Record nextRecord() throws IOException {
-    Record rec = null;
+    ZoneFileEntry next = nextEntry();
+    if (next == null) {
+      return null;
+    }
+
+    return next.r;
+  }
+
+  /**
+   * Returns the next entry in the zone file. This will process any directives before the next
+   * record.
+   *
+   * <p>Note that the iterator behind this method is linked with {@link #nextRecord()}.
+   *
+   * @return The next entry, or {@code null} if the last {@link Record} was already returned.
+   * @throws IOException The zone file could not be read, or was syntactically invalid.
+   * @since 3.7.2
+   */
+  public ZoneFileEntry nextEntry() throws IOException {
+    ZoneFileEntry rec = null;
     try {
       rec = nextRecordInternal();
     } finally {
@@ -405,7 +440,30 @@ public class Master implements AutoCloseable {
         st.close();
       }
     }
+
     return rec;
+  }
+
+  /**
+   * An entry of a zone file. Holds the record together with the origin that created the absolute
+   * names in it.
+   *
+   * @since 3.7.2
+   */
+  @EqualsAndHashCode
+  @ToString
+  @RequiredArgsConstructor(access = AccessLevel.PACKAGE)
+  public static final class ZoneFileEntry {
+    private final Name origin;
+    private final Record r;
+
+    public Name getOrigin() {
+      return origin;
+    }
+
+    public Record getRecord() {
+      return r;
+    }
   }
 
   /**
@@ -439,7 +497,7 @@ public class Master implements AutoCloseable {
   }
 
   /**
-   * Returns an iterator over the generators specified in the master file; that is, the parsed
+   * Returns an iterator over the generators specified in the zone file; that is, the parsed
    * contents of $GENERATE statements.
    *
    * @see Generator
