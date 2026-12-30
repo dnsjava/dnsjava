@@ -3,10 +3,8 @@
 
 package org.xbill.DNS.utils;
 
-import java.io.ByteArrayOutputStream;
-import java.io.DataOutputStream;
-import java.io.IOException;
 import java.util.Arrays;
+import java.util.Base64;
 
 /**
  * Routines for converting between Strings of base64-encoded data and arrays of binary data.
@@ -14,11 +12,39 @@ import java.util.Arrays;
  * @author Brian Wellington
  */
 public class base64 {
+  /**
+   * A lookup table mapping ASCII characters to their positions in the regular base64 alphabet
+   * {@code ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/=}.
+   *
+   * <p>The decoder uses this table to filter ignored characters and check padding bits that Java's
+   * decoder accepts even when they are nonzero. Characters outside the alphabet map to -1 to ignore
+   * them.
+   */
+  private static final int[] DECODE_BASE_64 = {
+    -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1,
+    -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, 62, -1, -1, -1, 63,
+    52, 53, 54, 55, 56, 57, 58, 59, 60, 61, -1, -1, -1, 64, -1, -1, -1, 0, 1, 2, 3, 4, 5, 6, 7, 8,
+    9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, -1, -1, -1, -1, -1, -1, 26,
+    27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50,
+    51, -1, -1, -1, -1, -1
+  };
 
-  private static final String BASE_64 =
-      "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/=";
-  private static final String BASE_64_URL =
-      "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_";
+  /**
+   * A lookup table mapping ASCII characters to their positions in the base64 URL alphabet {@code
+   * ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_=}.
+   *
+   * <p>The decoder uses this table to filter ignored characters and check padding bits that Java's
+   * decoder accepts even when they are nonzero. Characters outside the alphabet map to -1 to ignore
+   * them.
+   */
+  private static final int[] DECODE_BASE_64_URL = {
+    -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1,
+    -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, 62, -1, -1,
+    52, 53, 54, 55, 56, 57, 58, 59, 60, 61, -1, -1, -1, -1, -1, -1, -1, 0, 1, 2, 3, 4, 5, 6, 7, 8,
+    9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, -1, -1, -1, -1, 63, -1, 26,
+    27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50,
+    51, -1, -1, -1, -1, -1
+  };
 
   private base64() {}
 
@@ -40,42 +66,8 @@ public class base64 {
    * @return A String containing the encoded data.
    */
   public static String toString(byte[] b, boolean useUrl) {
-    String base = useUrl ? BASE_64_URL : BASE_64;
-    ByteArrayOutputStream os = new ByteArrayOutputStream();
-    for (int i = 0; i < (b.length + 2) / 3; i++) {
-      short[] s = new short[3];
-      short[] t = new short[4];
-      for (int j = 0; j < 3; j++) {
-        if ((i * 3 + j) < b.length) {
-          s[j] = (short) (b[i * 3 + j] & 0xFF);
-        } else {
-          s[j] = -1;
-        }
-      }
-
-      t[0] = (short) (s[0] >> 2);
-      if (s[1] == -1) {
-        t[1] = (short) ((s[0] & 0x3) << 4);
-      } else {
-        t[1] = (short) (((s[0] & 0x3) << 4) + (s[1] >> 4));
-      }
-      if (s[1] == -1) {
-        t[2] = t[3] = 64;
-      } else if (s[2] == -1) {
-        t[2] = (short) ((s[1] & 0xF) << 2);
-        t[3] = 64;
-      } else {
-        t[2] = (short) (((s[1] & 0xF) << 2) + (s[2] >> 6));
-        t[3] = (short) (s[2] & 0x3F);
-      }
-      for (int j = 0; j < 4; j++) {
-        if (t[j] == 64 && useUrl) {
-          continue;
-        }
-        os.write(base.charAt(t[j]));
-      }
-    }
-    return os.toString();
+    Base64.Encoder encoder = useUrl ? Base64.getUrlEncoder().withoutPadding() : Base64.getEncoder();
+    return encoder.encodeToString(b);
   }
 
   /**
@@ -110,67 +102,39 @@ public class base64 {
    * @return An array containing the binary data, or {@code null} if the string is invalid.
    */
   public static byte[] fromString(String str, boolean useUrl) {
-    String base = useUrl ? BASE_64_URL : BASE_64;
-    ByteArrayOutputStream bs = new ByteArrayOutputStream();
+    int[] table = useUrl ? DECODE_BASE_64_URL : DECODE_BASE_64;
+    // Filtering the default-charset bytes preserves the historical handling of non-ASCII input.
     byte[] raw = str.getBytes();
+    int length = 0;
     for (byte b : raw) {
-      if (base.indexOf((char) b) > -1) {
-        bs.write(b);
+      if (b >= 0 && table[b] >= 0) {
+        raw[length++] = b;
       }
     }
 
-    if (bs.size() % 4 != 0) {
+    if ((length & 3) != 0) {
       return null;
     }
 
-    byte[] in = bs.toByteArray();
-    bs.reset();
-    DataOutputStream ds = new DataOutputStream(bs);
-
-    short[] s = new short[4];
-    short[] t = new short[3];
-    for (int i = 0; i < (in.length + 3) / 4; i++) {
-      Arrays.fill(s, (short) 0);
-      Arrays.fill(t, (short) 0);
-
-      for (int j = 0; j < 4; j++) {
-        s[j] = (short) base.indexOf(in[i * 4 + j]);
-      }
-
-      if (s[0] == 64
-          || s[1] == 64
-          || (s[2] == 64 && s[3] != 64)
-          || (i < in.length / 4 - 1 && (s[2] == 64 || s[3] == 64))) {
+    int padding = 0;
+    if (length > 0 && raw[length - 1] == '=') {
+      padding = raw[length - 2] == '=' ? 2 : 1;
+      // The JDK decoder accepts nonzero unused bits, but this API has always rejected them.
+      if ((table[raw[length - 1 - padding]] & (padding == 2 ? 15 : 3)) != 0) {
         return null;
       }
-
-      t[0] = (short) ((s[0] << 2) + (s[1] >> 4));
-      if (s[2] == 64) {
-        t[1] = t[2] = (short) -1;
-        if ((s[1] & 0xF) != 0) {
-          return null;
-        }
-      } else if (s[3] == 64) {
-        t[1] = (short) (((s[1] << 4) + (s[2] >> 2)) & 0xFF);
-        t[2] = (short) -1;
-        if ((s[2] & 0x3) != 0) {
-          return null;
-        }
-      } else {
-        t[1] = (short) (((s[1] << 4) + (s[2] >> 2)) & 0xFF);
-        t[2] = (short) (((s[2] << 6) + s[3]) & 0xFF);
-      }
-
-      try {
-        for (int j = 0; j < 3; j++) {
-          if (t[j] >= 0) {
-            ds.writeByte(t[j]);
-          }
-        }
-      } catch (IOException e) {
-        // Ignore
-      }
     }
-    return bs.toByteArray();
+
+    if (length != raw.length) {
+      raw = Arrays.copyOf(raw, length);
+    }
+
+    byte[] decoded = new byte[length / 4 * 3 - padding];
+    try {
+      (useUrl ? Base64.getUrlDecoder() : Base64.getDecoder()).decode(raw, decoded);
+      return decoded;
+    } catch (IllegalArgumentException e) {
+      return null;
+    }
   }
 }

@@ -37,6 +37,10 @@ package org.xbill.DNS.utils;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import java.io.ByteArrayOutputStream;
+import java.nio.charset.StandardCharsets;
+import java.util.Base64;
+import java.util.Random;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
@@ -90,6 +94,22 @@ class Base64Test {
     byte[] data = {1, 2, 3, 4, 5, 6, 7, 8, 9};
     String out = base64.toString(data);
     assertThat(out).isEqualTo("AQIDBAUGBwgJ");
+  }
+
+  @Test
+  void toString_urlAlphabetAndPadding() {
+    assertThat(base64.toString(new byte[0], true)).isEmpty();
+    assertThat(base64.toString(new byte[] {(byte) 0xfb}, true)).isEqualTo("-w");
+    assertThat(base64.toString(new byte[] {(byte) 0xfb, (byte) 0xff}, true)).isEqualTo("-_8");
+    assertThat(base64.toString(new byte[] {(byte) 0xfb, (byte) 0xff, (byte) 0xff}, true))
+        .isEqualTo("-___");
+  }
+
+  @Test
+  void toString_usesDefaultCharset() {
+    byte[] data = {(byte) 0xfb, (byte) 0xff};
+    assertThat(base64.toString(data)).isEqualTo(new String(new byte[] {'+', '/', '8', '='}));
+    assertThat(base64.toString(data, true)).isEqualTo(new String(new byte[] {'-', '_', '8'}));
   }
 
   @Test
@@ -305,5 +325,130 @@ class Base64Test {
   @Test
   void fromString_paddingInLastBlock() {
     assertThat(base64.fromString("AAAAAA==")).containsExactly(0, 0, 0, 0);
+  }
+
+  @Test
+  void fromString_matchesOriginalForEdgeCases() {
+    String alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+    String longInput = new String(new char[4096]).replace('\0', 'A');
+    for (int i = 0; i < alphabet.length(); i++) {
+      for (String input :
+          new String[] {
+            "A" + alphabet.charAt(i) + "==",
+            "AA" + alphabet.charAt(i) + "=",
+            "AAAAA" + alphabet.charAt(i) + "==",
+            "AAAAAA" + alphabet.charAt(i) + "="
+          }) {
+        assertMatchesOriginal(input);
+      }
+    }
+
+    for (String input :
+        new String[] {
+          "",
+          "=",
+          "====",
+          "AA=A",
+          "=AAA",
+          "AA==AAAA",
+          "AA==!!",
+          "AA=.=!",
+          "////",
+          "____",
+          "----",
+          "++++",
+          "A+A/A-A_",
+          "\u00e9A\u20acA\ud83d\ude00==",
+          "AA\u0000==",
+          "AAA",
+          "AA",
+          "A",
+          longInput,
+          longInput.substring(1),
+          longInput.substring(4) + "AA=="
+        }) {
+      assertMatchesOriginal(input);
+    }
+  }
+
+  @Test
+  void fromString_matchesOriginalForRandomInputs() {
+    String characters =
+        "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/=_- .\n\u0000\u00e9\u20ac\ud83d\ude00";
+    Random random = new Random(0x5eed);
+    for (int iteration = 0; iteration < 20000; iteration++) {
+      StringBuilder input = new StringBuilder();
+      int length = random.nextInt(100);
+      for (int i = 0; i < length; i++) {
+        input.append(characters.charAt(random.nextInt(characters.length())));
+      }
+      assertMatchesOriginal(input.toString());
+    }
+
+    for (int length = 0; length < 1024; length++) {
+      byte[] data = new byte[length];
+      random.nextBytes(data);
+      for (String encoded :
+          new String[] {
+            Base64.getEncoder().encodeToString(data),
+            Base64.getUrlEncoder().withoutPadding().encodeToString(data)
+          }) {
+        assertMatchesOriginal(encoded);
+        assertMatchesOriginal(
+            "!"
+                + encoded.substring(0, encoded.length() / 2)
+                + ".\n"
+                + encoded.substring(encoded.length() / 2)
+                + "!");
+      }
+    }
+  }
+
+  private static void assertMatchesOriginal(String input) {
+    for (boolean useUrl : new boolean[] {false, true}) {
+      assertThat(base64.fromString(input, useUrl))
+          .as("input %s, URL mode %s", input, useUrl)
+          .isEqualTo(originalDecode(input, useUrl));
+    }
+  }
+
+  private static byte[] originalDecode(String input, boolean useUrl) {
+    String alphabet =
+        useUrl
+            ? "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_"
+            : "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/=";
+    ByteArrayOutputStream filtered = new ByteArrayOutputStream();
+    for (byte b : input.getBytes(StandardCharsets.US_ASCII)) {
+      if (alphabet.indexOf((char) b) >= 0) {
+        filtered.write(b);
+      }
+    }
+    byte[] data = filtered.toByteArray();
+    if (data.length % 4 != 0) {
+      return null;
+    }
+    ByteArrayOutputStream output = new ByteArrayOutputStream();
+    for (int i = 0; i < data.length; i += 4) {
+      int a = alphabet.indexOf(data[i]);
+      int b = alphabet.indexOf(data[i + 1]);
+      int c = alphabet.indexOf(data[i + 2]);
+      int d = alphabet.indexOf(data[i + 3]);
+      if (a == 64
+          || b == 64
+          || (c == 64 && d != 64)
+          || (i < data.length - 4 && (c == 64 || d == 64))
+          || (c == 64 && (b & 15) != 0)
+          || (d == 64 && c != 64 && (c & 3) != 0)) {
+        return null;
+      }
+      output.write((a << 2) + (b >> 4));
+      if (c != 64) {
+        output.write((b << 4) + (c >> 2));
+        if (d != 64) {
+          output.write((c << 6) + d);
+        }
+      }
+    }
+    return output.toByteArray();
   }
 }
