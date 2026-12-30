@@ -12,11 +12,11 @@ import java.nio.charset.StandardCharsets;
  * @since 3.7.2
  * @see <a href="https://www.rfc-editor.org/rfc/rfc9461.html#section-5">RFC 9461, Section 5</a>
  */
-public class SvcbParameterDohPath extends SVCBBase.ParameterBase {
+public final class SvcbParameterDohPath extends SVCBBase.ParameterBase {
   private String template;
 
   /** Creates an empty dohpath parameter for parsing. */
-  public SvcbParameterDohPath() {}
+  SvcbParameterDohPath() {}
 
   /**
    * Creates a dohpath parameter for the supplied URI template.

@@ -15,11 +15,11 @@ import java.util.stream.Collectors;
  *     href="https://datatracker.ietf.org/doc/html/draft-ietf-tls-key-share-prediction-05#section-3.1">draft-ietf-tls-key-share-prediction-05,
  *     Section 3.1 (active work in progress)</a>
  */
-public class SvcbParameterTlsSupportedGroups extends SVCBBase.ParameterBase {
+public final class SvcbParameterTlsSupportedGroups extends SVCBBase.ParameterBase {
   private final List<Integer> values = new ArrayList<>();
 
   /** Creates an empty tls-supported-groups parameter for parsing. */
-  public SvcbParameterTlsSupportedGroups() {}
+  SvcbParameterTlsSupportedGroups() {}
 
   /**
    * Creates a tls-supported-groups parameter from an ordered list of TLS named groups.

@@ -15,11 +15,11 @@ import java.util.List;
  * @since 3.7.2
  * @see <a href="https://www.rfc-editor.org/rfc/rfc9953.html#section-3.2">RFC 9953, Section 3.2</a>
  */
-public class SvcbParameterDocPath extends SVCBBase.ParameterBase {
+public final class SvcbParameterDocPath extends SVCBBase.ParameterBase {
   private final List<byte[]> segments = new ArrayList<>();
 
   /** Creates an empty docpath parameter for parsing. */
-  public SvcbParameterDocPath() {}
+  SvcbParameterDocPath() {}
 
   /**
    * Creates a docpath parameter from ordered DNS-over-CoAP resource path segments.

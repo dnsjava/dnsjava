@@ -9,9 +9,11 @@ package org.xbill.DNS;
  * @since 3.7.2
  * @see <a href="https://www.rfc-editor.org/rfc/rfc9540.html#section-4">RFC 9540, Section 4</a>
  */
-public class SvcbParameterOhttp extends SVCBBase.ParameterBase {
+public final class SvcbParameterOhttp extends SVCBBase.ParameterBase {
   /** Creates an empty ohttp marker parameter. */
-  public SvcbParameterOhttp() {}
+  public SvcbParameterOhttp() {
+    // Marker class, nothing to initialize
+  }
 
   @Override
   public int getKey() {

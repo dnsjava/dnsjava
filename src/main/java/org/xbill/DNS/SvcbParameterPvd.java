@@ -11,9 +11,11 @@ package org.xbill.DNS;
  * @see <a href="https://www.rfc-editor.org/rfc/rfc10088.html#section-2.1">RFC 10088, Section
  *     2.1</a>
  */
-public class SvcbParameterPvd extends SVCBBase.ParameterBase {
+public final class SvcbParameterPvd extends SVCBBase.ParameterBase {
   /** Creates an empty pvd marker parameter. */
-  public SvcbParameterPvd() {}
+  public SvcbParameterPvd() {
+    // Marker class, nothing to initialize
+  }
 
   @Override
   public int getKey() {
