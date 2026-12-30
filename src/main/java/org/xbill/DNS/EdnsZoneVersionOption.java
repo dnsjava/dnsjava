@@ -15,7 +15,7 @@ import org.xbill.DNS.utils.base16;
  * @see <a href="https://www.rfc-editor.org/rfc/rfc9660.html#section-2">RFC 9660, Section 2</a>
  * @see <a href="https://www.rfc-editor.org/rfc/rfc9660.html#section-4">RFC 9660, Section 4</a>
  */
-public class EdnsZoneVersionOption extends EDNSOption {
+public final class EdnsZoneVersionOption extends EDNSOption {
   private static final Mnemonic TYPES_MNEMONIC =
       new Mnemonic("ZONEVERSION Types", Mnemonic.CASE_UPPER);
 

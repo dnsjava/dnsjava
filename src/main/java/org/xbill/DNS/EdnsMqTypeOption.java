@@ -15,7 +15,7 @@ import java.util.stream.Collectors;
  * @since 3.7.2
  * @see <a href="https://www.rfc-editor.org/rfc/rfc10029.html#section-3">RFC 10029, Section 3</a>
  */
-public class EdnsMqTypeOption extends EDNSOption {
+public final class EdnsMqTypeOption extends EDNSOption {
   private final List<Integer> types = new ArrayList<>();
   private final boolean query;
 

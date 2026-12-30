@@ -10,11 +10,11 @@ package org.xbill.DNS;
  * @since 3.7.2
  * @see <a href="https://www.rfc-editor.org/rfc/rfc9567.html#section-5">RFC 9567, Section 5</a>
  */
-public class EdnsReportChannelOption extends EDNSOption {
+public final class EdnsReportChannelOption extends EDNSOption {
   private Name channel;
 
   /** Creates an empty Report-Channel option for parsing a response. */
-  public EdnsReportChannelOption() {
+  EdnsReportChannelOption() {
     super(Code.REPORT_CHANNEL);
   }
 

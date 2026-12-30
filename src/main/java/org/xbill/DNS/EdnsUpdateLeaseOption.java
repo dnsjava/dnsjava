@@ -12,7 +12,7 @@ import java.util.OptionalLong;
  * @since 3.7.2
  * @see <a href="https://www.rfc-editor.org/rfc/rfc9664.html#section-4">RFC 9664, Section 4</a>
  */
-public class EdnsUpdateLeaseOption extends EDNSOption {
+public final class EdnsUpdateLeaseOption extends EDNSOption {
   private static final long KEY_LEASE_UNSET = -1;
 
   private long lease;

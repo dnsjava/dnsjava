@@ -15,11 +15,11 @@ import java.util.stream.Collectors;
  * @since 3.7.2
  * @see <a href="https://www.rfc-editor.org/rfc/rfc8145.html">RFC 8145</a>
  */
-public class EdnsKeyTagOption extends EDNSOption {
+public final class EdnsKeyTagOption extends EDNSOption {
   private final List<Integer> tags = new ArrayList<>();
 
   /** Creates an empty Key Tag option for parsing a response. */
-  public EdnsKeyTagOption() {
+  EdnsKeyTagOption() {
     super(Code.EDNS_KEY_TAG);
   }
 

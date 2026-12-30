@@ -12,11 +12,11 @@ import org.xbill.DNS.utils.base16;
  * @since 3.7.2
  * @see <a href="https://www.rfc-editor.org/rfc/rfc7830.html">RFC 7830</a>
  */
-public class EdnsPaddingOption extends EDNSOption {
+public final class EdnsPaddingOption extends EDNSOption {
   private byte[] padding;
 
   /** Creates an empty Padding option for parsing a response. */
-  public EdnsPaddingOption() {
+  EdnsPaddingOption() {
     super(Code.PADDING);
   }
 

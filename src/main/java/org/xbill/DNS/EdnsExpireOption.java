@@ -12,12 +12,12 @@ import java.util.OptionalLong;
  * @since 3.7.2
  * @see <a href="https://www.rfc-editor.org/rfc/rfc7314.html">RFC 7314</a>
  */
-public class EdnsExpireOption extends EDNSOption {
+public final class EdnsExpireOption extends EDNSOption {
   private static final long EXPIRE_UNSET = -1;
   private long expire = EXPIRE_UNSET;
 
   /** Creates an empty EXPIRE option for parsing a response. */
-  public EdnsExpireOption() {
+  EdnsExpireOption() {
     super(Code.EDNS_EXPIRE);
   }
 

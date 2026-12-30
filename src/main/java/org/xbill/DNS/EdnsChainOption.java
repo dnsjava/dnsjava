@@ -12,11 +12,11 @@ import java.util.Optional;
  * @since 3.7.2
  * @see <a href="https://www.rfc-editor.org/rfc/rfc7901.html">RFC 7901</a>
  */
-public class EdnsChainOption extends EDNSOption {
+public final class EdnsChainOption extends EDNSOption {
   private Name closest;
 
   /** Creates an empty CHAIN option for parsing a response. */
-  public EdnsChainOption() {
+  EdnsChainOption() {
     super(Code.CHAIN);
   }
 
