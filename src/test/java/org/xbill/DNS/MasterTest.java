@@ -332,6 +332,35 @@ class MasterTest {
   }
 
   @Test
+  void omittedTtlUsesDefaultOrPreviousRecord() throws IOException {
+    String zone =
+        "a.example. 300 IN A 192.0.2.1\n"
+            + "b.example. IN A 192.0.2.2\n"
+            + "$TTL 600\n"
+            + "c.example. 120 IN A 192.0.2.3\n"
+            + "d.example. A 192.0.2.4\n";
+    try (Master master =
+        new Master(new ByteArrayInputStream(zone.getBytes(StandardCharsets.US_ASCII)))) {
+      assertThat(master.nextRecord().getTTL()).isEqualTo(300);
+      assertThat(master.nextRecord().getTTL()).isEqualTo(300);
+      assertThat(master.nextRecord().getTTL()).isEqualTo(120);
+      assertThat(master.nextRecord().getTTL()).isEqualTo(600);
+    }
+  }
+
+  @Test
+  void omittedTtlOnSoaUsesMinimumForFollowingRecord() throws IOException {
+    String zone =
+        "example. IN SOA ns.example. hostmaster.example. 1 2 3 4 500\n"
+            + "www.example. IN A 192.0.2.1\n";
+    try (Master master =
+        new Master(new ByteArrayInputStream(zone.getBytes(StandardCharsets.US_ASCII)))) {
+      assertThat(master.nextRecord().getTTL()).isEqualTo(500);
+      assertThat(master.nextRecord().getTTL()).isEqualTo(500);
+    }
+  }
+
+  @Test
   void missingTTL() {
     try (Master zone = new Master(new ByteArrayInputStream("example.com. IN NS ns".getBytes()))) {
       TextParseException thrown =

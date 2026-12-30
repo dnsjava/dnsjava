@@ -499,7 +499,7 @@ public class Tokenizer implements AutoCloseable {
     try {
       return TTL.parseTTL(next);
     } catch (NumberFormatException e) {
-      throw exception("expected a TTL value");
+      throw exception("expected a TTL value", e);
     }
   }
 
@@ -516,7 +516,7 @@ public class Tokenizer implements AutoCloseable {
     try {
       return TTL.parse(next, false);
     } catch (NumberFormatException e) {
-      throw exception("expected a TTL-like value");
+      throw exception("expected a TTL-like value", e);
     }
   }
 

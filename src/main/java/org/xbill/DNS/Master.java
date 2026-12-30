@@ -146,9 +146,18 @@ public class Master implements AutoCloseable {
 
     currentTTL = -1;
     try {
-      currentTTL = TTL.parseTTL(s);
-      s = st.getString();
+      if (s != null && !s.isEmpty()) {
+        char c = s.charAt(0);
+        if (c >= '0' && c <= '9') {
+          currentTTL = TTL.parseTTL(s);
+          s = st.getString();
+        }
+      }
     } catch (NumberFormatException e) {
+      currentTTL = -1;
+    }
+
+    if (currentTTL < 0) {
       if (defaultTTL >= 0) {
         currentTTL = defaultTTL;
       } else if (last != null) {

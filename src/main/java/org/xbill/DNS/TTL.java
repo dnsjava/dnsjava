@@ -34,11 +34,12 @@ public final class TTL {
   @SuppressWarnings("fallthrough")
   public static long parse(String s, boolean clamp) {
     if (s == null || s.isEmpty()) {
-      throw new NumberFormatException();
+      throw new NumberFormatException("Empty");
     }
+
     char c = s.charAt(0);
     if (c < '0' || c > '9') {
-      throw new NumberFormatException();
+      throw new NumberFormatException("Not a number");
     }
 
     long value = 0;
@@ -68,12 +69,12 @@ public final class TTL {
             hadAnyUnit = true;
             break;
           default:
-            throw new NumberFormatException();
+            throw new NumberFormatException("Unknown unit");
         }
         ttl += value;
         value = 0;
         if (ttl > 0xFFFFFFFFL) {
-          throw new NumberFormatException();
+          throw new NumberFormatException("Out of range");
         }
       }
     }
