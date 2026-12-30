@@ -13,7 +13,7 @@ class SvcbParameterPvdTest {
     SvcbParameterPvd pvd = new SvcbParameterPvd();
     pvd.fromString(null);
     pvd.fromString("");
-    pvd.fromWire(new byte[0]);
+    pvd.fromWire(Utils.EMPTY_BYTES);
     assertThat(pvd.getKey()).isEqualTo(SVCBBase.PVD);
     assertThat(pvd.toWire()).isEmpty();
     assertThat(pvd.toString()).isEmpty();

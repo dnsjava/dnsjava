@@ -61,7 +61,7 @@ class EdnsZoneVersionOptionTest {
   void requestWireClearsPreviousResponse() throws IOException {
     EdnsZoneVersionOption option = new EdnsZoneVersionOption(2, 0, new byte[] {-1, -1, -1, -1});
     assertThat(option.getResponse().getSoaSerial()).isEqualTo(0xFFFFFFFFL);
-    option.optionFromWire(new DNSInput(new byte[0]));
+    option.optionFromWire(new DNSInput(Utils.EMPTY_BYTES));
     assertThat(option.isRequest()).isTrue();
     assertThat(option.getResponse()).isNull();
   }

@@ -5,6 +5,8 @@ import lombok.experimental.UtilityClass;
 
 @UtilityClass
 class BaseUtils {
+  static final byte[] EMPTY_BYTES = new byte[0];
+
   /**
    * Wrap a long string at {@code lineLength} characters.
    *

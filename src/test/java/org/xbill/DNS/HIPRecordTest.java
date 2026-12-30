@@ -186,7 +186,8 @@ class HIPRecordTest {
 
   @Test
   void emptyHitInCtorThrows() {
-    assertThatThrownBy(() -> new HIPRecord(Name.root, DClass.IN, 0, new byte[0], 0, new byte[1]))
+    assertThatThrownBy(
+            () -> new HIPRecord(Name.root, DClass.IN, 0, Utils.EMPTY_BYTES, 0, new byte[1]))
         .isInstanceOf(IllegalArgumentException.class)
         .hasMessage("hit is required and must be non-empty");
     assertThatThrownBy(() -> new HIPRecord(Name.root, DClass.IN, 0, null, 0, new byte[1]))
@@ -196,7 +197,8 @@ class HIPRecordTest {
 
   @Test
   void emptyCertInCtorThrows() {
-    assertThatThrownBy(() -> new HIPRecord(Name.root, DClass.IN, 0, new byte[1], 0, new byte[0]))
+    assertThatThrownBy(
+            () -> new HIPRecord(Name.root, DClass.IN, 0, new byte[1], 0, Utils.EMPTY_BYTES))
         .isInstanceOf(IllegalArgumentException.class)
         .hasMessage("key is required and must be non-empty");
     assertThatThrownBy(() -> new HIPRecord(Name.root, DClass.IN, 0, new byte[1], 0, (byte[]) null))

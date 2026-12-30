@@ -674,7 +674,7 @@ public abstract class SVCBBase extends Record {
 
     @Override
     public byte[] toWire() {
-      return new byte[0];
+      return Utils.EMPTY_BYTES;
     }
 
     @Override
@@ -1130,7 +1130,7 @@ public abstract class SVCBBase extends Record {
     public ParameterUnknown(int key) {
       super();
       this.key = key;
-      this.value = new byte[0];
+      this.value = Utils.EMPTY_BYTES;
     }
 
     /**
@@ -1167,7 +1167,7 @@ public abstract class SVCBBase extends Record {
     @Override
     public void fromString(String string) throws IOException {
       if (string == null || string.isEmpty()) {
-        value = new byte[0];
+        value = Utils.EMPTY_BYTES;
       } else {
         value = byteArrayFromString(string);
       }

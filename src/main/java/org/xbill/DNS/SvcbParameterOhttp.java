@@ -34,7 +34,7 @@ public class SvcbParameterOhttp extends SVCBBase.ParameterBase {
 
   @Override
   public byte[] toWire() {
-    return new byte[0];
+    return Utils.EMPTY_BYTES;
   }
 
   @Override

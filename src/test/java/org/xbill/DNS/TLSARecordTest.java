@@ -54,7 +54,7 @@ class TLSARecordTest {
   @Test
   void emptyAssociationDataConstruction() {
     assertThatExceptionOfType(IllegalArgumentException.class)
-        .isThrownBy(() -> new TLSARecord(Name.root, DClass.IN, 3600, 0, 0, 1, new byte[0]));
+        .isThrownBy(() -> new TLSARecord(Name.root, DClass.IN, 3600, 0, 0, 1, Utils.EMPTY_BYTES));
   }
 
   @Test

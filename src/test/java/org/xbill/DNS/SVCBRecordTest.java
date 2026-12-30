@@ -98,13 +98,13 @@ public class SVCBRecordTest {
     assertThatThrownBy(() -> new SVCBBase.ParameterEch(null))
         .isInstanceOf(IllegalArgumentException.class)
         .hasMessage("data is required and must be non-empty");
-    assertThatThrownBy(() -> new SVCBBase.ParameterEch(new byte[0]))
+    assertThatThrownBy(() -> new SVCBBase.ParameterEch(Utils.EMPTY_BYTES))
         .isInstanceOf(IllegalArgumentException.class)
         .hasMessage("data is required and must be non-empty");
     assertThatThrownBy(() -> new SVCBBase.ParameterEchConfig(null))
         .isInstanceOf(IllegalArgumentException.class)
         .hasMessage("data is required and must be non-empty");
-    assertThatThrownBy(() -> new SVCBBase.ParameterEchConfig(new byte[0]))
+    assertThatThrownBy(() -> new SVCBBase.ParameterEchConfig(Utils.EMPTY_BYTES))
         .isInstanceOf(IllegalArgumentException.class)
         .hasMessage("data is required and must be non-empty");
   }
@@ -116,7 +116,7 @@ public class SVCBRecordTest {
     assertThatThrownBy(() -> ech.fromWire(null))
         .isInstanceOf(WireParseException.class)
         .hasMessage("data is required and must be non-empty");
-    assertThatThrownBy(() -> ech.fromWire(new byte[0]))
+    assertThatThrownBy(() -> ech.fromWire(Utils.EMPTY_BYTES))
         .isInstanceOf(WireParseException.class)
         .hasMessage("data is required and must be non-empty");
 
@@ -124,7 +124,7 @@ public class SVCBRecordTest {
     assertThatThrownBy(() -> echc.fromWire(null))
         .isInstanceOf(WireParseException.class)
         .hasMessage("data is required and must be non-empty");
-    assertThatThrownBy(() -> echc.fromWire(new byte[0]))
+    assertThatThrownBy(() -> echc.fromWire(Utils.EMPTY_BYTES))
         .isInstanceOf(WireParseException.class)
         .hasMessage("data is required and must be non-empty");
   }

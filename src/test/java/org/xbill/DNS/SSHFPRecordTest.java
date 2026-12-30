@@ -115,7 +115,7 @@ class SSHFPRecordTest {
 
   @Test
   void emptyFingerprintRoundtrip() throws IOException {
-    SSHFPRecord sshfpRecord = new SSHFPRecord(Name.root, DClass.IN, 0, 123, 255, new byte[0]);
+    SSHFPRecord sshfpRecord = new SSHFPRecord(Name.root, DClass.IN, 0, 123, 255, Utils.EMPTY_BYTES);
     assertThat(sshfpRecord.getFingerPrint()).isEmpty();
     String rr = sshfpRecord.rrToString();
     assertThat(rr).isEqualTo("123 255 \"\"");

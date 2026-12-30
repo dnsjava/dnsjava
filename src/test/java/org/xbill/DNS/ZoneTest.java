@@ -203,7 +203,7 @@ class ZoneTest {
 
   @Test
   void ctorNull() {
-    InputStream is = new ByteArrayInputStream(new byte[0]);
+    InputStream is = new ByteArrayInputStream(Utils.EMPTY_BYTES);
     assertThatThrownBy(() -> new Zone(null, is))
         .isInstanceOf(IllegalArgumentException.class)
         .hasMessageContaining("zone name");

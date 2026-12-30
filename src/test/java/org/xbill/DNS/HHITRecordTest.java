@@ -23,11 +23,11 @@ class HHITRecordTest {
   @Test
   void rejectsEmptyData() throws Exception {
     assertThatExceptionOfType(IllegalArgumentException.class)
-        .isThrownBy(() -> new HHITRecord(EXAMPLE_ABS, DClass.IN, TTL_1H, new byte[0]));
+        .isThrownBy(() -> new HHITRecord(EXAMPLE_ABS, DClass.IN, TTL_1H, Utils.EMPTY_BYTES));
     assertThatExceptionOfType(IllegalArgumentException.class)
         .isThrownBy(() -> new HHITRecord(EXAMPLE_ABS, DClass.IN, TTL_1H, null));
     assertThatExceptionOfType(WireParseException.class)
-        .isThrownBy(() -> new HHITRecord().rrFromWire(new DNSInput(new byte[0])));
+        .isThrownBy(() -> new HHITRecord().rrFromWire(new DNSInput(Utils.EMPTY_BYTES)));
     assertThatExceptionOfType(TextParseException.class)
         .isThrownBy(
             () -> Record.fromString(EXAMPLE_ABS, Type.HHIT, DClass.IN, TTL_1H, "\"\"", Name.root));
@@ -39,7 +39,7 @@ class HHITRecordTest {
                         new Tokenizer("") {
                           @Override
                           public byte[] getBase64(boolean required) {
-                            return new byte[0];
+                            return Utils.EMPTY_BYTES;
                           }
                         },
                         Name.root));

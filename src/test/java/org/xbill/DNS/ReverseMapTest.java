@@ -82,7 +82,7 @@ class ReverseMapTest {
     assertThatExceptionOfType(UnknownHostException.class)
         .isThrownBy(() -> ReverseMap.fromAddress("A.B.C.D", Address.IPv4));
     assertThatExceptionOfType(IllegalArgumentException.class)
-        .isThrownBy(() -> ReverseMap.fromAddress(new byte[0]));
+        .isThrownBy(() -> ReverseMap.fromAddress(Utils.EMPTY_BYTES));
     assertThatExceptionOfType(IllegalArgumentException.class)
         .isThrownBy(() -> ReverseMap.fromAddress(new byte[3]));
     assertThatExceptionOfType(IllegalArgumentException.class)

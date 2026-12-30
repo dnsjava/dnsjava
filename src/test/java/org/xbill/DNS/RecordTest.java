@@ -237,8 +237,8 @@ class RecordTest {
     int ttl = 0xDBE8;
     byte[] data = {(byte) 123, (byte) 232, (byte) 0, (byte) 255};
 
-    assertThat(Record.newRecord(n, t, d, ttl, 0, new byte[0])).isNull();
-    assertThat(Record.newRecord(n, t, d, ttl, 1, new byte[0])).isNull();
+    assertThat(Record.newRecord(n, t, d, ttl, 0, Utils.EMPTY_BYTES)).isNull();
+    assertThat(Record.newRecord(n, t, d, ttl, 1, Utils.EMPTY_BYTES)).isNull();
     assertThat(Record.newRecord(n, t, d, ttl, data.length + 1, data)).isNull();
     assertThat(
             Record.newRecord(n, t, d, ttl, 5, new byte[] {data[0], data[1], data[2], data[3], 0}))
@@ -601,7 +601,7 @@ class RecordTest {
     assertThat(r.getRRsetType()).isEqualTo(Type.A);
 
     Instant now = Instant.now();
-    r = new RRSIGRecord(n, DClass.IN, 0, Type.A, 1, 0, now, now, 10, n, new byte[0]);
+    r = new RRSIGRecord(n, DClass.IN, 0, Type.A, 1, 0, now, now, 10, n, Utils.EMPTY_BYTES);
     assertThat(r.getRRsetType()).isEqualTo(Type.A);
 
     // create an "EmptyRecord" instance with RRSIG type. As it has no RDATA,
@@ -618,17 +618,17 @@ class RecordTest {
 
     Instant now = Instant.now();
     Record r1 = Record.newRecord(n, Type.A, DClass.IN, 0);
-    Record r2 = new RRSIGRecord(n, DClass.IN, 0, Type.A, 1, 0, now, now, 10, n, new byte[0]);
+    Record r2 = new RRSIGRecord(n, DClass.IN, 0, Type.A, 1, 0, now, now, 10, n, Utils.EMPTY_BYTES);
     assertThat(r1.sameRRset(r2)).isTrue();
     assertThat(r2.sameRRset(r1)).isTrue();
 
     r1 = Record.newRecord(n, Type.A, DClass.HS, 0);
-    r2 = new RRSIGRecord(n, DClass.IN, 0, Type.A, 1, 0, now, now, 10, n, new byte[0]);
+    r2 = new RRSIGRecord(n, DClass.IN, 0, Type.A, 1, 0, now, now, 10, n, Utils.EMPTY_BYTES);
     assertThat(r1.sameRRset(r2)).isFalse();
     assertThat(r2.sameRRset(r1)).isFalse();
 
     r1 = Record.newRecord(n, Type.A, DClass.IN, 0);
-    r2 = new RRSIGRecord(m, DClass.IN, 0, Type.A, 1, 0, now, now, 10, n, new byte[0]);
+    r2 = new RRSIGRecord(m, DClass.IN, 0, Type.A, 1, 0, now, now, 10, n, Utils.EMPTY_BYTES);
     assertThat(r1.sameRRset(r2)).isFalse();
     assertThat(r2.sameRRset(r1)).isFalse();
   }

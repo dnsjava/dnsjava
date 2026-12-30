@@ -48,7 +48,8 @@ class SvcbParameterTlsSupportedGroupsTest {
     assertThatThrownBy(() -> groups.fromString("65536")).isInstanceOf(TextParseException.class);
     assertThatThrownBy(() -> groups.fromString("29,29")).isInstanceOf(TextParseException.class);
 
-    assertThatThrownBy(() -> groups.fromWire(new byte[0])).isInstanceOf(WireParseException.class);
+    assertThatThrownBy(() -> groups.fromWire(Utils.EMPTY_BYTES))
+        .isInstanceOf(WireParseException.class);
     assertThatThrownBy(() -> groups.fromWire(null)).isInstanceOf(WireParseException.class);
     assertThatThrownBy(() -> groups.fromWire(new byte[] {0}))
         .isInstanceOf(WireParseException.class);

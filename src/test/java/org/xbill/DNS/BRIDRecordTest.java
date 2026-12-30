@@ -50,6 +50,6 @@ class BRIDRecordTest {
   @Test
   void rejectsEmptyData() {
     assertThatExceptionOfType(IllegalArgumentException.class)
-        .isThrownBy(() -> new BRIDRecord(EXAMPLE_ABS, DClass.IN, TTL_1H, new byte[0]));
+        .isThrownBy(() -> new BRIDRecord(EXAMPLE_ABS, DClass.IN, TTL_1H, Utils.EMPTY_BYTES));
   }
 }

@@ -24,7 +24,7 @@ class EdnsPaddingOptionTest {
 
   @Test
   void emptyAndMalformedConstructor() {
-    EdnsPaddingOption empty = new EdnsPaddingOption(new byte[0]);
+    EdnsPaddingOption empty = new EdnsPaddingOption(Utils.EMPTY_BYTES);
     assertThat(empty.getPadding()).isEmpty();
 
     assertThatThrownBy(() -> new EdnsPaddingOption(null))

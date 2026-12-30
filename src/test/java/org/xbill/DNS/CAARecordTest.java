@@ -162,7 +162,7 @@ class CAARecordTest {
     CAARecord caa = new CAARecord();
     DNSOutput out = new DNSOutput();
     out.writeU8(0); // flags
-    out.writeCountedString(new byte[0]);
+    out.writeCountedString(Utils.EMPTY_BYTES);
     DNSInput in = new DNSInput(out.toByteArray());
     assertThatThrownBy(() -> caa.rrFromWire(in))
         .isInstanceOf(WireParseException.class)

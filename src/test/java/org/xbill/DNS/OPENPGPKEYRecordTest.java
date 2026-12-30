@@ -19,7 +19,7 @@ class OPENPGPKEYRecordTest {
 
   @Test
   void emptyCertInCtorThrows() {
-    assertThatThrownBy(() -> new OPENPGPKEYRecord(Name.root, DClass.IN, 0, new byte[0]))
+    assertThatThrownBy(() -> new OPENPGPKEYRecord(Name.root, DClass.IN, 0, Utils.EMPTY_BYTES))
         .isInstanceOf(IllegalArgumentException.class)
         .hasMessage("cert is required and must be non-empty");
     assertThatThrownBy(() -> new OPENPGPKEYRecord(Name.root, DClass.IN, 0, null))
@@ -40,7 +40,7 @@ class OPENPGPKEYRecordTest {
   @Test
   void emptyCertFromWireThrows() {
     OPENPGPKEYRecord r = new OPENPGPKEYRecord();
-    assertThatThrownBy(() -> r.rrFromWire(new DNSInput(new byte[0])))
+    assertThatThrownBy(() -> r.rrFromWire(new DNSInput(Utils.EMPTY_BYTES)))
         .isInstanceOf(WireParseException.class)
         .hasMessage("cert is required and must be non-empty");
   }

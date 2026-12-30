@@ -39,13 +39,11 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import org.junit.jupiter.api.Test;
 
+/**
+ * Hexdump is mostly a debugging routine, so its most important to check that the values are all
+ * rendered correctly, not the actual formatting.
+ */
 class HexdumpTest {
-  /*
-   * this seems to be basically a debugging routine, so its most
-   * important to check that the values are all rendered correctly,
-   * not the formatting.
-   */
-
   @Test
   void shortform() {
     byte[] data = {
@@ -55,10 +53,10 @@ class HexdumpTest {
     String desc = "This Is My Description";
 
     // compare against output from the long form
-    String long_out = hexdump.dump(desc, data, 0, data.length);
-    String short_out = hexdump.dump(desc, data);
+    String longOut = hexdump.dump(desc, data, 0, data.length);
+    String shortOut = hexdump.dump(desc, data);
 
-    assertThat(short_out).isEqualTo(long_out);
+    assertThat(shortOut).isEqualTo(longOut);
   }
 
   @Test

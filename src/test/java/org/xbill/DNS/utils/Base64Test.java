@@ -45,7 +45,7 @@ import org.junit.jupiter.params.provider.ValueSource;
 class Base64Test {
   @Test
   void toString_empty() {
-    byte[] data = new byte[0];
+    byte[] data = BaseUtils.EMPTY_BYTES;
     String out = base64.toString(data);
     assertThat(out).isEmpty();
   }
@@ -94,7 +94,7 @@ class Base64Test {
 
   @Test
   void formatString_empty1() {
-    String out = base64.formatString(new byte[0], 5, "", false);
+    String out = base64.formatString(BaseUtils.EMPTY_BYTES, 5, "", false);
     assertThat(out).isEmpty();
   }
 

@@ -6,6 +6,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 
+@SuppressWarnings("java:S3457") // construction of format specifier
 public class BaseUtilsTest {
   @ParameterizedTest
   @ValueSource(ints = {8, 10, 24, 63, 64, 65})

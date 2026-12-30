@@ -69,7 +69,7 @@ public class base16 {
     }
 
     if (str.isEmpty()) {
-      return new byte[0];
+      return BaseUtils.EMPTY_BYTES;
     }
 
     ByteArrayOutputStream bs = new ByteArrayOutputStream();

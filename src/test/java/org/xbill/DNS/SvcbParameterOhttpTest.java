@@ -12,7 +12,7 @@ class SvcbParameterOhttpTest {
   void valuelessWireAndPresentationRoundTrip() throws IOException {
     SvcbParameterOhttp ohttp = new SvcbParameterOhttp();
     ohttp.fromString(null);
-    ohttp.fromWire(new byte[0]);
+    ohttp.fromWire(Utils.EMPTY_BYTES);
     assertThat(ohttp.getKey()).isEqualTo(SVCBBase.OHTTP);
     assertThat(ohttp.toWire()).isEmpty();
     assertThat(ohttp.toString()).isEmpty();

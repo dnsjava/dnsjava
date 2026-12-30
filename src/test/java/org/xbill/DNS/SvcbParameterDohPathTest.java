@@ -42,7 +42,8 @@ class SvcbParameterDohPathTest {
     SvcbParameterDohPath empty = new SvcbParameterDohPath();
     assertThat(empty.toWire()).isEmpty();
     assertThat(empty.toString()).isEmpty();
-    assertThatThrownBy(() -> empty.fromWire(new byte[0])).isInstanceOf(WireParseException.class);
+    assertThatThrownBy(() -> empty.fromWire(Utils.EMPTY_BYTES))
+        .isInstanceOf(WireParseException.class);
     assertThatThrownBy(() -> empty.fromWire(null)).isInstanceOf(WireParseException.class);
     assertThatThrownBy(() -> empty.fromWire(StandardCharsets.UTF_8.encode("/dns-query").array()))
         .isInstanceOf(WireParseException.class);

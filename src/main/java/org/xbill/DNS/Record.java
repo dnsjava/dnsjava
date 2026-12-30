@@ -522,7 +522,7 @@ public abstract class Record implements Cloneable, Comparable<Record>, Serializa
       int length = st.getUInt16();
       byte[] data = st.getHex();
       if (data == null) {
-        data = new byte[0];
+        data = Utils.EMPTY_BYTES;
       }
       if (length != data.length) {
         throw st.exception("invalid unknown RR encoding: length mismatch");

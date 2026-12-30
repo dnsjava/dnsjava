@@ -52,7 +52,7 @@ class RRSIGRecordTest {
             Instant.EPOCH,
             0,
             Name.root,
-            new byte[0]);
+            Utils.EMPTY_BYTES);
     assertThatThrownBy(() -> nullSig.rrToWire(out, null, false))
         .isInstanceOf(IllegalStateException.class)
         .hasMessageStartingWith("Signature is not set");
@@ -78,7 +78,7 @@ class RRSIGRecordTest {
             Instant.EPOCH,
             0,
             Name.root,
-            new byte[0]);
+            Utils.EMPTY_BYTES);
     assertThatThrownBy(nullSig::rdataToString)
         .isInstanceOf(IllegalStateException.class)
         .hasMessageStartingWith("Signature is not set");

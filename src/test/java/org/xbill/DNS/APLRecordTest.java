@@ -549,7 +549,7 @@ public class APLRecordTest {
       DNSOutput dout = new DNSOutput();
 
       ar.rrToWire(dout, null, true);
-      assertThat(dout.toByteArray()).containsExactly(new byte[0]);
+      assertThat(dout.toByteArray()).containsExactly(Utils.EMPTY_BYTES);
     }
 
     @Test

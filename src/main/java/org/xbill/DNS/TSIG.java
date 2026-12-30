@@ -559,7 +559,7 @@ public class TSIG {
         signature = Arrays.copyOfRange(signature, 0, algLengthMap.get(alg));
       }
     } else {
-      signature = new byte[0];
+      signature = Utils.EMPTY_BYTES;
     }
 
     return new TSIGRecord(

@@ -45,7 +45,7 @@ import org.junit.jupiter.params.provider.ValueSource;
 class Base16Test {
   @Test
   void toString_emptyArray() {
-    String out = base16.toString(new byte[0]);
+    String out = base16.toString(BaseUtils.EMPTY_BYTES);
     assertThat(out).isEmpty();
   }
 

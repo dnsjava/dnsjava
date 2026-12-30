@@ -10,7 +10,7 @@ import org.junit.jupiter.params.provider.ValueSource;
 public class DHCIDRecordTest {
   @Test
   void emptyCertInCtorThrows() {
-    assertThatThrownBy(() -> new DHCIDRecord(Name.root, DClass.IN, 0, new byte[0]))
+    assertThatThrownBy(() -> new DHCIDRecord(Name.root, DClass.IN, 0, Utils.EMPTY_BYTES))
         .isInstanceOf(IllegalArgumentException.class)
         .hasMessage("data is required and must be non-empty");
     assertThatThrownBy(() -> new DHCIDRecord(Name.root, DClass.IN, 0, null))
@@ -32,7 +32,7 @@ public class DHCIDRecordTest {
   @Test
   void emptyCertFromWireThrows() {
     DHCIDRecord r = new DHCIDRecord();
-    assertThatThrownBy(() -> r.rrFromWire(new DNSInput(new byte[0])))
+    assertThatThrownBy(() -> r.rrFromWire(new DNSInput(Utils.EMPTY_BYTES)))
         .isInstanceOf(WireParseException.class)
         .hasMessage("data is required and must be non-empty");
   }

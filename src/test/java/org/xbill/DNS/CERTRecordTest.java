@@ -24,7 +24,7 @@ class CERTRecordTest {
   @Test
   void emptyCertInCtorThrows() {
     assertThatThrownBy(
-            () -> new CERTRecord(Name.root, DClass.IN, 0, CERTRecord.PKIX, 0, 0, new byte[0]))
+            () -> new CERTRecord(Name.root, DClass.IN, 0, CERTRecord.PKIX, 0, 0, Utils.EMPTY_BYTES))
         .isInstanceOf(IllegalArgumentException.class)
         .hasMessage("cert is required and must be non-empty");
     assertThatThrownBy(() -> new CERTRecord(Name.root, DClass.IN, 0, CERTRecord.PKIX, 0, 0, null))

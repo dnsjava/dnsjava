@@ -716,7 +716,7 @@ public class Name implements Comparable<Name>, Serializable {
    */
   public byte[] toWireCanonical() {
     if (labels == 0) {
-      return new byte[0];
+      return Utils.EMPTY_BYTES;
     }
 
     byte[] b = new byte[nameBytes.length];

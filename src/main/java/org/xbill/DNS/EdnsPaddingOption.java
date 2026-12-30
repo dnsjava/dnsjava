@@ -40,7 +40,7 @@ public class EdnsPaddingOption extends EDNSOption {
    * @return a copy of the padding data
    */
   public byte[] getPadding() {
-    return padding == null ? new byte[0] : padding.clone();
+    return padding == null ? Utils.EMPTY_BYTES : padding.clone();
   }
 
   @Override
@@ -50,7 +50,7 @@ public class EdnsPaddingOption extends EDNSOption {
 
   @Override
   void optionToWire(DNSOutput out) {
-    out.writeByteArray(padding == null ? new byte[0] : padding);
+    out.writeByteArray(padding == null ? Utils.EMPTY_BYTES : padding);
   }
 
   @Override

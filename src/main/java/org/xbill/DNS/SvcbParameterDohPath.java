@@ -140,7 +140,7 @@ public class SvcbParameterDohPath extends SVCBBase.ParameterBase {
 
   @Override
   public byte[] toWire() {
-    return template == null ? new byte[0] : template.getBytes(StandardCharsets.UTF_8);
+    return template == null ? Utils.EMPTY_BYTES : template.getBytes(StandardCharsets.UTF_8);
   }
 
   @Override

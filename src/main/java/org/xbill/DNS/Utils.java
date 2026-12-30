@@ -10,6 +10,8 @@ import lombok.extern.slf4j.Slf4j;
 @Slf4j
 @UtilityClass
 class Utils {
+  static final byte[] EMPTY_BYTES = new byte[0];
+
   static final String SECURE_RANDOM_ALGORITHM_PROPERTY = "dnsjava.secure_random_algorithm";
 
   private static final byte[] HEX_DIGITS = new byte[128];
