@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns:jacoco="antlib:org.jacoco.ant">
+  <target name="check-coverage">
+    <condition property="coverage.available">
+      <and>
+        <available file="${project.build.directory}/jacoco.exec"/>
+        <available file="${project.build.outputDirectory}" type="dir"/>
+        <not>
+          <equals arg1="${jacoco.skip}" arg2="true"/>
+        </not>
+      </and>
+    </condition>
+  </target>
+
+  <target name="report" depends="check-coverage" if="coverage.available">
+    <taskdef uri="antlib:org.jacoco.ant"
+             resource="org/jacoco/ant/antlib.xml"
+             classpathref="maven.plugin.classpath"/>
+    <mkdir dir="${project.build.directory}/site/jacoco"/>
+
+    <jacoco:report>
+      <executiondata>
+        <file file="${project.build.directory}/jacoco.exec"/>
+      </executiondata>
+
+      <structure name="dnsjava">
+        <group name="Java 8">
+          <classfiles>
+            <fileset dir="${project.build.outputDirectory}" excludes="META-INF/**"/>
+          </classfiles>
+          <sourcefiles encoding="${project.build.sourceEncoding}">
+            <fileset dir="${basedir}/src/main/java"/>
+          </sourcefiles>
+        </group>
+
+        <group name="Java 11">
+          <classfiles>
+            <fileset dir="${project.build.outputDirectory}/META-INF/versions/11" erroronmissingdir="false"/>
+          </classfiles>
+          <sourcefiles encoding="${project.build.sourceEncoding}">
+            <fileset dir="${basedir}/src/main/java11"/>
+          </sourcefiles>
+        </group>
+
+        <group name="Java 18">
+          <classfiles>
+            <fileset dir="${project.build.outputDirectory}/META-INF/versions/18" erroronmissingdir="false"/>
+          </classfiles>
+          <sourcefiles encoding="${project.build.sourceEncoding}">
+            <fileset dir="${basedir}/src/main/java18"/>
+          </sourcefiles>
+        </group>
+
+        <group name="Java 25">
+          <classfiles>
+            <fileset dir="${project.build.outputDirectory}/META-INF/versions/22" erroronmissingdir="false"/>
+          </classfiles>
+          <sourcefiles encoding="${project.build.sourceEncoding}">
+            <fileset dir="${basedir}/src/main/java25"/>
+          </sourcefiles>
+        </group>
+      </structure>
+
+      <html destdir="${project.build.directory}/site/jacoco"/>
+      <xml destfile="${project.build.directory}/site/jacoco/jacoco.xml"/>
+      <csv destfile="${project.build.directory}/site/jacoco/jacoco.csv"/>
+    </jacoco:report>
+
+    <!-- Sonar and Codecov resolve source paths without considering JaCoCo groups. -->
+    <xslt in="${project.build.directory}/site/jacoco/jacoco.xml"
+          out="${project.build.directory}/site/jacoco/sonar-jacoco.xml"
+          force="true">
+      <style>
+        <string><![CDATA[
+          <xsl:stylesheet version="1.0" xmlns:xsl="http://www.w3.org/1999/XSL/Transform">
+            <xsl:output method="xml" encoding="UTF-8"/>
+
+            <xsl:template match="@* | node()">
+              <xsl:copy>
+                <xsl:apply-templates select="@* | node()"/>
+              </xsl:copy>
+            </xsl:template>
+
+            <xsl:template match="package/@name | class/@name">
+              <xsl:attribute name="name">
+                <xsl:choose>
+                  <xsl:when test="../ancestor::group[1]/@name = 'Java 8'">src/main/java/</xsl:when>
+                  <xsl:when test="../ancestor::group[1]/@name = 'Java 11'">src/main/java11/</xsl:when>
+                  <xsl:when test="../ancestor::group[1]/@name = 'Java 18'">src/main/java18/</xsl:when>
+                  <xsl:when test="../ancestor::group[1]/@name = 'Java 25'">src/main/java25/</xsl:when>
+                  <xsl:otherwise><xsl:message terminate="yes">Unknown coverage group</xsl:message></xsl:otherwise>
+                </xsl:choose>
+                <xsl:value-of select="."/>
+              </xsl:attribute>
+            </xsl:template>
+          </xsl:stylesheet>
+        ]]></string>
+      </style>
+      <xmlcatalog>
+        <classpath refid="maven.plugin.classpath"/>
+        <dtd publicId="-//JACOCO//DTD Report 1.1//EN" location="org/jacoco/report/xml/report.dtd"/>
+      </xmlcatalog>
+    </xslt>
+  </target>
+</project>
