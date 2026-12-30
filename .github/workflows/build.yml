@@ -57,8 +57,7 @@ jobs:
             -B \
             -Dsurefire.rerunFailingTestsCount=2 \
             -"Dgpg.skip" \
-            -DexcludedGroups="${TEST_EXCLUSIONS}" \
-            jacoco:report
+            -DexcludedGroups="${TEST_EXCLUSIONS}"
 
       - name: Copy build reports
         shell: bash
@@ -129,7 +128,7 @@ jobs:
           name: classes
 
       - name: Merge JaCoCo and output
-        run: mvn -B jacoco:merge jacoco:report
+        run: mvn -B jacoco:merge antrun:run@coverage-report
 
       - name: Upload
         uses: $/.github/actions/upload-artifact
@@ -217,6 +216,9 @@ jobs:
 
       - name: Run codecov
         uses: codecov/codecov-action@v7.1.1
+        with:
+          files: target/site/jacoco/sonar-jacoco.xml
+          disable_search: true
 
       # Sonar analysis Doesn't work with PRs from forks
       - name: Cache SonarCloud packages
@@ -234,7 +236,7 @@ jobs:
 
       - name: Run SonarQube
         if: github.event_name == 'push' || github.event.pull_request.head.repo.owner.login == 'dnsjava'
-        run: mvn -B properties:read-project-properties org.sonarsource.scanner.maven:sonar-maven-plugin:sonar
+        run: mvn -B generate-sources properties:read-project-properties org.sonarsource.scanner.maven:sonar-maven-plugin:sonar
 
   release:
     if: github.ref == 'refs/heads/master' || startsWith(github.ref, 'refs/heads/release/')
