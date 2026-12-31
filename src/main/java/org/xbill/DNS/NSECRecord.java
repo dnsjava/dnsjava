@@ -4,6 +4,7 @@
 package org.xbill.DNS;
 
 import java.io.IOException;
+import lombok.EqualsAndHashCode;
 
 /**
  * Next SECure name - this record contains the following name in an ordered list of names in the
@@ -20,6 +21,7 @@ import java.io.IOException;
  *     DNS Security Extensions</a>
  * @since 1.5.2
  */
+@EqualsAndHashCode(callSuper = true, doNotUseGetters = false)
 public class NSECRecord extends Record {
   private Name next;
   private TypeBitmap types;

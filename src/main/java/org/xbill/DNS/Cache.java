@@ -137,7 +137,7 @@ public class Cache {
     }
   }
 
-  @EqualsAndHashCode(callSuper = true)
+  @EqualsAndHashCode(callSuper = true, doNotUseGetters = true)
   private static class CacheMap extends LinkedHashMap<Name, Object> {
     private int maxsize;
 

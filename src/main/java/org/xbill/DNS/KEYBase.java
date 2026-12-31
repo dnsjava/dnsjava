@@ -5,6 +5,7 @@ package org.xbill.DNS;
 
 import java.io.IOException;
 import java.security.PublicKey;
+import lombok.EqualsAndHashCode;
 import org.xbill.DNS.utils.base64;
 
 /**
@@ -12,13 +13,15 @@ import org.xbill.DNS.utils.base64;
  *
  * @author Brian Wellington
  */
+@EqualsAndHashCode(callSuper = true, doNotUseGetters = true)
 abstract class KEYBase extends Record {
   protected int flags;
   protected int proto;
   protected int alg;
   protected byte[] key;
-  protected int footprint = -1;
-  protected PublicKey publicKey = null;
+
+  @EqualsAndHashCode.Exclude protected int footprint = -1;
+  @EqualsAndHashCode.Exclude protected PublicKey publicKey = null;
 
   protected KEYBase() {}
 

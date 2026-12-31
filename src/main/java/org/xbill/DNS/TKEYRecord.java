@@ -6,6 +6,7 @@ package org.xbill.DNS;
 import java.io.IOException;
 import java.time.Instant;
 import java.util.Date;
+import lombok.EqualsAndHashCode;
 import org.xbill.DNS.utils.base64;
 
 /**
@@ -19,6 +20,7 @@ import org.xbill.DNS.utils.base64;
  *     for DNS (TKEY RR)</a>
  * @since 1.1.1
  */
+@EqualsAndHashCode(callSuper = true, doNotUseGetters = true)
 public class TKEYRecord extends Record {
   private Name alg;
   private Instant timeInception;

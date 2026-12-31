@@ -7,6 +7,7 @@ import java.io.IOException;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.util.Objects;
+import lombok.EqualsAndHashCode;
 import org.xbill.DNS.utils.base16;
 import org.xbill.DNS.utils.base32;
 
@@ -25,6 +26,7 @@ import org.xbill.DNS.utils.base32;
  *     Hashed Authenticated Denial of Existence</a>
  * @since 2.0.7
  */
+@EqualsAndHashCode(callSuper = true, doNotUseGetters = true)
 public class NSEC3Record extends Record {
 
   public static class Flags {

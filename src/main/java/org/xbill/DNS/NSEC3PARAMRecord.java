@@ -5,6 +5,7 @@ package org.xbill.DNS;
 
 import java.io.IOException;
 import java.security.NoSuchAlgorithmException;
+import lombok.EqualsAndHashCode;
 import org.xbill.DNS.utils.base16;
 
 /**
@@ -21,6 +22,7 @@ import org.xbill.DNS.utils.base16;
  *     Hashed Authenticated Denial of Existence</a>
  * @since 2.0.7
  */
+@EqualsAndHashCode(callSuper = true, doNotUseGetters = true)
 public class NSEC3PARAMRecord extends Record {
   private int hashAlg;
   private int flags;

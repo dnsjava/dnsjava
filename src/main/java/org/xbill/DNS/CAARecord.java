@@ -8,6 +8,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.Locale;
 import java.util.function.Function;
+import lombok.EqualsAndHashCode;
 import lombok.experimental.UtilityClass;
 
 /**
@@ -20,6 +21,7 @@ import lombok.experimental.UtilityClass;
  *     Authority Authorization (CAA) Resource Record</a>
  * @since 2.1.8
  */
+@EqualsAndHashCode(callSuper = true, doNotUseGetters = true)
 public class CAARecord extends Record {
   /**
    * Certification Authority Restriction Flags.

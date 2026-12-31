@@ -4,6 +4,7 @@
 package org.xbill.DNS;
 
 import java.io.IOException;
+import lombok.EqualsAndHashCode;
 
 /**
  * Start of Authority - describes properties of a zone.
@@ -15,6 +16,7 @@ import java.io.IOException;
  *     Implementation and Specification</a>
  * @since 0.3.0
  */
+@EqualsAndHashCode(callSuper = true, doNotUseGetters = true)
 public class SOARecord extends Record {
   private Name host;
   private Name admin;

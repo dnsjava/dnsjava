@@ -6,6 +6,7 @@ package org.xbill.DNS;
 import java.io.IOException;
 import java.net.InetAddress;
 import java.net.UnknownHostException;
+import lombok.EqualsAndHashCode;
 
 /**
  * Address Record - maps a domain name to an Internet address.
@@ -17,6 +18,7 @@ import java.net.UnknownHostException;
  *     Implementation and Specification</a>
  * @since 0.3.0
  */
+@EqualsAndHashCode(callSuper = true, doNotUseGetters = true)
 public class ARecord extends Record {
   private int addr;
 

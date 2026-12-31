@@ -4,6 +4,7 @@
 package org.xbill.DNS;
 
 import java.io.IOException;
+import lombok.EqualsAndHashCode;
 import org.xbill.DNS.utils.base16;
 
 /**
@@ -19,6 +20,7 @@ import org.xbill.DNS.utils.base16;
  *     DNS Security Extensions</a>
  * @since 1.2.4
  */
+@EqualsAndHashCode(callSuper = true, doNotUseGetters = true)
 public class DSRecord extends Record {
 
   /**

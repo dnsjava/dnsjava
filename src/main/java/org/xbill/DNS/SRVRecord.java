@@ -4,6 +4,7 @@
 package org.xbill.DNS;
 
 import java.io.IOException;
+import lombok.EqualsAndHashCode;
 
 /**
  * Server Selection Record - finds hosts running services in a domain. An SRV record will normally
@@ -17,6 +18,7 @@ import java.io.IOException;
  *     the location of services (DNS SRV)</a>
  * @since 0.3.0
  */
+@EqualsAndHashCode(callSuper = true, doNotUseGetters = true)
 public class SRVRecord extends Record {
   private int priority;
   private int weight;

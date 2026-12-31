@@ -5,6 +5,7 @@ package org.xbill.DNS;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
+import lombok.EqualsAndHashCode;
 
 /**
  * Name Authority Pointer Record - specifies rewrite rule, that when applied to an existing string
@@ -17,6 +18,7 @@ import java.nio.charset.StandardCharsets;
  *     Discovery System (DDDS) Part Three: The Domain Name System (DNS) Database</a>
  * @since 1.1.6
  */
+@EqualsAndHashCode(callSuper = true, doNotUseGetters = true)
 public class NAPTRRecord extends Record {
   private int order;
   private int preference;

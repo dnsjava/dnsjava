@@ -7,6 +7,7 @@ import java.io.IOException;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.Date;
+import lombok.EqualsAndHashCode;
 import org.xbill.DNS.utils.base64;
 
 /**
@@ -22,9 +23,10 @@ import org.xbill.DNS.utils.base64;
  * @author Brian Wellington
  * @since 0.3.0
  */
+@EqualsAndHashCode(callSuper = true, doNotUseGetters = true)
 public class TSIGRecord extends Record {
   private Name alg;
-  private Instant timeSigned;
+  private long timeSigned;
   private Duration fudge;
   private byte[] signature;
   private int originalID;
@@ -99,7 +101,7 @@ public class TSIGRecord extends Record {
       byte[] other) {
     super(name, Type.TSIG, dclass, ttl);
     this.alg = checkName("alg", alg);
-    this.timeSigned = timeSigned;
+    this.timeSigned = timeSigned.getEpochSecond();
     checkU16("fudge", (int) fudge.getSeconds());
     this.fudge = fudge;
     this.signature = signature;
@@ -114,8 +116,7 @@ public class TSIGRecord extends Record {
 
     long timeHigh = in.readU16();
     long timeLow = in.readU32();
-    long time = (timeHigh << 32) + timeLow;
-    timeSigned = Instant.ofEpochSecond(time);
+    timeSigned = (timeHigh << 32) + timeLow;
     fudge = Duration.ofSeconds(in.readU16());
 
     int sigLen = in.readU16();
@@ -147,7 +148,7 @@ public class TSIGRecord extends Record {
       sb.append("(\n\t");
     }
 
-    sb.append(timeSigned.getEpochSecond());
+    sb.append(timeSigned);
     sb.append(" ");
     sb.append((int) fudge.getSeconds());
     sb.append(" ");
@@ -205,7 +206,7 @@ public class TSIGRecord extends Record {
 
   /** Returns the time that this record was generated. */
   public Instant getTimeSigned() {
-    return timeSigned;
+    return Instant.ofEpochSecond(timeSigned);
   }
 
   /** Returns the time fudge factor. */
@@ -237,9 +238,8 @@ public class TSIGRecord extends Record {
   protected void rrToWire(DNSOutput out, Compression c, boolean canonical) {
     alg.toWire(out, null, canonical);
 
-    long time = timeSigned.getEpochSecond();
-    int timeHigh = (int) (time >> 32);
-    long timeLow = time & 0xFFFFFFFFL;
+    int timeHigh = (int) (timeSigned >> 32);
+    long timeLow = timeSigned & 0xFFFFFFFFL;
     out.writeU16(timeHigh);
     out.writeU32(timeLow);
     out.writeU16((int) fudge.getSeconds());

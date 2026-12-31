@@ -6,6 +6,7 @@ package org.xbill.DNS;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.Iterator;
 import java.util.List;
@@ -126,5 +127,52 @@ abstract class TXTBase extends Record {
     for (byte[] b : strings) {
       out.writeCountedString(b);
     }
+  }
+
+  @Override
+  public boolean equals(final Object o) {
+    if (o == this) {
+      return true;
+    }
+
+    if (!(o instanceof TXTBase) || !super.equals(o)) {
+      return false;
+    }
+
+    TXTBase other = (TXTBase) o;
+    if (this.strings == null && other.strings == null) {
+      return true;
+    } else if (this.strings == null || other.strings == null) {
+      return false;
+    } else if (this.strings.size() != other.strings.size()) {
+      return false;
+    }
+
+    for (int i = 0; i < strings.size(); i++) {
+      if (!Arrays.equals(strings.get(i), other.strings.get(i))) {
+        return false;
+      }
+    }
+
+    return true;
+  }
+
+  @Override
+  public int hashCode() {
+    final int PRIME = 59;
+    int result = super.hashCode();
+    if (strings == null) {
+      result = result * PRIME + 43;
+    } else {
+      int stringsResult = 1;
+
+      for (byte[] element : strings) {
+        stringsResult = 31 * stringsResult + Arrays.hashCode(element);
+      }
+
+      result = result * PRIME + stringsResult;
+    }
+
+    return result;
   }
 }

@@ -2,6 +2,7 @@
 package org.xbill.DNS;
 
 import java.io.IOException;
+import lombok.EqualsAndHashCode;
 import org.xbill.DNS.utils.base64;
 
 /**
@@ -15,6 +16,7 @@ import org.xbill.DNS.utils.base64;
  *     of Named Entities (DANE) Bindings for OpenPGP</a>
  * @since 2.1.8
  */
+@EqualsAndHashCode(callSuper = true, doNotUseGetters = true)
 public class OPENPGPKEYRecord extends Record {
   private byte[] cert;
 

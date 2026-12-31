@@ -7,12 +7,14 @@ import java.io.IOException;
 import java.io.Serializable;
 import java.util.Iterator;
 import java.util.TreeSet;
+import lombok.EqualsAndHashCode;
 
 /**
  * Routines for deal with the lists of types found in NSEC/NSEC3 records.
  *
  * @author Brian Wellington
  */
+@EqualsAndHashCode
 final class TypeBitmap implements Serializable {
 
   private static final long serialVersionUID = -125354057735389003L;

@@ -4,12 +4,14 @@
 package org.xbill.DNS;
 
 import java.io.IOException;
+import lombok.EqualsAndHashCode;
 
 /**
  * Implements common functionality for the many record types whose format is a single name.
  *
  * @author Brian Wellington
  */
+@EqualsAndHashCode(callSuper = true, doNotUseGetters = true)
 abstract class SingleNameBase extends Record {
   protected Name singleName;
 

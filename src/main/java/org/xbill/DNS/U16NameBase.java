@@ -4,6 +4,7 @@
 package org.xbill.DNS;
 
 import java.io.IOException;
+import lombok.EqualsAndHashCode;
 
 /**
  * Implements common functionality for the many record types whose format is an unsigned 16 bit
@@ -11,6 +12,7 @@ import java.io.IOException;
  *
  * @author Brian Wellington
  */
+@EqualsAndHashCode(callSuper = true, doNotUseGetters = true)
 abstract class U16NameBase extends Record {
   protected int u16Field;
   protected Name nameField;

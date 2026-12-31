@@ -4,6 +4,7 @@
 package org.xbill.DNS;
 
 import java.io.IOException;
+import lombok.EqualsAndHashCode;
 import org.xbill.DNS.utils.base16;
 
 /**
@@ -16,6 +17,7 @@ import org.xbill.DNS.utils.base16;
  *     Authentication of Named Entities (DANE) Transport Layer Security (TLS) Protocol: TLSA</a>
  * @since 2.1.4
  */
+@EqualsAndHashCode(callSuper = true, doNotUseGetters = true)
 public class TLSARecord extends Record {
   public static class CertificateUsage {
     private CertificateUsage() {}

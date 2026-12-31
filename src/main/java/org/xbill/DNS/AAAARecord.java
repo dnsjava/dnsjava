@@ -7,6 +7,7 @@ import java.io.IOException;
 import java.net.Inet4Address;
 import java.net.InetAddress;
 import java.net.UnknownHostException;
+import lombok.EqualsAndHashCode;
 
 /**
  * IPv6 Address Record - maps a domain name to an IPv6 address.
@@ -18,6 +19,7 @@ import java.net.UnknownHostException;
  *     IP Version 6</a>
  * @since 1.1.3
  */
+@EqualsAndHashCode(callSuper = true, doNotUseGetters = true)
 public class AAAARecord extends Record {
   private byte[] address;
 
