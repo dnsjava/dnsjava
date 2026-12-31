@@ -23,6 +23,7 @@ import org.junit.jupiter.api.parallel.ResourceLock;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
+import org.opentest4j.TestAbortedException;
 
 /**
  * Tests Windows native resolver selection.
@@ -210,7 +211,13 @@ class Java25WindowsResolverConfigProviderTest extends WindowsResolverConfigProvi
         property = null;
       }
 
-      Java25WindowsResolverConfigProviderTest.assertImplementation(property, enabled, ffm);
+      try {
+        Java25WindowsResolverConfigProviderTest.assertImplementation(property, enabled, ffm);
+      } catch (TestAbortedException e) {
+        if (!e.getMessage().contains("not true")) {
+          throw e;
+        }
+      }
     }
   }
 }
