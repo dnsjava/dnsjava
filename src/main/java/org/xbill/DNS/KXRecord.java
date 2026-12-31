@@ -35,9 +35,4 @@ public class KXRecord extends U16NameBase {
   public int getPreference() {
     return getU16Field();
   }
-
-  @Override
-  public Name getAdditionalName() {
-    return getNameField();
-  }
 }

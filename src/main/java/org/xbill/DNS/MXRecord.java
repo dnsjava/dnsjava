@@ -37,15 +37,4 @@ public class MXRecord extends U16NameBase {
   public int getPriority() {
     return getU16Field();
   }
-
-  @Override
-  protected void rrToWire(DNSOutput out, Compression c, boolean canonical) {
-    out.writeU16(u16Field);
-    nameField.toWire(out, c, canonical);
-  }
-
-  @Override
-  public Name getAdditionalName() {
-    return getNameField();
-  }
 }

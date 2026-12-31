@@ -71,4 +71,9 @@ abstract class U16NameBase extends Record {
     out.writeU16(u16Field);
     nameField.toWire(out, null, canonical);
   }
+
+  @Override
+  public Name getAdditionalName() {
+    return nameField;
+  }
 }
