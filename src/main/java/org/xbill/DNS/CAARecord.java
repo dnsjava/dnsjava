@@ -109,7 +109,11 @@ public class CAARecord extends Record {
    *     X.509 (PKIX) Parameters</a>
    */
   public static class Tags {
-    /** @deprecated utility class, not meant for instantiation. Will be made private in v4. */
+    /**
+     * Prevents creating an instance of this class.
+     *
+     * @deprecated utility class, not meant for instantiation. Will be made private in v4.
+     */
     @Deprecated
     public Tags() {
       // Intentionally empty
