@@ -1619,6 +1619,11 @@ class NameTest {
     }
 
     @Test
+    void sameWithDifferentCase() {
+      assertThat(Name.fromConstantString("A.Name.")).isEqualTo(Name.fromConstantString("a.name."));
+    }
+
+    @Test
     @SuppressWarnings("java:S5838")
     void test_null() throws TextParseException {
       Name n = new Name("A.Name.");

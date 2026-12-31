@@ -35,6 +35,8 @@ public class Name implements Comparable<Name>, Serializable {
   /* The number of labels in this name. */
   private final int labels;
 
+  private final boolean isAbsolute;
+
   private static final byte[] emptyLabel = {(byte) 0};
   private static final byte[] wildLabel = {(byte) 1, (byte) '*'};
 
@@ -69,15 +71,16 @@ public class Name implements Comparable<Name>, Serializable {
       }
     }
 
-    root = new Name(emptyLabel, 1);
-    empty = new Name(emptyLabel, 0);
+    root = new Name(emptyLabel, 1, true);
+    empty = new Name(emptyLabel, 0, false);
   }
 
-  private Name(byte[] name, int labels) {
+  private Name(byte[] name, int labels, boolean isAbsolute) {
     this.nameBytes = name;
     this.labels = labels;
     this.offsets = calculateOffsets(name, labels);
     this.hashcode = calculateHash(name);
+    this.isAbsolute = isAbsolute;
   }
 
   private Name(Name source) {
@@ -85,6 +88,7 @@ public class Name implements Comparable<Name>, Serializable {
     this.labels = source.labels;
     this.offsets = source.offsets;
     this.hashcode = source.hashcode;
+    this.isAbsolute = source.isAbsolute;
   }
 
   private int offset(int n) {
@@ -238,7 +242,7 @@ public class Name implements Comparable<Name>, Serializable {
     int length = prefixLength;
     if (appendOrigin) {
       length += origin.nameBytes.length;
-      absolute = origin.isAbsolute();
+      absolute = origin.isAbsolute;
     }
 
     // A relative name that is MAXNAME octets long is a strange and wonderful thing.
@@ -260,7 +264,7 @@ public class Name implements Comparable<Name>, Serializable {
       labels += origin.labels;
     }
 
-    return new Name(name, labels);
+    return new Name(name, labels, absolute);
   }
 
   /**
@@ -365,7 +369,7 @@ public class Name implements Comparable<Name>, Serializable {
           if (log.isTraceEnabled()) {
             log.trace(
                 "current name '{}', seeking to {}",
-                new Name(Arrays.copyOf(name, length), parsedLabels),
+                new Name(Arrays.copyOf(name, length), parsedLabels, false),
                 pos);
           }
 
@@ -387,6 +391,7 @@ public class Name implements Comparable<Name>, Serializable {
     this.labels = parsedLabels;
     this.offsets = calculateOffsets(nameBytes, parsedLabels);
     this.hashcode = calculateHash(nameBytes);
+    this.isAbsolute = calculateIsAbsolute();
   }
 
   /**
@@ -417,7 +422,9 @@ public class Name implements Comparable<Name>, Serializable {
     }
 
     return new Name(
-        Arrays.copyOfRange(src.nameBytes, src.offset(n), src.nameBytes.length), src.labels - n);
+        Arrays.copyOfRange(src.nameBytes, src.offset(n), src.nameBytes.length),
+        src.labels - n,
+        src.isAbsolute);
   }
 
   /**
@@ -430,7 +437,7 @@ public class Name implements Comparable<Name>, Serializable {
    * @throws NameTooLongException The name is too long.
    */
   public static Name concatenate(Name prefix, Name suffix) throws NameTooLongException {
-    if (prefix.isAbsolute()) {
+    if (prefix.isAbsolute) {
       return prefix;
     }
     int prefixLength = prefix.nameBytes.length;
@@ -440,7 +447,7 @@ public class Name implements Comparable<Name>, Serializable {
     }
     byte[] name = Arrays.copyOf(prefix.nameBytes, length);
     System.arraycopy(suffix.nameBytes, 0, name, prefixLength, suffix.nameBytes.length);
-    return new Name(name, prefix.labels + suffix.labels);
+    return new Name(name, prefix.labels + suffix.labels, suffix.isAbsolute);
   }
 
   /**
@@ -455,7 +462,7 @@ public class Name implements Comparable<Name>, Serializable {
       return this;
     }
     int length = length() - origin.length();
-    return new Name(Arrays.copyOf(nameBytes, length), labels - origin.labels);
+    return new Name(Arrays.copyOf(nameBytes, length), labels - origin.labels, false);
   }
 
   /**
@@ -472,7 +479,7 @@ public class Name implements Comparable<Name>, Serializable {
     int suffixLength = nameBytes.length - start;
     byte[] name = Arrays.copyOf(wildLabel, wildLabel.length + suffixLength);
     System.arraycopy(nameBytes, start, name, wildLabel.length, suffixLength);
-    return new Name(name, 1 + labels - n);
+    return new Name(name, 1 + labels - n, isAbsolute);
   }
 
   /**
@@ -495,7 +502,7 @@ public class Name implements Comparable<Name>, Serializable {
     for (int i = 0; i < canonicalName.length; i++) {
       canonicalName[i] = lowercase[nameBytes[i] & 0xFF];
     }
-    return new Name(canonicalName, labels);
+    return new Name(canonicalName, labels, isAbsolute);
   }
 
   /**
@@ -528,7 +535,7 @@ public class Name implements Comparable<Name>, Serializable {
     byte[] newName = new byte[plength + dlength];
     System.arraycopy(nameBytes, 0, newName, 0, Math.min(plength, nameBytes.length));
     System.arraycopy(dnameTarget.nameBytes, 0, newName, plength, dlength);
-    return new Name(newName, plabels + dnameTarget.labels);
+    return new Name(newName, plabels + dnameTarget.labels, dnameTarget.isAbsolute);
   }
 
   /** Is this name a wildcard? */
@@ -542,6 +549,10 @@ public class Name implements Comparable<Name>, Serializable {
 
   /** Is this name absolute? */
   public boolean isAbsolute() {
+    return isAbsolute;
+  }
+
+  private boolean calculateIsAbsolute() {
     if (labels == 0) {
       return false;
     }
@@ -674,7 +685,7 @@ public class Name implements Comparable<Name>, Serializable {
    * @throws IllegalArgumentException The name is not absolute.
    */
   public void toWire(DNSOutput out, Compression c) {
-    if (!isAbsolute()) {
+    if (!isAbsolute) {
       throw new IllegalArgumentException("toWire() called on non-absolute name");
     }
 
@@ -795,11 +806,10 @@ public class Name implements Comparable<Name>, Serializable {
     }
 
     Name other = (Name) arg;
-    if (other.labels != labels) {
-      return false;
-    }
-
-    if (other.hashCode() != hashCode()) {
+    if (other.labels != labels
+        || other.isAbsolute != isAbsolute
+        || other.offsets != offsets
+        || other.hashcode != hashcode) {
       return false;
     }
 
