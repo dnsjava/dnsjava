@@ -8,7 +8,7 @@ import java.util.List;
 /**
  * Sender Policy Framework (discontinued in RFC 7208).
  *
- * <p>Status: Common (widely deployed).
+ * <p>Status: Obsolete (obsolete, deprecated, superseded, or retained only for compatibility).
  *
  * @author Brian Wellington
  * @see <a href="https://datatracker.ietf.org/doc/html/rfc7208">RFC 7208: Sender Policy Framework
