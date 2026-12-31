@@ -3,7 +3,9 @@
 
 package org.xbill.DNS;
 
+import java.time.DateTimeException;
 import java.time.Instant;
+import java.time.LocalDateTime;
 import java.time.ZoneOffset;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
@@ -40,7 +42,17 @@ final class FormattedTime {
   public static Instant parse(String s) throws DateTimeParseException {
     // rfc4034#section-3.2
     if (s.length() == 14) {
-      return DEFAULT_FORMAT.parse(s, Instant::from);
+      int year = parseNumber(s, 0, 4);
+      int month = parseNumber(s, 4, 6);
+      int day = parseNumber(s, 6, 8);
+      int hour = parseNumber(s, 8, 10);
+      int minute = parseNumber(s, 10, 12);
+      int second = parseNumber(s, 12, 14);
+      try {
+        return LocalDateTime.of(year, month, day, hour, minute, second).toInstant(ZoneOffset.UTC);
+      } catch (DateTimeException e) {
+        throw new DateTimeParseException("Invalid time encoding: ", s, 0, e);
+      }
     } else if (s.length() <= 10) {
       try {
         return Instant.ofEpochSecond(Long.parseLong(s));
@@ -48,6 +60,21 @@ final class FormattedTime {
         throw new DateTimeParseException("Invalid time encoding: ", s, 0, e);
       }
     }
+
     throw new DateTimeParseException("Invalid time encoding: ", s, 0);
+  }
+
+  private static int parseNumber(String s, int start, int end) {
+    int value = 0;
+    for (int i = start; i < end; i++) {
+      int digit = s.charAt(i) - '0';
+      if (digit < 0 || digit > 9) {
+        throw new DateTimeParseException("Invalid time encoding: ", s, i);
+      }
+
+      value = value * 10 + digit;
+    }
+
+    return value;
   }
 }

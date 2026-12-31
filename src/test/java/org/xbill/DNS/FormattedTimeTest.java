@@ -44,6 +44,8 @@ import java.util.Calendar;
 import java.util.GregorianCalendar;
 import java.util.TimeZone;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 class FormattedTimeTest {
   @Test
@@ -101,5 +103,44 @@ class FormattedTimeTest {
         .isThrownBy(() -> FormattedTime.parse("200401010101010"));
     assertThatExceptionOfType(DateTimeParseException.class)
         .isThrownBy(() -> FormattedTime.parse("2004010101010A"));
+  }
+
+  @Test
+  void parseFormattedBoundaries() {
+    assertThat(FormattedTime.parse("00010101000000"))
+        .isEqualTo(Instant.parse("0001-01-01T00:00:00Z"));
+    assertThat(FormattedTime.parse("19691231235959")).isEqualTo(Instant.ofEpochSecond(-1));
+    assertThat(FormattedTime.parse("20000229010203"))
+        .isEqualTo(Instant.parse("2000-02-29T01:02:03Z"));
+    assertThat(FormattedTime.parse("99991231235959"))
+        .isEqualTo(Instant.parse("9999-12-31T23:59:59Z"));
+  }
+
+  @ParameterizedTest
+  @ValueSource(
+      strings = {
+        "20240001000000",
+        "20241301000000",
+        "20240100000000",
+        "20240132000000",
+        "20240101240001",
+        "20240101250000",
+        "20240101006000",
+        "20240101000060",
+      })
+  void parseFormattedInvalidFields(String invalid) {
+    assertThatExceptionOfType(DateTimeParseException.class)
+        .as(invalid)
+        .isThrownBy(() -> FormattedTime.parse(invalid));
+  }
+
+  @Test
+  void invalidCharAnywhereFailsParsing() {
+    for (int i = 0; i < 14; i++) {
+      String value = "20240101000000".substring(0, i) + "x" + "20240101000000".substring(i + 1);
+      assertThatExceptionOfType(DateTimeParseException.class)
+          .as(value)
+          .isThrownBy(() -> FormattedTime.parse(value));
+    }
   }
 }
