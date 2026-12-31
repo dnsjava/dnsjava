@@ -4,6 +4,7 @@ package org.xbill.DNS;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import java.io.IOException;
+import java.nio.ByteBuffer;
 import java.security.KeyPair;
 import java.security.KeyPairGenerator;
 import java.security.Security;
@@ -44,7 +45,7 @@ class DNSSECWithBCProviderTest {
             keyPair.getPrivate(),
             keyPair.getPublic(),
             algorithm,
-            toSign,
+            ByteBuffer.wrap(toSign),
             BouncyCastleProvider.PROVIDER_NAME);
     assertThat(signature).isNotNull();
 

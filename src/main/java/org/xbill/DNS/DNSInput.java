@@ -193,6 +193,19 @@ public class DNSInput {
   }
 
   /**
+   * Gets a read-only view of this buffer of the requested length.
+   *
+   * @throws WireParseException The end of the stream was reached.
+   */
+  ByteBuffer readSlice(int len) throws WireParseException {
+    require(len);
+    ByteBuffer copy = byteBuffer.asReadOnlyBuffer();
+    byteBuffer.position(byteBuffer.position() + len);
+    copy.limit(copy.position() + len);
+    return copy;
+  }
+
+  /**
    * Reads a byte array consisting of the remainder of the stream (or the active region, if one is
    * set.
    *

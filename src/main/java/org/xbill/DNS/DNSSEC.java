@@ -5,6 +5,7 @@ package org.xbill.DNS;
 
 import java.io.IOException;
 import java.math.BigInteger;
+import java.nio.ByteBuffer;
 import java.security.GeneralSecurityException;
 import java.security.KeyFactory;
 import java.security.MessageDigest;
@@ -328,6 +329,21 @@ public class DNSSEC {
    * @return The data to be cryptographically signed or verified.
    */
   public static byte[] digestRRset(RRSIGRecord rrsig, RRset rrset) {
+    ByteBuffer buf = digestRRsetToBuffer(rrsig, rrset);
+    byte[] out = new byte[buf.limit()];
+    buf.get(out);
+    return out;
+  }
+
+  /**
+   * Creates a byte array containing the concatenation of the fields of the SIG record and the
+   * RRsets to be signed/verified. This does not perform a cryptographic digest.
+   *
+   * @param rrsig The RRSIG record used to sign/verify the rrset.
+   * @param rrset The data to be signed/verified.
+   * @return The data to be cryptographically signed or verified.
+   */
+  private static ByteBuffer digestRRsetToBuffer(RRSIGRecord rrsig, RRset rrset) {
     DNSOutput out = new DNSOutput();
     digestSIG(out, rrsig);
 
@@ -351,7 +367,7 @@ public class DNSSEC {
         .sorted()
         .forEachOrdered(
             r -> {
-              out.writeByteArray(header.toByteArray());
+              out.writeByteArray(header);
               int lengthPosition = out.current();
               out.writeU16(0);
               r.rrToWire(out, null, true);
@@ -361,7 +377,7 @@ public class DNSSEC {
               out.writeU16(rrlength);
               out.restore();
             });
-    return out.toByteArray();
+    return out.toByteBuffer();
   }
 
   /**
@@ -1008,10 +1024,10 @@ public class DNSSEC {
       throw new IOException("Invalid r/s-value in ASN.1 DER encoded signature: " + len);
     }
 
-    out.writeByteArray(in.readByteArray(len));
+    out.writeByteArray(in.readSlice(len));
   }
 
-  private static void verify(KEYBase keyRecord, SIGBase sigRecord, byte[] data, int coveredType)
+  private static void verify(KEYBase keyRecord, SIGBase sigRecord, ByteBuffer data, int coveredType)
       throws DNSSECException {
     PublicKey key = keyRecord.getPublicKey();
     int alg = sigRecord.getAlgorithm();
@@ -1151,7 +1167,7 @@ public class DNSSEC {
 
     checkKeyAndSigRecord(rrsig, key, date);
 
-    verify(key, rrsig, digestRRset(rrsig, rrset), rrset.getType());
+    verify(key, rrsig, digestRRsetToBuffer(rrsig, rrset), rrset.getType());
   }
 
   private static void checkKeyAndSigRecord(SIGBase sig, KEYBase key, Instant date)
@@ -1169,7 +1185,8 @@ public class DNSSEC {
     }
   }
 
-  static byte[] sign(PrivateKey privkey, PublicKey pubkey, int alg, byte[] data, String provider)
+  static byte[] sign(
+      PrivateKey privkey, PublicKey pubkey, int alg, ByteBuffer data, String provider)
       throws DNSSECException {
     byte[] signature;
     try {
@@ -1367,7 +1384,8 @@ public class DNSSEC {
             key.getName(),
             null);
 
-    rrsig.setSignature(sign(privkey, key.getPublicKey(), alg, digestRRset(rrsig, rrset), provider));
+    rrsig.setSignature(
+        sign(privkey, key.getPublicKey(), alg, digestRRsetToBuffer(rrsig, rrset), provider));
     return rrsig;
   }
 
@@ -1402,7 +1420,7 @@ public class DNSSEC {
     }
     out.writeByteArray(message.toWire());
 
-    sig.setSignature(sign(privkey, key.getPublicKey(), alg, out.toByteArray(), null));
+    sig.setSignature(sign(privkey, key.getPublicKey(), alg, out.toByteBuffer(), null));
     return sig;
   }
 
@@ -1423,11 +1441,11 @@ public class DNSSEC {
 
     Header header = message.getHeader().clone();
     header.decCount(Section.ADDITIONAL);
-    out.writeByteArray(header.toWire());
+    header.toWire(out);
 
     out.writeByteArray(bytes, Header.LENGTH, message.sig0start - Header.LENGTH);
 
-    verify(key, sig, out.toByteArray(), 0);
+    verify(key, sig, out.toByteBuffer(), 0);
   }
 
   /**

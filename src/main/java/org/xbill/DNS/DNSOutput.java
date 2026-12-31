@@ -3,6 +3,8 @@
 
 package org.xbill.DNS;
 
+import java.nio.ByteBuffer;
+
 /**
  * A class for rendering DNS messages.
  *
@@ -165,6 +167,28 @@ public class DNSOutput {
   }
 
   /**
+   * Writes a byte array to the stream.
+   *
+   * @param other The array to write.
+   */
+  void writeByteArray(DNSOutput other) {
+    writeByteArray(other.array, 0, other.pos);
+  }
+
+  /**
+   * Writes the active range of the passed buffer, without modifying the position, to this instance.
+   *
+   * @param b The buffer to write.
+   */
+  void writeByteArray(ByteBuffer b) {
+    ByteBuffer copy = b.duplicate();
+    int len = copy.limit() - copy.position();
+    need(len);
+    b.get(array, pos, len);
+    pos += len;
+  }
+
+  /**
    * Writes a counted string from the stream. A counted string is a one byte value indicating string
    * length, followed by bytes of data.
    *
@@ -184,6 +208,10 @@ public class DNSOutput {
     byte[] out = new byte[pos];
     System.arraycopy(array, 0, out, 0, pos);
     return out;
+  }
+
+  ByteBuffer toByteBuffer() {
+    return ByteBuffer.wrap(array, 0, pos).asReadOnlyBuffer();
   }
 
   static byte[] toU16(int val) {
