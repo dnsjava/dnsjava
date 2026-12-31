@@ -50,7 +50,7 @@ public final class TTL {
       c = s.charAt(i);
       if (c >= '0' && c <= '9') {
         hasUnit = false;
-        value = (value * 10) + Character.getNumericValue(c);
+        value = (value * 10) + (c - '0');
         if (value > 0xFFFFFFFFL) {
           throw new NumberFormatException();
         }
