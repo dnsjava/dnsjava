@@ -34,6 +34,7 @@ import static org.xbill.DNS.Type.PTR;
 import java.io.IOException;
 import java.net.InetAddress;
 import java.net.URISyntaxException;
+import java.net.URL;
 import java.net.UnknownHostException;
 import java.nio.file.Path;
 import java.nio.file.Paths;
@@ -67,6 +68,7 @@ import org.xbill.DNS.Cache;
 import org.xbill.DNS.Credibility;
 import org.xbill.DNS.DClass;
 import org.xbill.DNS.DNAMERecord;
+import org.xbill.DNS.Flags;
 import org.xbill.DNS.Message;
 import org.xbill.DNS.Name;
 import org.xbill.DNS.PTRRecord;
@@ -74,6 +76,7 @@ import org.xbill.DNS.RRset;
 import org.xbill.DNS.Rcode;
 import org.xbill.DNS.Record;
 import org.xbill.DNS.Resolver;
+import org.xbill.DNS.SOARecord;
 import org.xbill.DNS.Section;
 import org.xbill.DNS.SetResponse;
 import org.xbill.DNS.Type;
@@ -111,9 +114,9 @@ class LookupSessionTest {
 
   @BeforeEach
   void beforeEach() throws URISyntaxException {
-    lookupSessionTestHostsFileParser =
-        new HostsFileParser(
-            Paths.get(LookupSessionTest.class.getResource("/hosts_example").toURI()));
+    URL exampleHostsFileUri = LookupSessionTest.class.getResource("/hosts_example");
+    assertThat(exampleHostsFileUri).isNotNull();
+    lookupSessionTestHostsFileParser = new HostsFileParser(Paths.get(exampleHostsFileUri.toURI()));
   }
 
   @AfterEach
@@ -132,6 +135,73 @@ class LookupSessionTest {
     assertThat(result.getRecords()).containsExactly(LOOPBACK_A.withName(name("a.b.")));
 
     verify(mockResolver).sendAsync(any(), any(Executor.class));
+  }
+
+  @ParameterizedTest
+  @CsvSource({
+    "true,false",
+    "true,true",
+    "false,false",
+    "false,true",
+  })
+  void lookupAsync_authenticationFromResolver(boolean authenticated, boolean empty)
+      throws ExecutionException, InterruptedException {
+    wireUpMockResolver(
+        mockResolver,
+        query -> {
+          Message response = empty ? fail(query, Rcode.NOERROR) : answer(query, name -> LOOPBACK_A);
+          if (authenticated) {
+            response.getHeader().setFlag(Flags.AD);
+          }
+          return response;
+        });
+
+    LookupSession lookupSession = LookupSession.builder().resolver(mockResolver).build();
+    LookupResult result =
+        lookupSession.lookupAsync(name("a.b."), A, IN).toCompletableFuture().get();
+
+    assertThat(result.isAuthenticated()).isEqualTo(authenticated);
+    assertThat(result.getRecords()).hasSize(empty ? 0 : 1);
+    assertThat(result.getQueryResponsePairs()).hasSize(1);
+    assertThat(
+            result.getQueryResponsePairs().values().iterator().next().getHeader().getFlag(Flags.AD))
+        .isEqualTo(authenticated);
+    verify(mockResolver).sendAsync(any(), any(Executor.class));
+  }
+
+  @ParameterizedTest
+  @CsvSource({
+    "true,true,true",
+    "true,false,false",
+    "false,true,false",
+    "false,false,false",
+  })
+  void lookupAsync_authenticationAcrossRedirects(
+      boolean aliasAuthenticated, boolean targetAuthenticated, boolean expectedAuthenticated)
+      throws ExecutionException, InterruptedException {
+    Name alias = name("cname.r.");
+    Name target = name("target.r.");
+    wireUpMockResolver(
+        mockResolver,
+        query -> {
+          boolean isAlias = query.getQuestion().getName().equals(alias);
+          Message response =
+              isAlias ? answer(query, n -> cname(alias, target)) : answer(query, n -> LOOPBACK_A);
+          if (isAlias ? aliasAuthenticated : targetAuthenticated) {
+            response.getHeader().setFlag(Flags.AD);
+          }
+          return response;
+        });
+
+    LookupSession lookupSession = LookupSession.builder().resolver(mockResolver).build();
+    LookupResult result = lookupSession.lookupAsync(alias, A, IN).toCompletableFuture().get();
+
+    assertThat(result.isAuthenticated()).isEqualTo(expectedAuthenticated);
+    assertThat(result.getAliases()).containsExactly(alias);
+    assertThat(result.getQueryResponsePairs()).hasSize(2);
+    assertThat(result.getQueryResponsePairs().get(Record.newRecord(alias, A, IN))).isNotNull();
+    assertThat(result.getQueryResponsePairs().get(Record.newRecord(target, A, IN))).isNotNull();
+    verify(mockResolver, times(2)).sendAsync(any(), any(Executor.class));
   }
 
   @ParameterizedTest
@@ -191,6 +261,7 @@ class LookupSessionTest {
     LookupResult result = resultFuture.toCompletableFuture().get();
     assertThat(result.getRecords())
         .containsExactly(LOOPBACK_A.withName(name("kubernetes.docker.internal.")));
+    assertThat(result.isAuthenticated()).isTrue();
   }
 
   @Test
@@ -209,6 +280,47 @@ class LookupSessionTest {
             singletonList(
                 new PTRRecord(
                     name("96.10.168.192.in-addr.arpa."), IN, 0, name("host.docker.internal."))));
+    assertThat(result.isAuthenticated()).isTrue();
+  }
+
+  @ParameterizedTest
+  @ValueSource(booleans = {true, false})
+  void lookupAsync_hostsFileAuthenticationConfigurable(boolean authenticated)
+      throws InterruptedException, ExecutionException {
+    LookupSession lookupSession =
+        LookupSession.builder()
+            .resolver(mockResolver)
+            .hostsFileParser(lookupSessionTestHostsFileParser)
+            .hostsFileAuthenticated(authenticated)
+            .build();
+
+    LookupResult ipv4 =
+        lookupSession
+            .lookupAsync(name("kubernetes.docker.internal."), A)
+            .toCompletableFuture()
+            .get();
+    LookupResult ipv6 =
+        lookupSession
+            .lookupAsync(name("kubernetes.docker.internal."), AAAA)
+            .toCompletableFuture()
+            .get();
+    LookupResult reverse =
+        lookupSession
+            .lookupAsync(name("96.10.168.192.in-addr.arpa."), PTR)
+            .toCompletableFuture()
+            .get();
+
+    assertThat(ipv4.isAuthenticated()).isEqualTo(authenticated);
+    assertThat(ipv6.isAuthenticated()).isEqualTo(authenticated);
+    assertThat(reverse.isAuthenticated()).isEqualTo(authenticated);
+    assertThat(ipv4.getRecords())
+        .containsExactly(LOOPBACK_A.withName(name("kubernetes.docker.internal.")));
+    assertThat(ipv6.getRecords())
+        .containsExactly(LOOPBACK_AAAA.withName(name("kubernetes.docker.internal.")));
+    assertThat(reverse.getRecords())
+        .containsExactly(
+            new PTRRecord(
+                name("96.10.168.192.in-addr.arpa."), IN, 0, name("host.docker.internal.")));
   }
 
   @Test
@@ -260,6 +372,7 @@ class LookupSessionTest {
     LookupResult result = resultFuture.toCompletableFuture().get();
     assertThat(result.getRecords())
         .containsExactly(LOOPBACK_AAAA.withName(name("kubernetes.docker.internal.")));
+    assertThat(result.isAuthenticated()).isTrue();
   }
 
   @Test
@@ -404,6 +517,110 @@ class LookupSessionTest {
 
     verify(mockCache).lookupRecords(aName, A, Credibility.NORMAL);
     verifyNoMoreInteractions(mockCache);
+  }
+
+  @Test
+  void lookupAsync_authenticatedCacheHit() throws ExecutionException, InterruptedException {
+    Name queryName = name("a.b.");
+    Cache cache = new Cache(IN);
+    Message response = new Message();
+    response.getHeader().setFlag(Flags.AA);
+    response.getHeader().setFlag(Flags.AD);
+    response.addRecord(Record.newRecord(queryName, A, IN), Section.QUESTION);
+    response.addRecord(LOOPBACK_A.withName(queryName), Section.ANSWER);
+    cache.addMessage(response);
+
+    LookupSession lookupSession =
+        LookupSession.builder().resolver(mockResolver).cache(cache).build();
+    LookupResult result = lookupSession.lookupAsync(queryName, A, IN).toCompletableFuture().get();
+
+    assertThat(result.isAuthenticated()).isTrue();
+    assertThat(result.getQueryResponsePairs())
+        .containsEntry(Record.newRecord(queryName, A, IN), null);
+  }
+
+  @Test
+  void lookupAsync_authenticationAcrossResolverAndCache() throws Exception {
+    Name alias = name("cname.r.");
+    Name target = name("target.r.");
+    Cache cache = new Cache(IN);
+    Message cachedTarget = new Message();
+    cachedTarget.getHeader().setFlag(Flags.AA);
+    cachedTarget.getHeader().setFlag(Flags.AD);
+    cachedTarget.addRecord(Record.newRecord(target, A, IN), Section.QUESTION);
+    cachedTarget.addRecord(LOOPBACK_A.withName(target), Section.ANSWER);
+    cache.addMessage(cachedTarget);
+
+    wireUpMockResolver(mockResolver, query -> answer(query, n -> cname(alias, target)));
+
+    LookupSession lookupSession =
+        LookupSession.builder().resolver(mockResolver).cache(cache).build();
+    LookupResult result = lookupSession.lookupAsync(alias, A, IN).toCompletableFuture().get();
+
+    assertThat(result.isAuthenticated()).isFalse();
+    assertThat(result.getAliases()).containsExactly(alias);
+    assertThat(result.getQueryResponsePairs()).hasSize(2);
+    assertThat(
+            result
+                .getQueryResponsePairs()
+                .get(Record.newRecord(alias, A, IN))
+                .getHeader()
+                .getFlag(Flags.AD))
+        .isFalse();
+    assertThat(result.getQueryResponsePairs()).containsEntry(Record.newRecord(target, A, IN), null);
+    verify(mockResolver).sendAsync(any(), any(Executor.class));
+  }
+
+  @ParameterizedTest
+  @ValueSource(booleans = {false, true})
+  void lookupAsync_cacheRedirectCombinesAuthentication(boolean addUnauthenticatedRecord)
+      throws Exception {
+    Name alias = name("cname.r.");
+    Name target = name("target.r.");
+    Cache cache = new Cache(IN);
+    Message response = new Message();
+    response.getHeader().setFlag(Flags.AA);
+    response.getHeader().setFlag(Flags.AD);
+    response.addRecord(Record.newRecord(alias, A, IN), Section.QUESTION);
+    response.addRecord(cname(alias, target), Section.ANSWER);
+    response.addRecord(LOOPBACK_A.withName(target), Section.ANSWER);
+    cache.addMessage(response);
+    if (addUnauthenticatedRecord) {
+      cache.addRecord(
+          new ARecord(target, IN, 3600, InetAddress.getByName("127.0.0.2")),
+          Credibility.AUTH_ANSWER);
+    }
+
+    LookupSession lookupSession =
+        LookupSession.builder().resolver(mockResolver).cache(cache).build();
+    LookupResult result = lookupSession.lookupAsync(alias, A, IN).toCompletableFuture().get();
+
+    assertThat(result.isAuthenticated()).isEqualTo(!addUnauthenticatedRecord);
+    assertThat(result.getAliases()).containsExactly(alias);
+    assertThat(result.getQueryResponsePairs()).hasSize(2);
+    assertThat(result.getQueryResponsePairs().values()).containsOnlyNulls();
+  }
+
+  @ParameterizedTest
+  @CsvSource({"3,true", "0,false"})
+  void lookupAsync_authenticatedNegativeCacheOutcome(int rcode, boolean isNXDOMAIN) {
+    Name queryName = name("a.b.");
+    Cache cache = new Cache(IN);
+    Message response = new Message();
+    response.getHeader().setFlag(Flags.AD);
+    response.getHeader().setRcode(rcode);
+    response.addRecord(Record.newRecord(queryName, A, IN), Section.QUESTION);
+    response.addRecord(
+        new SOARecord(queryName, IN, 3600, Name.root, Name.root, 1, 2, 3, 4, 5), Section.AUTHORITY);
+    cache.addMessage(response);
+
+    LookupSession lookupSession =
+        LookupSession.builder().resolver(mockResolver).cache(cache).build();
+    assertThatThrownBy(lookupSession.lookupAsync(queryName, A, IN).toCompletableFuture()::get)
+        .cause()
+        .isInstanceOf(isNXDOMAIN ? NoSuchDomainException.class : NoSuchRRSetException.class)
+        .satisfies(
+            failure -> assertThat(((LookupFailedException) failure).isAuthenticated()).isTrue());
   }
 
   @Test
@@ -621,8 +838,9 @@ class LookupSessionTest {
     verify(mockResolver, times(2)).sendAsync(any(), any(Executor.class));
   }
 
-  @Test
-  void lookupAsync_simpleCnameRedirect_oneQuery() throws Exception {
+  @ParameterizedTest
+  @ValueSource(booleans = {false, true})
+  void lookupAsync_simpleCnameRedirect_oneQuery(boolean isAuthenticated) throws Exception {
     wireUpMockResolver(
         mockResolver,
         query -> {
@@ -630,6 +848,10 @@ class LookupSessionTest {
           answer.addRecord(query.getQuestion(), Section.QUESTION);
           answer.addRecord(cname("cname.r.", DUMMY_NAME.toString()), Section.ANSWER);
           answer.addRecord(LOOPBACK_A, Section.ANSWER);
+          if (isAuthenticated) {
+            answer.getHeader().setFlag(Flags.AD);
+          }
+
           return answer;
         });
 
@@ -640,6 +862,8 @@ class LookupSessionTest {
     LookupResult result = resultFuture.toCompletableFuture().get();
     assertThat(result.getRecords()).containsExactly(LOOPBACK_A);
     assertThat(result.getAliases()).containsExactly(name("cname.r."));
+    assertThat(result.isAuthenticated()).isEqualTo(isAuthenticated);
+    assertThat(result.getQueryResponsePairs()).hasSize(1);
     verify(mockResolver, times(1)).sendAsync(any(), any(Executor.class));
   }
 
@@ -836,12 +1060,21 @@ class LookupSessionTest {
     verify(mockResolver, times(1)).sendAsync(any(), any(Executor.class));
   }
 
-  @Test
-  void lookupAsync_simpleDnameRedirect() throws Exception {
+  @ParameterizedTest
+  @ValueSource(booleans = {false, true})
+  void lookupAsync_simpleDnameRedirect(boolean isAuthenticated) throws Exception {
     Name query = name("x.y.to.dname.");
     Function<Name, Record> nameToRecord =
         name -> name.equals(query) ? dname("to.dname.", "to.a.") : LOOPBACK_A;
-    wireUpMockResolver(mockResolver, q -> answer(q, nameToRecord));
+    wireUpMockResolver(
+        mockResolver,
+        q -> {
+          Message response = answer(q, nameToRecord);
+          if (isAuthenticated) {
+            response.getHeader().setFlag(Flags.AD);
+          }
+          return response;
+        });
 
     LookupSession lookupSession = LookupSession.builder().resolver(mockResolver).build();
 
@@ -849,23 +1082,32 @@ class LookupSessionTest {
 
     LookupResult result = resultFuture.toCompletableFuture().get();
     assertThat(result.getRecords()).containsExactly(LOOPBACK_A.withName(name("x.y.to.a.")));
+    assertThat(result.isAuthenticated()).isEqualTo(isAuthenticated);
+    assertThat(result.getQueryResponsePairs()).hasSize(2);
     verify(mockResolver, times(2)).sendAsync(any(), any(Executor.class));
   }
 
-  @Test
-  void lookupAsync_simpleDnameRedirectSynthesizedCname() throws Exception {
+  @ParameterizedTest
+  @ValueSource(booleans = {false, true})
+  void lookupAsync_simpleDnameRedirectSynthesizedCname(boolean isAuthenticated) throws Exception {
     Name query = name("x.y.example.org.");
     wireUpMockResolver(
         mockResolver,
-        q ->
-            multiAnswer(
-                q,
-                name ->
-                    new Record[] {
-                      dname("example.org.", "example.net."),
-                      cname("x.y.example.org.", "x.y.example.net."),
-                      LOOPBACK_A.withName(name("x.y.example.net.")),
-                    }));
+        q -> {
+          Message response =
+              multiAnswer(
+                  q,
+                  name ->
+                      new Record[] {
+                        dname("example.org.", "example.net."),
+                        cname("x.y.example.org.", "x.y.example.net."),
+                        LOOPBACK_A.withName(name("x.y.example.net.")),
+                      });
+          if (isAuthenticated) {
+            response.getHeader().setFlag(Flags.AD);
+          }
+          return response;
+        });
 
     LookupSession lookupSession = LookupSession.builder().resolver(mockResolver).build();
 
@@ -874,6 +1116,8 @@ class LookupSessionTest {
     LookupResult result = resultFuture.toCompletableFuture().get();
     assertThat(result.getRecords()).containsExactly(LOOPBACK_A.withName(name("x.y.example.net.")));
     assertThat(result.getAliases()).containsExactly(name("x.y.example.org."));
+    assertThat(result.isAuthenticated()).isEqualTo(isAuthenticated);
+    assertThat(result.getQueryResponsePairs()).hasSize(1);
     verify(mockResolver, times(1)).sendAsync(any(), any(Executor.class));
   }
 
@@ -1148,6 +1392,64 @@ class LookupSessionTest {
     verify(mockResolver).sendAsync(any(), any(Executor.class));
   }
 
+  @ParameterizedTest
+  @CsvSource({
+    "true,NXDOMAIN",
+    "false,NXDOMAIN",
+    "true,NXRRSET",
+    "false,NXRRSET",
+  })
+  void lookupAsync_authenticatedNegativeOutcomes(boolean authenticated, String rcode) {
+    wireUpMockResolver(
+        mockResolver,
+        query -> {
+          Message response = fail(query, Rcode.value(rcode));
+          if (authenticated) {
+            response.getHeader().setFlag(Flags.AD);
+          }
+          return response;
+        });
+
+    LookupSession lookupSession = LookupSession.builder().resolver(mockResolver).build();
+    assertThatThrownBy(lookupSession.lookupAsync(name("a.b."), A, IN).toCompletableFuture()::get)
+        .cause()
+        .isInstanceOf(
+            rcode.equals("NXDOMAIN") ? NoSuchDomainException.class : NoSuchRRSetException.class)
+        .satisfies(
+            failure ->
+                assertThat(((LookupFailedException) failure).isAuthenticated())
+                    .isEqualTo(authenticated));
+    verify(mockResolver).sendAsync(any(), any(Executor.class));
+  }
+
+  @ParameterizedTest
+  @CsvSource({"true,true,true", "true,false,false", "false,true,false"})
+  void lookupAsync_authenticatedRedirectToNXDOMAIN(
+      boolean aliasAuthenticated, boolean targetAuthenticated, boolean expectedAuthenticated) {
+    Name alias = name("cname.r.");
+    wireUpMockResolver(
+        mockResolver,
+        query -> {
+          boolean isAlias = query.getQuestion().getName().equals(alias);
+          Message response =
+              isAlias ? answer(query, n -> cname(alias, "target.r.")) : fail(query, Rcode.NXDOMAIN);
+          if (isAlias ? aliasAuthenticated : targetAuthenticated) {
+            response.getHeader().setFlag(Flags.AD);
+          }
+          return response;
+        });
+
+    LookupSession lookupSession = LookupSession.builder().resolver(mockResolver).build();
+    assertThatThrownBy(lookupSession.lookupAsync(alias, A, IN).toCompletableFuture()::get)
+        .cause()
+        .isInstanceOf(NoSuchDomainException.class)
+        .satisfies(
+            failure ->
+                assertThat(((LookupFailedException) failure).isAuthenticated())
+                    .isEqualTo(expectedAuthenticated));
+    verify(mockResolver, times(2)).sendAsync(any(), any(Executor.class));
+  }
+
   @Test
   void lookupAsync_SERVFAIL() {
     wireUpMockResolver(mockResolver, q -> fail(q, Rcode.SERVFAIL));
@@ -1166,7 +1468,9 @@ class LookupSessionTest {
     LookupSession lookupSession = LookupSession.builder().resolver(mockResolver).build();
     assertThatThrownBy(lookupSession.lookupAsync(name("a.b."), A, IN).toCompletableFuture()::get)
         .cause()
-        .isInstanceOf(LookupFailedException.class);
+        .isInstanceOf(LookupFailedException.class)
+        .satisfies(
+            failure -> assertThat(((LookupFailedException) failure).isAuthenticated()).isFalse());
     verify(mockResolver).sendAsync(any(), any(Executor.class));
   }
 

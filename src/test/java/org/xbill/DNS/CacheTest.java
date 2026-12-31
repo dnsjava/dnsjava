@@ -13,9 +13,10 @@ import java.time.Instant;
 import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 
 class CacheTest {
-
   private MockClock clock;
   private Cache cache;
   private Name exampleName;
@@ -150,6 +151,7 @@ class CacheTest {
     SetResponse sr = cache.addMessage(m);
     assertThat(sr).isNotNull();
     assertThat(sr.isSuccessful()).isTrue();
+    assertThat(sr.isAuthenticated()).isTrue();
 
     SetResponse response = cache.lookupRecords(exampleName, Type.A, Credibility.AUTH_ANSWER);
     assertThat(response.isSuccessful()).isTrue();
@@ -374,6 +376,95 @@ class CacheTest {
   }
 
   @Test
+  void testAddUnauthenticatedRRsetFromAuthenticatedCache() {
+    Cache authenticatedCache = new Cache(clock, DClass.IN);
+    Message message = new Message();
+    message.getHeader().setFlag(Flags.AA);
+    message.getHeader().setFlag(Flags.AD);
+    message.addRecord(Record.newRecord(exampleName, Type.A, DClass.IN), Section.QUESTION);
+    message.addRecord(aRecord, Section.ANSWER);
+    authenticatedCache.addMessage(message);
+
+    RRset rrset =
+        authenticatedCache
+            .lookupRecords(exampleName, Type.A, Credibility.AUTH_ANSWER)
+            .answers()
+            .get(0);
+    cache.addRRset(rrset, Credibility.AUTH_ANSWER);
+
+    SetResponse response = cache.lookupRecords(exampleName, Type.A, Credibility.AUTH_ANSWER);
+    assertThat(response.isAuthenticated()).isFalse();
+  }
+
+  @ParameterizedTest
+  @CsvSource({"3,true", "0,false"})
+  void testAddMessageAuthenticatedNegative(int rcode, boolean isNXDOMAIN) {
+    Message m = new Message();
+    m.getHeader().setRcode(rcode);
+    m.getHeader().setFlag(Flags.AD);
+    m.addRecord(Record.newRecord(exampleName, Type.A, DClass.IN), Section.QUESTION);
+    SOARecord soa =
+        new SOARecord(exampleName, DClass.IN, 3600, Name.root, Name.root, 1, 2, 3, 4, 5);
+    m.addRecord(soa, Section.AUTHORITY);
+
+    SetResponse added = cache.addMessage(m);
+    assertThat(added.isNXDOMAIN()).isEqualTo(isNXDOMAIN);
+    assertThat(added.isNXRRSET()).isEqualTo(!isNXDOMAIN);
+    assertThat(added.isAuthenticated()).isTrue();
+
+    SetResponse cached = cache.lookupRecords(exampleName, Type.A, Credibility.NORMAL);
+    assertThat(cached.isNXDOMAIN()).isEqualTo(isNXDOMAIN);
+    assertThat(cached.isNXRRSET()).isEqualTo(!isNXDOMAIN);
+    assertThat(cached.isAuthenticated()).isTrue();
+  }
+
+  @Test
+  void testAnyAuthenticationRequiresEveryRRsetAndEveryRecord() throws UnknownHostException {
+    Message aResponse = new Message();
+    aResponse.getHeader().setFlag(Flags.AA);
+    aResponse.getHeader().setFlag(Flags.AD);
+    aResponse.addRecord(Record.newRecord(exampleName, Type.A, DClass.IN), Section.QUESTION);
+    aResponse.addRecord(aRecord, Section.ANSWER);
+    cache.addMessage(aResponse);
+
+    Message aaaaResponse = new Message();
+    aaaaResponse.getHeader().setFlag(Flags.AA);
+    aaaaResponse.getHeader().setFlag(Flags.AD);
+    aaaaResponse.addRecord(Record.newRecord(exampleName, Type.AAAA, DClass.IN), Section.QUESTION);
+    aaaaResponse.addRecord(
+        new AAAARecord(exampleName, DClass.IN, 3600, InetAddress.getByName("::1")), Section.ANSWER);
+    cache.addMessage(aaaaResponse);
+
+    SetResponse allAuthenticated =
+        cache.lookupRecords(exampleName, Type.ANY, Credibility.AUTH_ANSWER);
+    assertThat(allAuthenticated.isAuthenticated()).isTrue();
+
+    cache.addRecord(
+        new ARecord(exampleName, DClass.IN, 3600, InetAddress.getByName("127.0.0.2")),
+        Credibility.AUTH_ANSWER);
+    SetResponse mixedAuthentication =
+        cache.lookupRecords(exampleName, Type.ANY, Credibility.AUTH_ANSWER);
+    assertThat(mixedAuthentication.isAuthenticated()).isFalse();
+  }
+
+  @Test
+  void testAddMessageAnyResponseAuthentication() throws UnknownHostException {
+    Message m = new Message();
+    m.getHeader().setFlag(Flags.AA);
+    m.getHeader().setFlag(Flags.AD);
+    m.addRecord(Record.newRecord(exampleName, Type.ANY, DClass.IN), Section.QUESTION);
+    m.addRecord(aRecord, Section.ANSWER);
+    m.addRecord(
+        new AAAARecord(exampleName, DClass.IN, 3600, InetAddress.getByName("::1")), Section.ANSWER);
+
+    SetResponse response = cache.addMessage(m);
+
+    assertThat(response.isSuccessful()).isTrue();
+    assertThat(response.isAuthenticated()).isTrue();
+    assertThat(response.answers()).hasSize(2);
+  }
+
+  @Test
   void testAddMultipleRecords() throws UnknownHostException {
     ARecord a1 = new ARecord(exampleName, DClass.IN, 3600, InetAddress.getByName("127.0.0.1"));
     ARecord a2 = new ARecord(exampleName, DClass.IN, 3600, InetAddress.getByName("127.0.0.2"));
@@ -438,7 +529,9 @@ class CacheTest {
             1209600,
             300);
     m.addRecord(soa, Section.AUTHORITY);
-    m.addRecord(new OPTRecord(4096, 1, 0), Section.ADDITIONAL); // extended rcode 1 -> BADVERS (16)
+
+    // extended rcode 1 -> BADVERS (16)
+    m.addRecord(new OPTRecord(4096, 1, 0), Section.ADDITIONAL);
     assertThat(m.getRcode()).isEqualTo(16);
     Cache c = new Cache();
     c.addMessage(m);

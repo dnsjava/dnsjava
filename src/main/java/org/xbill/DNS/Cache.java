@@ -396,6 +396,7 @@ public class Cache {
       if (element instanceof CacheRRset) {
         CacheRRset crrset = (CacheRRset) element;
         crrset.addRR(r);
+        crrset.isAuthenticated &= isAuthenticated;
       } else if (element instanceof NegativeElement) {
         CacheRRset crrset =
             new CacheRRset(r, cred, limitExpire(r.getTTL(), maxcache), isAuthenticated);
@@ -430,13 +431,8 @@ public class Cache {
         element = null;
       }
       if (element == null) {
-        CacheRRset crrset;
-        if (rrset instanceof CacheRRset) {
-          crrset = (CacheRRset) rrset;
-        } else {
-          crrset =
-              new CacheRRset(rrset, cred, limitExpire(rrset.getTTL(), maxcache), isAuthenticated);
-        }
+        CacheRRset crrset =
+            new CacheRRset(rrset, cred, limitExpire(rrset.getTTL(), maxcache), isAuthenticated);
         addElement(name, crrset);
       }
     }
@@ -537,7 +533,7 @@ public class Cache {
         if (element instanceof CacheRRset) {
           return SetResponse.ofType(SetResponseType.SUCCESSFUL, (CacheRRset) element);
         } else if (element != null) {
-          return SetResponse.ofType(SetResponseType.NXRRSET);
+          return SetResponse.ofType(SetResponseType.NXRRSET, null, element.isAuthenticated());
         }
 
         element = oneElement(tname, types, Type.CNAME, minCred);
@@ -561,7 +557,7 @@ public class Cache {
       if (isExact) {
         element = oneElement(tname, types, 0, minCred);
         if (element != null) {
-          return SetResponse.ofType(SetResponseType.NXDOMAIN);
+          return SetResponse.ofType(SetResponseType.NXDOMAIN, null, element.isAuthenticated());
         }
       }
     }
@@ -700,9 +696,10 @@ public class Cache {
         completed = true;
         if (curname == qname) {
           if (response == null) {
-            response = SetResponse.ofType(SetResponseType.SUCCESSFUL);
+            response = SetResponse.ofType(SetResponseType.SUCCESSFUL, answer, isAuthenticated);
+          } else {
+            response.addRRset(answer);
           }
-          response.addRRset(answer);
         }
         markAdditional(answer, additionalNames);
       } else if (type == Type.DNAME && curname.subdomain(name)) {
@@ -766,7 +763,7 @@ public class Cache {
           } else {
             responseType = SetResponseType.NXRRSET;
           }
-          response = SetResponse.ofType(responseType);
+          response = SetResponse.ofType(responseType, null, isAuthenticated);
         }
         /* DNSSEC records are not cached. */
       } else {
