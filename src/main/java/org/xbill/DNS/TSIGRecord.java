@@ -236,7 +236,8 @@ public class TSIGRecord extends Record {
 
   @Override
   protected void rrToWire(DNSOutput out, Compression c, boolean canonical) {
-    alg.toWire(out, null, canonical);
+    // RFC 8945, section 4.3.3: always in canonical wire format
+    alg.toWireCanonical(out);
 
     int timeHigh = (int) (timeSigned >> 32);
     long timeLow = timeSigned & 0xFFFFFFFFL;

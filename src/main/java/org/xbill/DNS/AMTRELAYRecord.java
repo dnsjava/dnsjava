@@ -178,7 +178,7 @@ public class AMTRELAYRecord extends Record {
         out.writeByteArray(relayAddress.getAddress());
         break;
       case DOMAIN_NAME:
-        relayName.toWire(out, null, canonical);
+        relayName.toWire(out, null, false);
         break;
       default:
         throw new IllegalStateException("invalid AMTRELAY relay type");

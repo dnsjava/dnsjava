@@ -163,7 +163,7 @@ public class HIPRecord extends Record {
     out.writeByteArray(hit);
     out.writeByteArray(publicKey);
     for (Name n : rvServers) {
-      n.toWire(out, null, canonical);
+      n.toWire(out, null, false);
     }
   }
 

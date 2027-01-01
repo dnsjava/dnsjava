@@ -240,7 +240,8 @@ public class TKEYRecord extends Record {
 
   @Override
   protected void rrToWire(DNSOutput out, Compression c, boolean canonical) {
-    alg.toWire(out, null, canonical);
+    // RFC 2930, section 2.3: same meaning as in TSIG, always in canonical wire format
+    alg.toWireCanonical(out);
 
     out.writeU32(timeInception.getEpochSecond());
     out.writeU32(timeExpire.getEpochSecond());
